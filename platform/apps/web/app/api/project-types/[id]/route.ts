@@ -1,6 +1,7 @@
 import { ApiError, handle, json } from '@/lib/api';
 import { requireUser } from '@/lib/auth/server';
 import { domainName, getProjectType, getRegistry } from '@/lib/registry';
+import { evaluateProjectTypeGate } from '@/lib/project-type-gate';
 import { buildStageSnapshots } from '@/lib/stages';
 
 export const GET = handle(async (_req, ctx) => {
@@ -11,8 +12,7 @@ export const GET = handle(async (_req, ctx) => {
   if (!type) throw new ApiError(404, 'NOT_FOUND', '项目类型不存在');
 
   return json({
-    type: {
-      id: type.id,
+    type: {      id: type.id,
       name: type.name,
       engagementModel: type.engagement_model,
       domain: { id: type.domain_id, name: domainName(registry, type.domain_id) },
@@ -23,6 +23,7 @@ export const GET = handle(async (_req, ctx) => {
       deliverablePackIds: type.deliverable_pack_ids,
       version: type.version,
     },
+    gate: await evaluateProjectTypeGate(registry, type),
     stages: buildStageSnapshots(registry, getProjectType(registry, id)).map((s) => ({
       ...s,
       name: registry.stageDefinitions.get(s.stageKey)?.name ?? s.stageKey,

@@ -16,6 +16,8 @@ export interface JourneyType {
   secondaryDomains: { id: string; name: string }[];
   stagesCount: number;
   typicalScope?: string;
+  /** 模板门禁结果：hint Skill 评测未全部通过时不能基于该类型启动项目 */
+  gate?: { ok: boolean; reasons: string[] };
 }
 
 export interface JourneyProject {
@@ -194,7 +196,14 @@ export default function ProjectJourney({ types, projects, mode, selectedId, onSe
         ) : null}
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-slate-900">{t.name}</div>
+            <div className="text-sm font-semibold text-slate-900">
+              {t.name}
+              {mode === 'select' && t.gate && !t.gate.ok ? (
+                <span className="badge ml-2 bg-amber-50 text-amber-700" title={t.gate.reasons.join('\n')}>
+                  Skill 评测门禁未通过
+                </span>
+              ) : null}
+            </div>
             <div className="mt-0.5 text-[11px]" style={{ color: c.text }}>
               {/* 矩阵布局下主题已由左侧纵轴表达，卡片内不再重复 */}
               {wide ? null : t.domain.name}

@@ -16,6 +16,8 @@ interface TypeRow {
   lifecycle: { id: string; version: string };
   typicalScope: string;
   stagesCount: number;
+  /** 模板门禁：hint Skill 评测未全部通过时不能启动项目 */
+  gate: { ok: boolean; reasons: string[] };
 }
 
 interface StagePlan {
@@ -47,7 +49,7 @@ export default function NewProjectPage() {
   const [types, setTypes] = useState<TypeRow[]>([]);
   const [projects, setProjects] = useState<JourneyProject[]>([]);
   const [typeId, setTypeId] = useState('');
-  const [detail, setDetail] = useState<{ stages: StagePlan[] } | null>(null);
+  const [detail, setDetail] = useState<{ stages: StagePlan[]; gate?: { ok: boolean; reasons: string[] } } | null>(null);
   const [name, setName] = useState('');
   const [profile, setProfile] = useState<Record<string, string>>({});
   const [enterprises, setEnterprises] = useState<{ id: string; name: string; industry: string }[]>([]);
@@ -117,6 +119,19 @@ export default function NewProjectPage() {
   const crossCutting = useMemo(() => types.filter((t) => ENGAGEMENT_MODELS.find((m) => m.key === t.engagementModel)?.crossCutting), [types]);
 
   const selected = useMemo(() => types.find((t) => t.id === typeId), [types, typeId]);
+  /** 模板硬门禁：所选类型的 hint Skill 评测未全部通过 → 不能进入下一步 / 创建 */
+  const gate = detail?.gate ?? selected?.gate;
+  const gateBlocked = !!gate && !gate.ok;
+  const gateBanner = gateBlocked ? (
+    <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+      <div className="font-semibold">该项目类型暂不能启动：Skill 评测门禁未通过，请先修复并通过评测</div>
+      <ul className="mt-1 list-disc space-y-0.5 pl-4">
+        {(gate?.reasons ?? []).map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
+    </div>
+  ) : null;
 
   async function submit() {
     setError('');
@@ -187,7 +202,7 @@ export default function NewProjectPage() {
               </div>
               {view === 'journey' ? (
                 <div className="card p-4">
-                  <ProjectJourney mode="select" types={types} projects={projects} selectedId={typeId} onSelect={setTypeId} onConfirm={(id) => { setTypeId(id); setStep(2); }} />
+                  <ProjectJourney mode="select" types={types} projects={projects} selectedId={typeId} onSelect={setTypeId} onConfirm={(id) => { setTypeId(id); if (types.find((t) => t.id === id)?.gate.ok !== false) setStep(2); }} />
                 </div>
               ) : (
               <div className="overflow-x-auto">
@@ -220,7 +235,14 @@ export default function NewProjectPage() {
                           onClick={() => setTypeId(t.id)}
                           className={`card flex flex-col p-3 text-left transition ${typeId === t.id ? 'ring-2 ring-blue-600' : 'hover:border-blue-300'}`}
                         >
-                          <div className="text-sm font-semibold text-slate-900">{t.name}</div>
+                          <div className="text-sm font-semibold text-slate-900">
+                            {t.name}
+                            {!t.gate.ok ? (
+                              <span className="badge ml-2 bg-amber-50 text-amber-700" title={t.gate.reasons.join('\n')}>
+                                Skill 评测门禁未通过
+                              </span>
+                            ) : null}
+                          </div>
                           <div className="mt-1 text-[11px] text-slate-500">{t.stagesCount} 个阶段</div>
                           {t.secondaryDomains.length ? <div className="mt-2 text-[11px] text-slate-500">联动：{t.secondaryDomains.map((s) => s.name).join('、')}</div> : null}
                           {t.typicalScope ? <div className="mt-2 line-clamp-3 text-xs text-slate-600">{t.typicalScope}</div> : null}
@@ -245,7 +267,14 @@ export default function NewProjectPage() {
                           onClick={() => setTypeId(t.id)}
                           className={`card flex flex-col p-3 text-left transition ${typeId === t.id ? 'ring-2 ring-blue-600' : 'hover:border-blue-300'}`}
                         >
-                          <div className="text-sm font-semibold text-slate-900">{t.name}</div>
+                          <div className="text-sm font-semibold text-slate-900">
+                            {t.name}
+                            {!t.gate.ok ? (
+                              <span className="badge ml-2 bg-amber-50 text-amber-700" title={t.gate.reasons.join('\n')}>
+                                Skill 评测门禁未通过
+                              </span>
+                            ) : null}
+                          </div>
                           <div className="mt-1 text-[11px] text-slate-500">{engagementLabel(t.engagementModel)}</div>
                           {t.typicalScope ? <div className="mt-2 line-clamp-3 text-xs text-slate-600">{t.typicalScope}</div> : null}
                         </button>
@@ -256,6 +285,7 @@ export default function NewProjectPage() {
               </div>
               </div>
               )}
+              {gateBanner}
             </div>
           ) : null}
 
@@ -296,6 +326,7 @@ export default function NewProjectPage() {
 
           {step === 3 && detail ? (
             <div>
+              {gateBanner}
               <div className="grid gap-3 xl:grid-cols-2">
                 {detail.stages.map((s) => (
                   <div key={s.stageKey} className={`card p-4 ${!s.required && skipped[s.stageKey] ? 'opacity-60' : ''}`}>
@@ -330,11 +361,11 @@ export default function NewProjectPage() {
               上一步
             </button>
             {step < 3 ? (
-              <button type="button" className="btn btn-primary" onClick={() => setStep(step + 1)} disabled={step === 1 && !typeId}>
+              <button type="button" className="btn btn-primary" onClick={() => setStep(step + 1)} disabled={(step === 1 && !typeId) || gateBlocked}>
                 下一步
               </button>
             ) : (
-              <button type="button" className="btn btn-primary" onClick={submit} disabled={submitting}>
+              <button type="button" className="btn btn-primary" onClick={submit} disabled={submitting || gateBlocked} title={gateBlocked ? 'Skill 评测门禁未通过，暂不能创建' : undefined}>
                 {submitting ? '创建中…' : '创建项目'}
               </button>
             )}

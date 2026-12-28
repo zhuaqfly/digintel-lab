@@ -2,6 +2,7 @@
 import { Prisma } from '@digintel/db';
 import { z } from 'zod';
 import { ApiError } from '@/lib/api';
+import { evaluateProjectTypeGate, formatGateReasons } from '@/lib/project-type-gate';
 import { loadEnterpriseGraph, nextNodeId } from '@/lib/ontology';
 import { getProjectType, getRegistry } from '@/lib/registry';
 import { buildStageSnapshots, type StageSnapshot } from '@/lib/stages';
@@ -55,6 +56,9 @@ export async function createProjectWithStages(tx: Prisma.TransactionClient, inpu
   const snapshots = buildStageSnapshots(registry, type);
   const invalid = (input.stagePlan ?? []).filter((p) => !snapshots.some((s) => s.stageKey === p.stageKey)).map((p) => p.stageKey);
   if (invalid.length) throw new ApiError(422, 'STAGE_UNKNOWN', `阶段不存在：${invalid.join('、')}`);
+  // 硬门禁：模板活动的 hint Skill 评测未全部通过时不能启动新项目（阈值与发布门禁一致，/admin/settings 可调）
+  const gate = await evaluateProjectTypeGate(registry, type);
+  if (!gate.ok) throw new ApiError(422, 'PROJECT_TYPE_GATE_FAILED', formatGateReasons(type.name, gate.reasons));
   if (input.enterpriseId && !(await tx.enterprise.findUnique({ where: { id: input.enterpriseId }, select: { id: true } }))) {
     throw new ApiError(422, 'ENTERPRISE_UNKNOWN', '关联的企业不存在');
   }

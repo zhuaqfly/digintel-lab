@@ -129,6 +129,27 @@ async function main(): Promise<void> {
   assert(typeIds.includes(TYPE_ID), `项目类型列表缺少 ${TYPE_ID}：${typeIds.join(', ')}`);
   assert(typeIds.length >= 3, `内置类型应 ≥ 3，实际 ${typeIds.length}`);
   console.log(`   类型：${typeIds.join('、')}`);
+  // 模板硬门禁：hint Skill 评测未全部通过的类型不能启动项目；冒烟所用类型须已通过（新库先 npm run eval）
+  const gate = types.types.find((t: { id: string }) => t.id === TYPE_ID)?.gate;
+  assert(gate?.ok, `项目类型 ${TYPE_ID} 的 Skill 评测门禁未通过（请先 npm run eval）：${(gate?.reasons ?? []).join('；')}`);
+  console.log(`   ${TYPE_ID} 门禁：通过（${types.types.filter((t: { gate: { ok: boolean } }) => !t.gate.ok).length} 个类型被阻断）`);
+
+  step('2b. 模板硬门禁：抬高门禁阈值 → 被阻断的类型创建项目 422 PROJECT_TYPE_GATE_FAILED → 恢复阈值');
+  const gatesBefore = (await call('GET', '/api/admin/settings')).settings.gates as Record<string, number>;
+  await call('PUT', '/api/admin/settings', { group: 'gates', value: { ...gatesBefore, minScore: 5 } }, 200);
+  try {
+    const strict = (await call('GET', '/api/project-types')).types as { id: string; gate: { ok: boolean } }[];
+    const blockedType = strict.find((t) => !t.gate.ok);
+    if (blockedType) {
+      const denied = await call('POST', '/api/projects', { typeId: blockedType.id, name: `冒烟-门禁-${stamp}`, clientProfile: {} }, 422);
+      assert(denied.error?.code === 'PROJECT_TYPE_GATE_FAILED', `被阻断类型创建应 422 PROJECT_TYPE_GATE_FAILED，实际 ${denied.error?.code}`);
+      console.log(`   ${blockedType.id} 被阻断：${String(denied.error?.message ?? '').slice(0, 120)}…`);
+    } else {
+      console.log('   所有类型均分 = 5，无法构造阻断场景，跳过创建校验');
+    }
+  } finally {
+    await call('PUT', '/api/admin/settings', { group: 'gates', value: gatesBefore }, 200);
+  }
 
   step('3. 创建项目（含阶段快照）');
   const created = await call('POST', '/api/projects', {
