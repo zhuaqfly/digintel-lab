@@ -30,8 +30,9 @@ describe('envDefaults', () => {
     vi.stubEnv('LLM_MAX_CONTEXT_CHARS', 'abc');
     vi.stubEnv('EVAL_GATE_MIN_SCORE', '4');
     vi.stubEnv('KB_TOP_K', '8');
+    vi.stubEnv('LLM_FALLBACK_MODELS', 'b-model, c-model,,');
     const d = envDefaults();
-    expect(d.llm).toMatchObject({ provider: 'mock', baseUrl: 'https://api.example.com/v1', model: 'gpt-x', maxContextChars: 60000 });
+    expect(d.llm).toMatchObject({ provider: 'mock', baseUrl: 'https://api.example.com/v1', model: 'gpt-x', maxContextChars: 60000, fallbackModels: ['b-model', 'c-model'] });
     expect(d.gates).toEqual({ minScore: 4, maxFailed: 0 });
     expect(d.knowledge).toEqual({ topK: 8 });
 
@@ -74,6 +75,7 @@ describe('llmConfigFrom', () => {
     const real = { ...s, llm: { ...s.llm, provider: 'openai' as const, apiKey: '' } };
     expect(catchError(() => llmConfigFrom(real))).toMatchObject({ status: 503, code: 'LLM_NOT_CONFIGURED' });
     expect(llmConfigFrom({ ...real, llm: { ...real.llm, apiKey: 'k' } }).apiKey).toBe('k');
+    expect(llmConfigFrom({ ...real, llm: { ...real.llm, apiKey: 'k', fallbackModels: ['b'] } }).fallbackModels).toEqual(['b']);
   });
 });
 
@@ -82,6 +84,10 @@ describe('parseSettingGroup', () => {
     expect(parseSettingGroup('knowledge', { topK: 10 })).toEqual({ topK: 10 });
     expect(catchError(() => parseSettingGroup('knowledge', { topK: 0 }))).toMatchObject({ status: 422, code: 'VALIDATION' });
     expect(catchError(() => parseSettingGroup('llm', { model: '' })).status).toBe(422);
+    const llm = { ...envDefaults().llm, fallbackModels: ['a', 'b'] };
+    expect(parseSettingGroup('llm', llm).fallbackModels).toEqual(['a', 'b']);
+    expect(catchError(() => parseSettingGroup('llm', { ...llm, fallbackModels: ['a', 'b', 'c', 'd'] })).status).toBe(422);
+    expect(catchError(() => parseSettingGroup('llm', { ...llm, fallbackModels: [''] })).status).toBe(422);
   });
 });
 

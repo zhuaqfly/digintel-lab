@@ -24,6 +24,8 @@ export const LlmSchema = z.object({
   /** 关闭推理模型的「思考」输出（思考 token 计入输出上限与费用，且会导致正文为空）；网关不支持该参数时自动去掉重试 */
   disableThinking: z.boolean().default(true),
   embeddingModel: z.string().trim().max(100),
+  /** 备用模型（同一网关、同一密钥）：主模型瞬时故障且重试无效时按顺序切换，最多 3 个 */
+  fallbackModels: z.array(z.string().trim().min(1).max(100)).max(3).default([]),
   /** 自定义单价（每百万 token），按模型名匹配，优先于内置 PRICES */
   prices: z.record(z.string(), PriceSchema),
 });
@@ -80,6 +82,7 @@ export function envDefaults(): AppSettings {
       maxOutputTokens: num(process.env.LLM_MAX_OUTPUT_TOKENS, 1200),
       disableThinking: (process.env.LLM_DISABLE_THINKING || 'true').toLowerCase() !== 'false',
       embeddingModel: (process.env.LLM_EMBEDDING_MODEL || '').trim(),
+      fallbackModels: (process.env.LLM_FALLBACK_MODELS || '').split(',').map((s) => s.trim()).filter(Boolean),
       prices: {},
     },
     gates: {
@@ -117,11 +120,11 @@ export function maskSecret(secret: string): string {
 
 /** 组装模型调用配置；非 mock 且无密钥 → 503 */
 export function llmConfigFrom(settings: AppSettings): LlmConfig {
-  const { provider, model, baseUrl, apiKey, maxContextChars, maxOutputTokens, disableThinking } = settings.llm;
+  const { provider, model, baseUrl, apiKey, maxContextChars, maxOutputTokens, disableThinking, fallbackModels } = settings.llm;
   if (provider !== 'mock' && !apiKey) {
     throw new ApiError(503, 'LLM_NOT_CONFIGURED', `模型供应商为 ${provider} 但未配置 API Key（请在 /admin/settings 或 LLM_API_KEY 中设置）`);
   }
-  return { provider, model, baseUrl, apiKey, maxContextChars, maxOutputTokens, disableThinking };
+  return { provider, model, baseUrl, apiKey, maxContextChars, maxOutputTokens, disableThinking, fallbackModels };
 }
 
 // ── 读取（缓存 + 回退）──────────────────────────────────────────────────────

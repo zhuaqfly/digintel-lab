@@ -11,6 +11,8 @@ export interface LlmConfig {
   maxOutputTokens: number;
   /** 关闭推理模型的思考输出（OpenAI 兼容网关的 thinking 参数；网关不认识时自动去掉重试） */
   disableThinking?: boolean;
+  /** 备用模型（同一网关与密钥）：主模型瞬时故障且重试无效时按顺序切换 */
+  fallbackModels?: string[];
 }
 
 export interface ChatMessage {
@@ -46,18 +48,28 @@ export function isTransientLlmError(e: unknown): boolean {
     || /模型服务返回 404[：:].*(model|模型)/i.test(e.message);
 }
 
-/** 流式生成；返回完整文本与 token 用量（供应商未返回时按字符数估算）。瞬时故障自动重试一次，但已向调用方推送过内容时不重试，避免回复重复 */
+/** 流式生成；返回完整文本与 token 用量（供应商未返回时按字符数估算）。
+ *  瞬时故障：主模型自动重试一次，仍失败则依次切换备用模型；已向调用方推送过内容或请求已取消时不再重试 / 切换，避免回复重复 */
 export async function streamChat(config: LlmConfig, messages: ChatMessage[], signal: AbortSignal, cb: StreamCallbacks = {}, opts: StreamOptions = {}): Promise<StreamResult> {
   if (config.provider === 'mock') return streamMock(messages, signal, cb);
   let streamed = false;
   const tracked: StreamCallbacks = { onToken: (text) => { streamed = true; cb.onToken?.(text); } };
-  try {
-    return await streamOpenAiCompatible(config, messages, signal, tracked, opts);
-  } catch (e) {
-    if (streamed || signal.aborted || !isTransientLlmError(e)) throw e;
-    await sleep(800);
-    return streamOpenAiCompatible(config, messages, signal, tracked, opts);
+  const candidates = [config.model, ...(config.fallbackModels ?? [])];
+  let lastErr: unknown = new Error('没有可用的模型');
+  for (const [i, model] of candidates.entries()) {
+    const attempts = i === 0 ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      try {
+        return await streamOpenAiCompatible({ ...config, model }, messages, signal, tracked, opts);
+      } catch (e) {
+        lastErr = e;
+        if (streamed || signal.aborted || !isTransientLlmError(e)) throw e;
+        if (attempt < attempts - 1) await sleep(800);
+      }
+    }
+    if (i < candidates.length - 1) console.warn(`[llm] 模型 ${model} 瞬时故障，切换备用模型 ${candidates[i + 1]}：`, lastErr instanceof Error ? lastErr.message : lastErr);
   }
+  throw lastErr;
 }
 
 function estimateUsage(messages: ChatMessage[], completion: string): TokenUsage {

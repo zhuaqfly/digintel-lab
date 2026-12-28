@@ -8,7 +8,7 @@ type Tab = 'llm' | 'gates' | 'orchestration' | 'system';
 type Group = 'llm' | 'gates' | 'orchestration' | 'knowledge';
 
 interface Settings {
-  llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; prices: Record<string, { prompt: number; completion: number; currency: string }> };
+  llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; fallbackModels: string[]; prices: Record<string, { prompt: number; completion: number; currency: string }> };
   gates: { minScore: number; maxFailed: number };
   orchestration: { maxStepAttempts: number };
   knowledge: { topK: number };
@@ -38,6 +38,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>('llm');
   const [llm, setLlm] = useState<Settings['llm'] | null>(null);
   const [pricesText, setPricesText] = useState('');
+  const [fallbackText, setFallbackText] = useState('');
   const [gates, setGates] = useState<Settings['gates'] | null>(null);
   const [orch, setOrch] = useState<Settings['orchestration'] | null>(null);
   const [kb, setKb] = useState<Settings['knowledge'] | null>(null);
@@ -52,6 +53,7 @@ export default function SettingsPage() {
     const data = await api<{ settings: Settings }>('/api/admin/settings');
     setLlm(data.settings.llm);
     setPricesText(JSON.stringify(data.settings.llm.prices, null, 2));
+    setFallbackText(data.settings.llm.fallbackModels.join(', '));
     setApiKeyDraft('');
     setApiKeyClear(false);
     setGates(data.settings.gates);
@@ -123,6 +125,7 @@ export default function SettingsPage() {
       maxOutputTokens: Number(llm.maxOutputTokens),
       disableThinking: llm.disableThinking,
       embeddingModel: llm.embeddingModel,
+      fallbackModels: fallbackText.split(',').map((s) => s.trim()).filter(Boolean),
       prices,
     });
   }
@@ -205,6 +208,10 @@ export default function SettingsPage() {
             <div>
               <div className="label">Embedding 模型（留空则关键词检索）</div>
               <input className="input" value={llm.embeddingModel} onChange={(e) => setLlm({ ...llm, embeddingModel: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <div className="label">备用模型（逗号分隔，最多 3 个；主模型限流 / 断连 / 5xx 且重试无效时按顺序切换，使用同一网关与密钥）</div>
+              <input className="input" value={fallbackText} onChange={(e) => setFallbackText(e.target.value)} placeholder="deepseek-chat, gpt-4o-mini" />
             </div>
           </div>
           <div>
