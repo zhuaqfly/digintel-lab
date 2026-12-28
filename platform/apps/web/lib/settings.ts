@@ -39,8 +39,19 @@ export const OrchestrationSchema = z.object({
   maxStepAttempts: z.number().int().min(1).max(10),
 });
 
+/** 条目类型权重：检索得分乘以条目所属类型的系数（方法论 / 基准偏重，行业资料偏轻） */
+export const KindWeightsSchema = z.object({
+  methodology: z.number().min(0.1).max(3).default(1.1),
+  case: z.number().min(0.1).max(3).default(1),
+  benchmark: z.number().min(0.1).max(3).default(1.1),
+  industry: z.number().min(0.1).max(3).default(0.95),
+  document: z.number().min(0.1).max(3).default(1),
+});
+
 export const KnowledgeSchema = z.object({
   topK: z.number().int().min(1).max(50),
+  /** 按条目类型加权（缺省：方法论 1.1 / 案例 1 / 基准 1.1 / 行业 0.95 / 项目资料 1） */
+  kindWeights: KindWeightsSchema.default({}),
   /** 资料入库脱敏：遮蔽手机 / 身份证 / 银行卡 / 邮箱；含敏感信息的资料原文仅管理员可下载 */
   redactEnabled: z.boolean().default(true),
   /** 额外脱敏正则（匹配内容整体替换为 [已脱敏]） */
@@ -118,6 +129,7 @@ export function envDefaults(): AppSettings {
     },
     knowledge: {
       topK: num(process.env.KB_TOP_K, 6),
+      kindWeights: KindWeightsSchema.parse({}),
       redactEnabled: (process.env.KB_REDACT || 'true').toLowerCase() !== 'false',
       redactPatterns: [],
       synonyms: [],

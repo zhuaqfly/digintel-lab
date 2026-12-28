@@ -11,8 +11,16 @@ interface Settings {
   llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; fallbackModels: string[]; prices: Record<string, { prompt: number; completion: number; currency: string }> };
   gates: { minScore: number; maxFailed: number };
   orchestration: { maxStepAttempts: number };
-  knowledge: { topK: number; redactEnabled: boolean; redactPatterns: string[]; synonyms: string[] };
+  knowledge: { topK: number; redactEnabled: boolean; redactPatterns: string[]; synonyms: string[]; kindWeights: Record<'methodology' | 'case' | 'benchmark' | 'industry' | 'document', number> };
 }
+
+const KIND_LABELS: { key: keyof Settings['knowledge']['kindWeights']; label: string }[] = [
+  { key: 'methodology', label: '方法论' },
+  { key: 'case', label: '案例' },
+  { key: 'benchmark', label: '基准' },
+  { key: 'industry', label: '行业资料' },
+  { key: 'document', label: '项目资料' },
+];
 
 interface Overview {
   version: string;
@@ -283,6 +291,17 @@ export default function SettingsPage() {
             <div>
               <div className="label">知识库检索条数（1–50）</div>
               <input className="input" type="number" min={1} max={50} value={kb.topK} onChange={(e) => setKb({ ...kb, topK: Number(e.target.value) })} />
+            </div>
+          </div>
+          <div>
+            <div className="label">条目类型权重（检索得分乘以该系数，0.1–3；缺省方法论 / 基准偏重，行业资料偏轻）</div>
+            <div className="grid grid-cols-5 gap-2">
+              {KIND_LABELS.map((k) => (
+                <label key={k.key} className="text-xs text-slate-600">
+                  <span className="mb-1 block">{k.label}</span>
+                  <input className="input" type="number" min={0.1} max={3} step={0.05} value={kb.kindWeights[k.key]} onChange={(e) => setKb({ ...kb, kindWeights: { ...kb.kindWeights, [k.key]: Number(e.target.value) } })} />
+                </label>
+              ))}
             </div>
           </div>
           <div className="space-y-1">

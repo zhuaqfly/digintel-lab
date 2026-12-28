@@ -4,6 +4,7 @@ import { prisma } from '@digintel/db';
 import { getSettings } from '@/lib/settings';
 import { expandTerms, parseSynonyms, queryTerms, scoreText, type WeightedTerm } from './scoring';
 import { windowAround } from './chunk';
+import type { KnowledgeKind } from './indexer';
 
 export { queryTerms, scoreText } from './scoring';
 
@@ -56,6 +57,8 @@ export async function searchKnowledge(input: SearchInput): Promise<KnowledgeHit[
     if (c.item.domainId && domainIds.has(c.item.domainId)) score *= 1.25;
     // 长块轻微降权，避免整篇注入的条目挤占短小精悍的条目
     if (score > 0 && c.text.length > 3000) score *= 0.9;
+    // 条目类型加权（未知类型按 1）
+    score *= knowledge.kindWeights[c.item.kind as KnowledgeKind] ?? 1;
     const prev = best.get(c.item.id);
     if (!prev || score > prev.score) {
       best.set(c.item.id, {

@@ -7,7 +7,7 @@ vi.mock('@digintel/db', () => ({ prisma: { knowledgeChunk: { findMany: chunkFind
 import { invalidateSettings } from '@/lib/settings';
 import { searchKnowledge, termsFor } from './search';
 
-const item = (id: string, title: string) => ({ id, title, source: '资料', kind: 'doc', domainId: null });
+const item = (id: string, title: string, kind = 'doc') => ({ id, title, source: '资料', kind, domainId: null });
 const chunk = (id: string, text: string, it: ReturnType<typeof item>) => ({ id, seq: 0, text, item: it });
 
 beforeEach(() => {
@@ -43,5 +43,18 @@ describe('searchKnowledge', () => {
     // 检索测试接口回显的检索词 = 查询词 + 同义词
     expect(termsFor('覆盖率', ['覆盖率:达标率']).map((t) => t.term)).toEqual(['覆盖率', '覆盖', '盖率', '达标率']);
     expect(termsFor('', ['覆盖率:达标率'])).toEqual([]);
+  });
+
+  it('条目类型加权：同等内容按类型系数排序，未知类型按 1', async () => {
+    settingFindMany.mockResolvedValue([{ key: 'knowledge', value: { topK: 5, kindWeights: { industry: 1.5 } } }]);
+    chunkFindMany.mockResolvedValue([
+      chunk('c1', '本段提到覆盖率。', item('a', '其他主题', 'methodology')),
+      chunk('c2', '本段提到覆盖率。', item('b', '其他主题', 'industry')),
+      chunk('c3', '本段提到覆盖率。', item('c', '其他主题')),
+    ]);
+    const hits = await searchKnowledge({ query: '覆盖率' });
+    expect(hits.map((h) => h.id)).toEqual(['b', 'a', 'c']);
+    expect(hits[0].score / hits[1].score).toBeCloseTo(1.5 / 1.1);
+    expect(hits[1].score / hits[2].score).toBeCloseTo(1.1);
   });
 });
