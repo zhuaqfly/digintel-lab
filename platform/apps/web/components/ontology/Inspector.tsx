@@ -182,6 +182,21 @@ function InspectorForm({ payload, node, creating, onClose, onSaved }: Omit<Props
     }
   };
 
+  /** 删除节点：关系与附件一并删除；同步节点 / 被项目绑定的节点由接口拒绝（409） */
+  const removeNode = async () => {
+    if (!node || !window.confirm(`删除节点「${node.name}」？其关系与附件将一并删除，不可恢复。`)) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api(`/api/ontology/nodes/${node.id}`, { method: 'DELETE' });
+      onSaved(undefined, '节点已删除');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // ── 附件：节点创建后可上传（文件存服务端，节点只记录清单）──────────────────
   const uploadFiles = async (nodeId: string, files: File[]) => {
     const form = new FormData();
@@ -576,7 +591,11 @@ function InspectorForm({ payload, node, creating, onClose, onSaved }: Omit<Props
               <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
                 取消
               </button>
-            ) : null}
+            ) : (
+              <button type="button" className="btn btn-ghost btn-sm ml-auto text-rose-600" onClick={removeNode} title="关系与附件将一并删除，不可恢复">
+                删除节点
+              </button>
+            )}
           </div>
         ) : null}
 

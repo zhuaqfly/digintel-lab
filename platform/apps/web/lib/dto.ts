@@ -83,6 +83,8 @@ export function serializeArtifact(a: ArtifactWithReview) {
     quality: (a.quality as QualityIssue[] | null) ?? null,
     /** 绑定的本体交付物节点 id */
     deliverableId: a.deliverableId ?? null,
+    /** 创建者用户 id（页面据此判断是否显示「删除」） */
+    createdById: a.createdById,
   };
 }
 

@@ -114,6 +114,8 @@ interface Artifact {
   commentCount: number;
   /** 绑定的本体交付物节点 id */
   deliverableId: string | null;
+  /** 创建者用户 id（删除权限判断） */
+  createdById: string;
 }
 interface QualityRun {
   id: string;
@@ -542,8 +544,22 @@ export function Workspace({ projectId }: { projectId: string }) {
     }
   }
 
+  /** 删除交付物（仅草稿 / 已驳回）；是否有权限由接口判断，失败原因走错误提示 */
+  async function deleteArtifact(a: Artifact) {
+    if (!window.confirm(`删除交付物「${a.title}」？`)) return;
+    try {
+      await api(`/api/artifacts/${a.id}`, { method: 'DELETE' });
+      setNotice(`交付物「${a.title}」已删除`);
+      await loadSide();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '删除失败');
+    }
+  }
+
   if (!detail) return <p className="text-sm text-slate-500">{error || '加载中…'}</p>;
   const can = detail.permissions;
+  /** 可删除草稿 / 已驳回交付物的人：创建者、项目负责人或管理员（管理员非成员时 role 为 null 但可管理）；与接口 artifactDeletionProblem 一致 */
+  const canDeleteArtifact = (a: Artifact) => a.createdById === detail.selfUserId || detail.role === 'owner' || (detail.role === null && can.manage);
   // 可被指派任务的成员：内部团队中顾问及以上
   const assignableMembers = detail.members.filter((m) => m.role === 'owner' || m.role === 'manager' || m.role === 'consultant');
   const renderOption = (c: Conversation) => (
@@ -927,6 +943,11 @@ export function Workspace({ projectId }: { projectId: string }) {
                       <a className="text-blue-700 underline" href={`/api/artifacts/${a.id}/download?format=docx`}>Word</a>
                       <a className="text-blue-700 underline" href={`/api/artifacts/${a.id}/download?format=pptx`}>PPT</a>
                       <a className="text-blue-700 underline" href={`/api/artifacts/${a.id}/download?format=xlsx`}>Excel</a>
+                      {(a.status === 'draft' || a.status === 'rejected') && canDeleteArtifact(a) ? (
+                        <button type="button" className="text-rose-700 underline" onClick={() => void deleteArtifact(a)}>
+                          删除
+                        </button>
+                      ) : null}
                     </div>
                     <ReviewPanel artifact={a} canManage={can.manage} canContribute={can.contribute} onChanged={() => loadSide().catch(() => undefined)} onError={setError} />
                   </li>

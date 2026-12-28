@@ -4,7 +4,8 @@ vi.mock('next/headers', () => ({ cookies: () => { throw new Error('outside reque
 vi.mock('@digintel/db', () => ({ prisma: {}, Prisma: {} }));
 
 import { ApiError } from '@/lib/api';
-import { ARTIFACT_STATUS_LABEL, nextArtifactStatus } from '@/lib/review';
+import type { Role } from '@/lib/roles';
+import { ARTIFACT_STATUS_LABEL, artifactDeletionProblem, nextArtifactStatus } from '@/lib/review';
 
 const expectError = (fn: () => unknown, status: number, code: string) => {
   try {
@@ -48,5 +49,35 @@ describe('nextArtifactStatus', () => {
 
   it('四种状态均有中文标签', () => {
     expect(Object.keys(ARTIFACT_STATUS_LABEL).sort()).toEqual(['approved', 'draft', 'in_review', 'rejected']);
+  });
+});
+
+describe('artifactDeletionProblem', () => {
+  const IN_REVIEW = { code: 'ARTIFACT_LOCKED', message: '评审中的交付物不能删除，请等待评审结果' };
+  const APPROVED = { code: 'ARTIFACT_LOCKED', message: '已通过的交付物不能删除' };
+  const FORBIDDEN = { code: 'FORBIDDEN', message: '仅创建者或项目负责人可删除交付物' };
+
+  it('评审中 / 已通过不可删（即使是有权限的人）', () => {
+    expect(artifactDeletionProblem('in_review', { isCreator: true, role: 'owner', isAdmin: true })).toEqual(IN_REVIEW);
+    expect(artifactDeletionProblem('approved', { isCreator: true, role: 'owner', isAdmin: true })).toEqual(APPROVED);
+    // 状态优先于权限判断
+    expect(artifactDeletionProblem('in_review', { isCreator: false, role: 'viewer', isAdmin: false })).toEqual(IN_REVIEW);
+  });
+
+  it('draft / rejected：创建者、owner、管理员可删', () => {
+    for (const status of ['draft', 'rejected']) {
+      expect(artifactDeletionProblem(status, { isCreator: true, role: 'consultant', isAdmin: false })).toBeNull();
+      expect(artifactDeletionProblem(status, { isCreator: false, role: 'owner', isAdmin: false })).toBeNull();
+      // 管理员非成员（role 为 null）也可删
+      expect(artifactDeletionProblem(status, { isCreator: false, role: null, isAdmin: true })).toBeNull();
+    }
+  });
+
+  it('draft / rejected：非创建者的 manager / consultant / viewer / 非成员 → FORBIDDEN', () => {
+    const others: Array<Role | null> = ['manager', 'consultant', 'viewer', null];
+    for (const role of others) {
+      expect(artifactDeletionProblem('draft', { isCreator: false, role, isAdmin: false })).toEqual(FORBIDDEN);
+    }
+    expect(artifactDeletionProblem('rejected', { isCreator: false, role: 'manager', isAdmin: false })).toEqual(FORBIDDEN);
   });
 });

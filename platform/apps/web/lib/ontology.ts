@@ -230,6 +230,16 @@ export function edgeProblems(schema: OntologySchema, from: OntologyNode, to: Ont
   return validateGraph({ schema, nodes: [from, to], edges: [{ fromId: from.id, toId: to.id, type: type as OntologyEdge['type'] }] }).filter((i) => i.edgeId);
 }
 
+/** 删除节点的前置判断：项目自动同步的节点、被项目绑定为咨询项目节点的不可删（返回原因）；可删返回 null */
+export function nodeDeletionBlocker(node: OntologyNode, boundProject: { name: string } | null): string | null {
+  const attrs = node.attrs ?? {};
+  if (['platformProjectId', 'platformAssessmentId', 'platformArtifactId'].some((k) => typeof attrs[k] === 'string')) {
+    return '该节点由咨询项目自动同步，请在对应项目中删除';
+  }
+  if (boundProject) return `节点被项目「${boundProject.name}」引用，请先在项目中解除绑定`;
+  return null;
+}
+
 function shortId(id: string): string {
   return id.split('.').pop() ?? id;
 }
