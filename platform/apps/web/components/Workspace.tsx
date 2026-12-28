@@ -755,7 +755,8 @@ export function Workspace({ projectId }: { projectId: string }) {
               ) : null}
               {meta && (meta.skills.length || meta.agents.length || meta.knowledge?.length) ? (
                 <div className="text-[11px] text-slate-400">
-                  已注入上下文 · Skills：{meta.skills.join('、') || '—'} · Agents：{meta.agents.join('、') || '—'} · 知识：{meta.knowledge?.length ? `${meta.knowledge.length} 条` : '—'}
+                  已注入上下文 · Skills：{meta.skills.join('、') || '—'} · Agents：{meta.agents.join('、') || '—'}
+                  {meta.knowledge?.length ? <span> · 知识（{meta.knowledge.length} 条）：{meta.knowledge.map((k) => k.title).join('、')}</span> : null}
                 </div>
               ) : null}
               {usageInfo ? (
