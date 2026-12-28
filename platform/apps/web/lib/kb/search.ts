@@ -2,7 +2,7 @@
 // 向量检索：当前网关未提供 embedding 模型（m0 探测结论），LLM_EMBEDDING_MODEL 留空 → 仅关键词；后续接入时在此处融合向量结果。
 import { prisma } from '@digintel/db';
 import { getSettings } from '@/lib/settings';
-import { expandTerms, parseSynonyms, queryTerms, scoreText } from './scoring';
+import { expandTerms, parseSynonyms, queryTerms, scoreText, type WeightedTerm } from './scoring';
 import { windowAround } from './chunk';
 
 export { queryTerms, scoreText } from './scoring';
@@ -29,11 +29,15 @@ export interface SearchInput {
 /** 标题命中乘以该系数：标题高度概括条目主题，命中说明条目与问题直接相关 */
 const TITLE_BOOST = 1.5;
 
+/** 实际使用的检索词（查询词 + 同义词扩展）；检索测试接口回显给管理员，便于调试同义词配置 */
+export function termsFor(query: string, synonyms: string[]): WeightedTerm[] {
+  return expandTerms(queryTerms(query), parseSynonyms(synonyms));
+}
+
 export async function searchKnowledge(input: SearchInput): Promise<KnowledgeHit[]> {
-  const base = queryTerms(input.query);
-  if (!base.length) return [];
   const { knowledge } = await getSettings();
-  const terms = expandTerms(base, parseSynonyms(knowledge.synonyms));
+  const terms = termsFor(input.query, knowledge.synonyms);
+  if (!terms.length) return [];
   const topK = input.topK ?? knowledge.topK;
 
   const chunks = await prisma.knowledgeChunk.findMany({

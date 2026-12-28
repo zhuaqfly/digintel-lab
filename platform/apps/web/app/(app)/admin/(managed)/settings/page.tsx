@@ -20,6 +20,12 @@ interface Overview {
   db: { ok: boolean };
 }
 
+/** 检索测试结果：命中条目 + 实际使用的检索词（含同义词扩展） */
+interface Probe {
+  items: { id: string; title: string; source: string; score: number; snippet: string }[];
+  terms: { term: string; weight: number }[];
+}
+
 const TABS: { key: Tab; label: string }[] = [
   { key: 'llm', label: '模型网关' },
   { key: 'gates', label: '评测门禁' },
@@ -41,6 +47,9 @@ export default function SettingsPage() {
   const [fallbackText, setFallbackText] = useState('');
   const [redactText, setRedactText] = useState('');
   const [synonymText, setSynonymText] = useState('');
+  const [probeQuery, setProbeQuery] = useState('');
+  const [probing, setProbing] = useState(false);
+  const [probe, setProbe] = useState<Probe | null>(null);
   const [gates, setGates] = useState<Settings['gates'] | null>(null);
   const [orch, setOrch] = useState<Settings['orchestration'] | null>(null);
   const [kb, setKb] = useState<Settings['knowledge'] | null>(null);
@@ -92,6 +101,21 @@ export default function SettingsPage() {
   }
 
   const save = (group: Group, value: unknown) => saveAll([{ group, value }]);
+
+  /** 检索测试：按已保存的配置在全局范围检索，验证同义词 / topK 的效果 */
+  async function runProbe() {
+    const q = probeQuery.trim();
+    if (!q || probing) return;
+    setProbing(true);
+    setMessage(null);
+    try {
+      setProbe(await api<Probe>(`/api/admin/knowledge/search?q=${encodeURIComponent(q)}`));
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '检索失败' });
+    } finally {
+      setProbing(false);
+    }
+  }
 
   async function testConnection() {
     if (!llm || busy) return;
@@ -290,6 +314,41 @@ export default function SettingsPage() {
           <div className="space-y-1">
             <div className="label">检索同义词（每行「标准词:同义词1,同义词2」，最多 50 行；提问命中标准词时同时检索同义词）</div>
             <textarea className="input min-h-20 font-mono" value={synonymText} onChange={(e) => setSynonymText(e.target.value)} placeholder={'数据标准:数据规范,数据标准规范\n覆盖率:达标率'} />
+          </div>
+          <div className="space-y-1">
+            <div className="label">检索测试（按已保存的配置在全局范围检索；修改检索条数 / 同义词后先保存再测试）</div>
+            <div className="flex gap-2">
+              <input
+                className="input"
+                value={probeQuery}
+                onChange={(e) => setProbeQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void runProbe();
+                }}
+                placeholder="输入一个问题，例如：数据标准覆盖率怎么算"
+              />
+              <button type="button" className="btn btn-ghost shrink-0" disabled={probing || !probeQuery.trim()} onClick={() => void runProbe()}>
+                {probing ? '检索中…' : '测试'}
+              </button>
+            </div>
+            {probe ? (
+              <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-2 text-xs">
+                <div className="text-slate-500">检索词：{probe.terms.map((t) => t.term + '（' + t.weight + '）').join('、') || '—'}</div>
+                {probe.items.length === 0 ? (
+                  <div className="text-slate-500">无命中</div>
+                ) : (
+                  probe.items.map((h, i) => (
+                    <div key={h.id}>
+                      <div className="text-slate-800">
+                        <span className="font-medium">{i + 1}. {h.title}</span>
+                        <span className="ml-2 text-slate-500">{h.source} · 得分 {h.score}</span>
+                      </div>
+                      <div className="line-clamp-2 text-slate-500">{h.snippet}</div>
+                    </div>
+                  ))
+                )}
+              </div>
+            ) : null}
           </div>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: { ...kb, redactPatterns: redactText.split('\n').map((s) => s.trim()).filter(Boolean), synonyms: synonymText.split('\n').map((s) => s.trim()).filter(Boolean) } }])}>
             保存

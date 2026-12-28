@@ -5,7 +5,7 @@ const { chunkFindMany, settingFindMany } = vi.hoisted(() => ({ chunkFindMany: vi
 vi.mock('@digintel/db', () => ({ prisma: { knowledgeChunk: { findMany: chunkFindMany }, appSetting: { findMany: settingFindMany } }, Prisma: {} }));
 
 import { invalidateSettings } from '@/lib/settings';
-import { searchKnowledge } from './search';
+import { searchKnowledge, termsFor } from './search';
 
 const item = (id: string, title: string) => ({ id, title, source: '资料', kind: 'doc', domainId: null });
 const chunk = (id: string, text: string, it: ReturnType<typeof item>) => ({ id, seq: 0, text, item: it });
@@ -40,5 +40,8 @@ describe('searchKnowledge', () => {
     // 「覆盖率」权重 2 × 0.8
     expect(hits[0].score).toBeCloseTo(1.6);
     expect(hits[0].snippet).toContain('达标率');
+    // 检索测试接口回显的检索词 = 查询词 + 同义词
+    expect(termsFor('覆盖率', ['覆盖率:达标率']).map((t) => t.term)).toEqual(['覆盖率', '覆盖', '盖率', '达标率']);
+    expect(termsFor('', ['覆盖率:达标率'])).toEqual([]);
   });
 });
