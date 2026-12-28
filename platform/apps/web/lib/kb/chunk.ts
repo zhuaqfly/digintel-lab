@@ -69,15 +69,34 @@ export function snippetOf(text: string, max = 160): string {
   return flat.length > max ? `${flat.slice(0, max)}…` : flat;
 }
 
-/** 对话注入用的摘录窗口：围绕首个命中词截取，避免只取块首而把命中内容截掉 */
+/** 对话注入用的摘录窗口：选取命中词最密集的窗口（并列取最靠前，命中词前置 1/4 作上文），避免只取块首而把密集命中的内容截掉；无命中取块首 */
 export function windowAround(text: string, terms: { term: string }[], size = 800): string {
   const flat = text.replace(/\s+/g, ' ');
-  let pos = -1;
+  if (flat.length <= size) return flat;
+  const hay = flat.toLowerCase();
+  const hits: number[] = [];
   for (const t of terms) {
-    const i = flat.toLowerCase().indexOf(t.term.toLowerCase());
-    if (i >= 0 && (pos < 0 || i < pos)) pos = i;
+    const term = t.term.toLowerCase();
+    if (!term) continue;
+    let idx = hay.indexOf(term);
+    while (idx >= 0) {
+      hits.push(idx);
+      idx = hay.indexOf(term, idx + term.length);
+    }
   }
-  if (pos < 0) return flat.slice(0, size);
-  const start = Math.max(0, pos - Math.floor(size / 4));
-  return flat.slice(start, start + size);
+  if (!hits.length) return flat.slice(0, size);
+  hits.sort((a, b) => a - b);
+  let bestStart = 0;
+  let bestCount = -1;
+  for (let i = 0; i < hits.length; i++) {
+    const start = Math.max(0, hits[i] - Math.floor(size / 4));
+    const end = start + size;
+    let count = 0;
+    for (let j = i; j < hits.length && hits[j] < end; j++) count++;
+    if (count > bestCount) {
+      bestCount = count;
+      bestStart = start;
+    }
+  }
+  return flat.slice(bestStart, bestStart + size);
 }

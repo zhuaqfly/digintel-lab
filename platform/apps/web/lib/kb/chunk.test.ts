@@ -44,4 +44,14 @@ describe('chunkText', () => {
     expect(s.startsWith('背景介绍')).toBe(false);
     expect(windowAround('abc def', [{ term: 'zzz' }], 10)).toBe('abc def');
   });
+
+  it('windowAround 选取命中最密集的窗口而非首个命中；文本短于窗口时整段返回', () => {
+    const dense = '覆盖率 62%，覆盖率达标，覆盖率同比提升。';
+    const text = '覆盖。' + '无关内容。'.repeat(40) + dense + '尾部说明。'.repeat(40);
+    const s = windowAround(text, [{ term: '覆盖' }, { term: '覆盖率' }], 60);
+    expect(s).toContain(dense);
+    expect(s.length).toBeLessThanOrEqual(60);
+    const short = '前言。'.repeat(30) + '结论：并表周期 7 天';
+    expect(windowAround(short, [{ term: '并表周期' }], 120)).toBe(short);
+  });
 });
