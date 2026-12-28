@@ -1,5 +1,5 @@
 // 左侧菜单结构（按角色过滤）与面包屑（纯函数，便于单测）
-export type NavIcon = 'folder' | 'library' | 'store' | 'flask' | 'chart' | 'dashboard' | 'users' | 'building' | 'settings' | 'scroll' | 'ontology';
+export type NavIcon = 'folder' | 'library' | 'store' | 'flask' | 'chart' | 'dashboard' | 'users' | 'building' | 'settings' | 'scroll' | 'ontology' | 'book';
 
 export interface NavItem {
   label: string;
@@ -32,6 +32,7 @@ export function navFor(role: NavRole): NavGroup[] {
         ? ([
             { label: '能力目录', href: '/admin/capabilities', icon: 'library' },
             { label: '能力发布', href: '/admin/marketplace', icon: 'store' },
+            { label: '知识条目', href: '/admin/knowledge', icon: 'book' },
           ] as NavItem[])
         : []),
     ],

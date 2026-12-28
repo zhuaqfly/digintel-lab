@@ -344,7 +344,17 @@ export default function EvalsPage() {
                         <span key={t} className="badge mr-1 bg-red-50 text-red-700">不应出现：{t}</span>
                       ))}
                     </td>
-                    <td className="text-slate-600">{r.hits.slice(0, 3).map((h) => h.title).join('；') || '—'}</td>
+                    <td className="text-slate-600">
+                      {r.hits.length ? (
+                        r.hits.slice(0, 3).map((h) => (
+                          <Link key={h.id} href={'/admin/knowledge?q=' + encodeURIComponent(h.title)} className="mr-1 text-blue-700 hover:underline" title={h.source + ' · ' + h.kind + ' · ' + h.score}>
+                            {h.title}
+                          </Link>
+                        ))
+                      ) : (
+                        '—'
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

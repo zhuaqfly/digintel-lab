@@ -11,10 +11,10 @@ describe('navFor', () => {
     expect(nav[1].items.map((i) => i.href)).toEqual(['/admin/ontology-model']);
   });
 
-  it('管理员：三组菜单，本体与能力三项（评测回归降级为工具页，不占菜单），系统管理六项', () => {
+  it('管理员：三组菜单，本体与能力四项（评测回归降级为工具页，不占菜单），系统管理六项', () => {
     const nav = navFor({ isAdmin: true, portalOnly: false });
     expect(nav.map((g) => g.label)).toEqual(['工作台', '本体与能力', '系统管理']);
-    expect(nav[1].items.map((i) => i.href)).toEqual(['/admin/ontology-model', '/admin/capabilities', '/admin/marketplace']);
+    expect(nav[1].items.map((i) => i.href)).toEqual(['/admin/ontology-model', '/admin/capabilities', '/admin/marketplace', '/admin/knowledge']);
     expect(nav[2].items.map((i) => i.href)).toEqual(['/admin', '/admin/users', '/admin/tenants', '/admin/usage', '/admin/settings', '/admin/audit']);
   });
 

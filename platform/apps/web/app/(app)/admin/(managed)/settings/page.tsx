@@ -2,6 +2,7 @@
 
 // 系统配置：模型网关 / 评测门禁 / 编排与检索 / 系统信息（分组保存，立即生效，无需重启）
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { PageHeader } from '@/components/shell/PageHeader';
 
 type Tab = 'llm' | 'gates' | 'orchestration' | 'system';
@@ -327,6 +328,12 @@ export default function SettingsPage() {
               >
                 {reindexing ? '重建中…' : '按当前设置重新脱敏全部资料'}
               </button>
+              <Link href="/admin/knowledge" className="btn btn-ghost" title="查看全部知识条目（类型 / 主题域 / 分块 / 所属项目），可单条重建">
+                知识条目总览
+              </Link>
+              <Link href="/admin/evals" className="btn btn-ghost" title="用问题 → 期望命中的知识标题验证检索排序没有退化">
+                检索回归
+              </Link>
               <span className="text-[11px] text-slate-500">修改脱敏规则后需先保存，再执行此操作；仅重建知识库文本，不影响原文件</span>
             </div>
           </div>

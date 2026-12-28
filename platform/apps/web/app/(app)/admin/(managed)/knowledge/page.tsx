@@ -1,0 +1,204 @@
+'use client';
+
+// 知识条目总览（仅管理员）：方法论 / 案例 / 基准 / 行业 / 项目资料，按类型 / 主题域 / 分块数 / 所属项目查看；搜索、筛选、单条重建；支持 ?q= 预设搜索词
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { PageHeader } from '@/components/shell/PageHeader';
+import { api } from '@/lib/eval-run-client';
+
+const KINDS: { key: string; label: string; badge: string }[] = [
+  { key: 'methodology', label: '方法论', badge: 'bg-indigo-50 text-indigo-700' },
+  { key: 'case', label: '案例', badge: 'bg-emerald-50 text-emerald-700' },
+  { key: 'benchmark', label: '基准', badge: 'bg-amber-50 text-amber-700' },
+  { key: 'industry', label: '行业', badge: 'bg-sky-50 text-sky-700' },
+  { key: 'document', label: '项目资料', badge: 'bg-slate-100 text-slate-700' },
+];
+const kindOf = (k: string) => KINDS.find((x) => x.key === k);
+
+interface ItemRow {
+  id: string;
+  kind: string;
+  title: string;
+  source: string;
+  domainId: string | null;
+  domainName: string | null;
+  tags: string[];
+  chunks: number;
+  projectId: string | null;
+  projectName: string | null;
+  createdAt: string;
+}
+interface ListResponse {
+  items: ItemRow[];
+  total: number;
+  counts: Record<string, number>;
+}
+interface ReindexResponse {
+  chunks: number;
+  parseStatus: string | null;
+  parseError: string | null;
+}
+
+export default function KnowledgePage() {
+  /** 输入框内容；回车 / 点击搜索后生效 */
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('');
+  const [limit, setLimit] = useState(20);
+  const [offset, setOffset] = useState(0);
+  const [data, setData] = useState<ListResponse | null>(null);
+  const [error, setError] = useState('');
+  const [rebuilding, setRebuilding] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [tick, setTick] = useState(0);
+
+  const load = useCallback(async () => {
+    // ?q= 预设搜索词（如从评测页的检索命中跳转而来）
+    setQuery((cur) => cur || new URLSearchParams(window.location.search).get('q') || '');
+    const qs = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (query) qs.set('q', query);
+    if (kind) qs.set('kind', kind);
+    try {
+      setData(await api<ListResponse>(`/api/admin/knowledge/items?${qs}`));
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '加载失败');
+    }
+  }, [query, kind, limit, offset]);
+
+  useEffect(() => {
+    void load();
+  }, [load, tick]);
+
+  /** 重建单个条目：按来源重新解析并强制重建分块，完成后刷新列表 */
+  async function rebuild(it: ItemRow) {
+    if (rebuilding) return;
+    setRebuilding(it.id);
+    setMessage(null);
+    try {
+      const r = await api<ReindexResponse>(`/api/admin/knowledge/items/${it.id}/reindex`, { method: 'POST' });
+      setMessage(r.parseStatus === 'failed' ? { kind: 'err', text: `「${it.title}」解析失败：${r.parseError ?? '未知原因'}` } : { kind: 'ok', text: `已重建「${it.title}」：${r.chunks} 个分块` });
+      setTick((t) => t + 1);
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '重建失败' });
+    } finally {
+      setRebuilding(null);
+    }
+  }
+
+  const total = data?.total ?? 0;
+  const allCount = Object.values(data?.counts ?? {}).reduce((s, n) => s + n, 0);
+  const from = total === 0 ? 0 : offset + 1;
+  const to = Math.min(offset + limit, total);
+
+  return (
+    <div>
+      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档），按已保存的检索配置参与关键词检索；单条重建按来源重新解析并强制重建分块。" />
+      <div className="toolbar mt-4">
+        <input
+          className="input w-64"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              setQuery(q.trim());
+              setOffset(0);
+            }
+          }}
+          placeholder="搜索标题 / 来源 / 标签"
+        />
+        <button type="button" className="btn btn-ghost" onClick={() => { setQuery(q.trim()); setOffset(0); }}>
+          搜索
+        </button>
+        <select className="select w-auto" value={kind} onChange={(e) => { setKind(e.target.value); setOffset(0); }}>
+          <option value="">全部类型（{allCount}）</option>
+          {KINDS.map((k) => (
+            <option key={k.key} value={k.key}>
+              {k.label}（{data?.counts[k.key] ?? 0}）
+            </option>
+          ))}
+        </select>
+        <select className="select w-auto" value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setOffset(0); }}>
+          <option value={20}>每页 20 条</option>
+          <option value={50}>每页 50 条</option>
+          <option value={100}>每页 100 条</option>
+        </select>
+        <button type="button" className="btn btn-ghost" onClick={() => setTick((t) => t + 1)}>
+          <RefreshCw size={14} />
+          刷新
+        </button>
+      </div>
+
+      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {message ? <p className={'mt-3 rounded border px-3 py-2 text-sm ' + (message.kind === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700')}>{message.text}</p> : null}
+
+      <div className="card mt-4 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 text-left text-xs text-slate-500">
+            <tr>
+              <th className="px-3 py-2 font-medium">类型</th>
+              <th className="px-3 py-2 font-medium">标题</th>
+              <th className="px-3 py-2 font-medium">来源</th>
+              <th className="px-3 py-2 font-medium">主题域</th>
+              <th className="px-3 py-2 font-medium">分块</th>
+              <th className="px-3 py-2 font-medium">所属项目</th>
+              <th className="px-3 py-2 font-medium">入库时间</th>
+              <th className="px-3 py-2 font-medium">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data === null ? (
+              <tr>
+                <td colSpan={8} className="px-3 py-6 text-center text-slate-500">
+                  加载中…
+                </td>
+              </tr>
+            ) : data.items.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="px-3 py-6 text-center text-slate-500">
+                  暂无知识条目
+                </td>
+              </tr>
+            ) : (
+              data.items.map((it) => (
+                <tr key={it.id} className="border-t border-slate-100 align-top hover:bg-slate-50">
+                  <td className="whitespace-nowrap px-3 py-2">
+                    <span className={'badge ' + (kindOf(it.kind)?.badge ?? 'bg-slate-100 text-slate-700')}>{kindOf(it.kind)?.label ?? it.kind}</span>
+                  </td>
+                  <td className="max-w-md px-3 py-2">
+                    <div className="text-slate-800">{it.title}</div>
+                    {it.tags.length ? <div className="mt-0.5 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="badge bg-slate-50 text-slate-500">{t}</span>)}</div> : null}
+                  </td>
+                  <td className="max-w-xs break-all px-3 py-2 font-mono text-xs text-slate-500">{it.source}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.domainName ?? '—'}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.chunks}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.projectName ?? '—'}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{new Date(it.createdAt).toLocaleString('zh-CN', { hour12: false })}</td>
+                  <td className="whitespace-nowrap px-3 py-2">
+                    <button type="button" className="btn btn-ghost" disabled={rebuilding !== null} title="按来源重新解析并强制重建分块" onClick={() => void rebuild(it)}>
+                      {rebuilding === it.id ? '重建中…' : '重建'}
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+        <span>
+          第 {from}–{to} 条，共 {total} 条
+        </span>
+        <div className="flex gap-2">
+          <button type="button" className="btn btn-ghost" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>
+            上一页
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)}>
+            下一页
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

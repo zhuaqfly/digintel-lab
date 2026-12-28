@@ -1,13 +1,14 @@
-// 知识索引：项目资料（document）/ 方法论（skill）/ 知识库样例（file）→ KnowledgeItem + KnowledgeChunk
+// 知识索引：项目资料（document）/ 方法论（skill）/ 知识库样例（file）→ KnowledgeItem + KnowledgeChunk；支持按条目重建
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { prisma, type Document } from '@digintel/db';
-import type { ContentCatalog, Registry } from '@digintel/core';
+import { prisma, type Document, type KnowledgeItem } from '@digintel/db';
+import type { ContentCatalog, Registry, SkillMeta } from '@digintel/core';
+import { ApiError } from '../api';
 import { chunkText } from './chunk';
 import { extractText } from './parse';
 import { redactText } from './redact';
-import { capabilitiesDir } from '../registry';
+import { capabilitiesDir, getRegistry } from '../registry';
 import { getSettings } from '../settings';
 import { uploadsRoot } from '../uploads';
 
@@ -51,11 +52,11 @@ interface UpsertInput {
   tags?: string[];
 }
 
-/** 按 source upsert；内容哈希未变化时跳过重建分块 */
-export async function upsertKnowledgeItem(input: UpsertInput) {
+/** 按 source upsert；内容哈希未变化时跳过重建分块（force = 强制重建分块，单条重建用） */
+export async function upsertKnowledgeItem(input: UpsertInput, opts: { force?: boolean } = {}) {
   const contentHash = hashText(input.content);
   const existing = await prisma.knowledgeItem.findUnique({ where: { source: input.source } });
-  if (existing?.contentHash === contentHash) return existing;
+  if (!opts.force && existing?.contentHash === contentHash) return existing;
 
   const chunks = chunkText(input.content);
   return prisma.$transaction(async (tx) => {
@@ -90,7 +91,7 @@ export async function upsertKnowledgeItem(input: UpsertInput) {
 }
 
 /** 索引一份项目资料：pending → done / failed（含原因）；入库前脱敏，遮蔽片段数记到 redactCount */
-export async function indexDocument(doc: Document): Promise<Document> {
+export async function indexDocument(doc: Document, opts: { force?: boolean } = {}): Promise<Document> {
   await prisma.document.update({ where: { id: doc.id }, data: { parseStatus: 'pending', parseError: null, redactCount: 0 } });
   let status: 'done' | 'failed' = 'done';
   let error: string | null = null;
@@ -117,7 +118,7 @@ export async function indexDocument(doc: Document): Promise<Document> {
         content: redacted.text,
         projectId: doc.projectId,
         tags: [],
-      });
+      }, opts);
     }
   } catch (e) {
     status = 'failed';
@@ -139,33 +140,61 @@ export async function reindexAllDocuments(): Promise<{ total: number; redacted: 
   return { total: docs.length, redacted, failed };
 }
 
-/** 每个 SKILL.md → kind=methodology；tags = 所属域 knowledge_tags + frontmatter tags */
-export async function indexMethodology(catalog: ContentCatalog, registry: Registry): Promise<number> {
-  let n = 0;
-  for (const skill of catalog.skills.values()) {
-    const tags = new Set<string>(registry.domains.get(skill.domain ?? '')?.knowledge_tags ?? []);
-    const raw = await readFile(skill.path, 'utf8').catch(() => '');
-    const fm = parseSimpleFrontmatter(raw).meta;
-    if (Array.isArray(fm.tags)) fm.tags.forEach((t) => tags.add(t));
-    else if (typeof fm.tags === 'string') tags.add(fm.tags);
-    const content = `# ${skill.name}\n\n${skill.description}\n\n${skill.body}`.trim();
-    await upsertKnowledgeItem({
+/** 单个 SKILL.md → kind=methodology；tags = 所属域 knowledge_tags + frontmatter tags */
+export async function indexSkillItem(skill: SkillMeta, registry: Registry, opts: { force?: boolean } = {}) {
+  const tags = new Set<string>(registry.domains.get(skill.domain ?? '')?.knowledge_tags ?? []);
+  const raw = await readFile(skill.path, 'utf8').catch(() => '');
+  const fm = parseSimpleFrontmatter(raw).meta;
+  if (Array.isArray(fm.tags)) fm.tags.forEach((t) => tags.add(t));
+  else if (typeof fm.tags === 'string') tags.add(fm.tags);
+  const content = `# ${skill.name}\n\n${skill.description}\n\n${skill.body}`.trim();
+  return upsertKnowledgeItem(
+    {
       source: `skill:${skill.id}`,
       kind: 'methodology',
       title: skill.name,
       content,
       domainId: skill.domain,
       tags: [...tags],
-    });
+    },
+    opts,
+  );
+}
+
+/** 每个 SKILL.md → kind=methodology；返回条数 */
+export async function indexMethodology(catalog: ContentCatalog, registry: Registry): Promise<number> {
+  let n = 0;
+  for (const skill of catalog.skills.values()) {
+    await indexSkillItem(skill, registry);
     n++;
   }
   return n;
 }
 
-/** capabilities/knowledge/{cases,benchmarks,industries}/*.md → case / benchmark / industry */
+/** capabilities/knowledge/<dir>/<name>.md → case / benchmark / industry（dir 不在知识目录内时抛 422） */
+export async function indexKnowledgeFile(dir: string, name: string, opts: { force?: boolean } = {}) {
+  const kind = KNOWLEDGE_DIRS[dir];
+  if (!kind) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', `未知的知识目录：${dir}`);
+  const raw = await readFile(path.join(capabilitiesDir(), 'knowledge', dir, name), 'utf8');
+  const { meta, body } = parseSimpleFrontmatter(raw);
+  const tags = Array.isArray(meta.tags) ? meta.tags : typeof meta.tags === 'string' ? [meta.tags] : [];
+  return upsertKnowledgeItem(
+    {
+      source: `file:knowledge/${dir}/${name}`,
+      kind,
+      title: typeof meta.title === 'string' ? meta.title : name.replace(/\.md$/i, ''),
+      content: `# ${typeof meta.title === 'string' ? meta.title : name}\n\n${body}`.trim(),
+      domainId: typeof meta.domain === 'string' ? meta.domain : null,
+      tags,
+    },
+    opts,
+  );
+}
+
+/** capabilities/knowledge/{cases,benchmarks,industries}/*.md → case / benchmark / industry；返回条数 */
 export async function indexKnowledgeFiles(): Promise<number> {
   let n = 0;
-  for (const [dir, kind] of Object.entries(KNOWLEDGE_DIRS)) {
+  for (const dir of Object.keys(KNOWLEDGE_DIRS)) {
     const full = path.join(capabilitiesDir(), 'knowledge', dir);
     let names: string[];
     try {
@@ -174,21 +203,44 @@ export async function indexKnowledgeFiles(): Promise<number> {
       continue;
     }
     for (const name of names.filter((f) => /\.md$/i.test(f)).sort()) {
-      const raw = await readFile(path.join(full, name), 'utf8');
-      const { meta, body } = parseSimpleFrontmatter(raw);
-      const tags = Array.isArray(meta.tags) ? meta.tags : typeof meta.tags === 'string' ? [meta.tags] : [];
-      await upsertKnowledgeItem({
-        source: `file:knowledge/${dir}/${name}`,
-        kind,
-        title: typeof meta.title === 'string' ? meta.title : name.replace(/\.md$/i, ''),
-        content: `# ${typeof meta.title === 'string' ? meta.title : name}\n\n${body}`.trim(),
-        domainId: typeof meta.domain === 'string' ? meta.domain : null,
-        tags,
-      });
+      await indexKnowledgeFile(dir, name);
       n++;
     }
   }
   return n;
+}
+
+export interface ReindexResult {
+  /** 重建后的条目（资料解析失败时为原条目） */
+  item: KnowledgeItem;
+  /** 仅 document 类型：资料解析状态与失败原因 */
+  parseStatus: string | null;
+  parseError: string | null;
+}
+
+/** 按 source 重建单个知识条目（强制重建分块）：document:<id> / skill:<id> / file:knowledge/<dir>/<name>；其它来源 422 */
+export async function reindexKnowledgeItem(item: { id: string; source: string }): Promise<ReindexResult> {
+  const opts = { force: true };
+  if (item.source.startsWith('document:')) {
+    const doc = await prisma.document.findUnique({ where: { id: item.source.slice('document:'.length) } });
+    if (!doc) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的项目资料已删除，无法重建；如不再需要请直接忽略该条目');
+    const r = await indexDocument(doc, opts);
+    const current = (await prisma.knowledgeItem.findUnique({ where: { source: item.source } })) ?? null;
+    if (!current) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', r.parseError ?? '资料解析失败，未能生成知识条目');
+    return { item: current, parseStatus: r.parseStatus, parseError: r.parseError };
+  }
+  if (item.source.startsWith('skill:')) {
+    const { catalog, registry } = await getRegistry();
+    const skill = catalog.skills.get(item.source.slice('skill:'.length));
+    if (!skill) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的 Skill 已不在能力目录中，无法重建');
+    return { item: await indexSkillItem(skill, registry, opts), parseStatus: null, parseError: null };
+  }
+  if (item.source.startsWith('file:knowledge/')) {
+    const [, dir, name] = /^file:knowledge\/([a-z]+)\/([^/\\]+\.md)$/i.exec(item.source) ?? [];
+    if (!dir || !name || name.includes('..')) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', `无法识别的知识来源：${item.source}`);
+    return { item: await indexKnowledgeFile(dir, name, opts), parseStatus: null, parseError: null };
+  }
+  throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', `无法识别的知识来源：${item.source}`);
 }
 
 let globalIndexed: Promise<void> | null = null;
