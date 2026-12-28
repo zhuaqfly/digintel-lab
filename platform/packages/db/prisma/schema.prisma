@@ -496,6 +496,8 @@ model Document {
   parseStatus String   @default("none")
   /// 解析失败原因（parseStatus = failed 时）
   parseError String?
+  /// 入库时遮蔽的敏感片段数（> 0 表示知识库已脱敏，原文仅管理员可下载）
+  redactCount Int      @default(0)
   createdAt   DateTime @default(now())
 
   @@index([projectId])

@@ -90,6 +90,8 @@ interface Doc {
   createdAt: string;
   parseStatus?: 'none' | 'pending' | 'done' | 'failed';
   parseError?: string | null;
+  /** 入库时遮蔽的敏感片段数（> 0：原文仅管理员可下载） */
+  redactCount?: number;
 }
 interface KbHit {
   id: string;
@@ -903,8 +905,8 @@ export function Workspace({ projectId }: { projectId: string }) {
               <ul className="space-y-1">
                 {documents.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-2 text-xs">
-                    <a href={`/api/documents/${d.id}`} className="truncate text-blue-700 underline" title={d.parseError ?? d.name}>{d.name}</a>
-                    <span className="flex shrink-0 items-center gap-1 text-slate-400"><ParseBadge status={d.parseStatus ?? 'none'} />{(d.size / 1024).toFixed(0)} KB</span>
+                    <a href={`/api/documents/${d.id}`} className="truncate text-blue-700 underline" title={d.parseError ?? (d.redactCount ? '知识库已脱敏，原文仅管理员可下载' : d.name)}>{d.name}</a>
+                    <span className="flex shrink-0 items-center gap-1 text-slate-400"><ParseBadge status={d.parseStatus ?? 'none'} />{(d.redactCount ?? 0) > 0 ? <span className="badge bg-violet-50 text-violet-700">已脱敏 {d.redactCount}</span> : null}{(d.size / 1024).toFixed(0)} KB</span>
                   </li>
                 ))}
               </ul>

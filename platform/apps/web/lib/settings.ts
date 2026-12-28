@@ -41,6 +41,20 @@ export const OrchestrationSchema = z.object({
 
 export const KnowledgeSchema = z.object({
   topK: z.number().int().min(1).max(50),
+  /** 资料入库脱敏：遮蔽手机 / 身份证 / 银行卡 / 邮箱；含敏感信息的资料原文仅管理员可下载 */
+  redactEnabled: z.boolean().default(true),
+  /** 额外脱敏正则（匹配内容整体替换为 [已脱敏]） */
+  redactPatterns: z
+    .array(z.string().trim().min(1).max(200).refine((s) => {
+      try {
+        new RegExp(s);
+        return true;
+      } catch {
+        return false;
+      }
+    }, '非法正则'))
+    .max(20)
+    .default([]),
 });
 
 export const SETTING_SCHEMAS = {
@@ -94,6 +108,8 @@ export function envDefaults(): AppSettings {
     },
     knowledge: {
       topK: num(process.env.KB_TOP_K, 6),
+      redactEnabled: (process.env.KB_REDACT || 'true').toLowerCase() !== 'false',
+      redactPatterns: [],
     },
   };
 }

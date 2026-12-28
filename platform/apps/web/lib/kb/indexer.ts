@@ -6,7 +6,9 @@ import { prisma, type Document } from '@digintel/db';
 import type { ContentCatalog, Registry } from '@digintel/core';
 import { chunkText } from './chunk';
 import { extractText } from './parse';
+import { redactText } from './redact';
 import { capabilitiesDir } from '../registry';
+import { getSettings } from '../settings';
 import { uploadsRoot } from '../uploads';
 
 export type KnowledgeKind = 'methodology' | 'case' | 'benchmark' | 'industry' | 'document';
@@ -87,11 +89,12 @@ export async function upsertKnowledgeItem(input: UpsertInput) {
   });
 }
 
-/** 索引一份项目资料：pending → done / failed（含原因） */
+/** 索引一份项目资料：pending → done / failed（含原因）；入库前脱敏，遮蔽片段数记到 redactCount */
 export async function indexDocument(doc: Document): Promise<Document> {
-  await prisma.document.update({ where: { id: doc.id }, data: { parseStatus: 'pending', parseError: null } });
+  await prisma.document.update({ where: { id: doc.id }, data: { parseStatus: 'pending', parseError: null, redactCount: 0 } });
   let status: 'done' | 'failed' = 'done';
   let error: string | null = null;
+  let redactCount = 0;
   try {
     const root = path.resolve(uploadsRoot());
     const file = path.resolve(doc.storagePath);
@@ -105,11 +108,13 @@ export async function indexDocument(doc: Document): Promise<Document> {
       status = 'failed';
       error = '未抽取到文本内容';
     } else {
+      const redacted = redactText(r.text, (await getSettings()).knowledge);
+      redactCount = redacted.count;
       await upsertKnowledgeItem({
         source: `document:${doc.id}`,
         kind: 'document',
         title: doc.name,
-        content: r.text,
+        content: redacted.text,
         projectId: doc.projectId,
         tags: [],
       });
@@ -118,7 +123,7 @@ export async function indexDocument(doc: Document): Promise<Document> {
     status = 'failed';
     error = e instanceof Error ? e.message : String(e);
   }
-  return prisma.document.update({ where: { id: doc.id }, data: { parseStatus: status, parseError: error } });
+  return prisma.document.update({ where: { id: doc.id }, data: { parseStatus: status, parseError: error, redactCount } });
 }
 
 /** 每个 SKILL.md → kind=methodology；tags = 所属域 knowledge_tags + frontmatter tags */

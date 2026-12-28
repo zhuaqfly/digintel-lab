@@ -11,7 +11,7 @@ interface Settings {
   llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; fallbackModels: string[]; prices: Record<string, { prompt: number; completion: number; currency: string }> };
   gates: { minScore: number; maxFailed: number };
   orchestration: { maxStepAttempts: number };
-  knowledge: { topK: number };
+  knowledge: { topK: number; redactEnabled: boolean; redactPatterns: string[] };
 }
 
 interface Overview {
@@ -39,6 +39,7 @@ export default function SettingsPage() {
   const [llm, setLlm] = useState<Settings['llm'] | null>(null);
   const [pricesText, setPricesText] = useState('');
   const [fallbackText, setFallbackText] = useState('');
+  const [redactText, setRedactText] = useState('');
   const [gates, setGates] = useState<Settings['gates'] | null>(null);
   const [orch, setOrch] = useState<Settings['orchestration'] | null>(null);
   const [kb, setKb] = useState<Settings['knowledge'] | null>(null);
@@ -59,6 +60,7 @@ export default function SettingsPage() {
     setGates(data.settings.gates);
     setOrch(data.settings.orchestration);
     setKb(data.settings.knowledge);
+    setRedactText(data.settings.knowledge.redactPatterns.join('\n'));
   }, []);
 
   useEffect(() => {
@@ -256,7 +258,15 @@ export default function SettingsPage() {
               <input className="input" type="number" min={1} max={50} value={kb.topK} onChange={(e) => setKb({ ...kb, topK: Number(e.target.value) })} />
             </div>
           </div>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: kb }])}>
+          <div className="space-y-1">
+            <label className="flex items-center gap-2 text-xs text-slate-700">
+              <input type="checkbox" checked={kb.redactEnabled} onChange={(e) => setKb({ ...kb, redactEnabled: e.target.checked })} />
+              资料入库脱敏（遮蔽手机 / 身份证 / 银行卡 / 邮箱；含敏感信息的资料原文仅管理员可下载）
+            </label>
+            <div className="label">额外脱敏正则（每行一条，匹配内容整体替换为 [已脱敏]）</div>
+            <textarea className="input min-h-20 font-mono" value={redactText} onChange={(e) => setRedactText(e.target.value)} placeholder={'PRJ-\\d{4}-\\d{4}'} />
+          </div>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: { ...kb, redactPatterns: redactText.split('\n').map((s) => s.trim()).filter(Boolean) } }])}>
             保存
           </button>
         </div>
