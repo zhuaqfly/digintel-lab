@@ -1,6 +1,6 @@
 // Skill 评测：以 SKILL.md 正文为系统提示逐条运行用例（确定性断言 + 模型 rubric 评审），结果落 EvalRun，token 用量落 UsageRecord
 import type { ContentCatalog } from '@digintel/core';
-import { loadEvalCases, runEval, type CaseResult, type EvalCaseFile, type EvalLlm, type EvalSummary } from '@digintel/eval';
+import { loadEvalCases, runEval, type CaseResult, type EvalCaseFile, type EvalLlm, type EvalSummary, type RetrievalEvalSummary } from '@digintel/eval';
 import { prisma } from '@digintel/db';
 import { ApiError, toJson } from '@/lib/api';
 import { getEffectiveCatalog } from '@/lib/capabilities';
@@ -9,6 +9,7 @@ import { estimateCost, type Price } from '@/lib/llm/pricing';
 import { getSettings, llmConfigFrom } from '@/lib/settings';
 import { getRegistry } from '@/lib/registry';
 import { evalCasesDir, loadEvalCaseCounts } from '@/lib/eval-cases';
+import { RETRIEVAL_EVAL_ID, RETRIEVAL_EVAL_MODEL } from '@/lib/kb/retrieval-eval';
 
 export { evalCasesDir, isTransientLlmError };
 
@@ -130,6 +131,13 @@ export async function saveEvalRun(result: SkillEvalResult, userId?: string) {
       });
     }
     return run;
+  });
+}
+
+/** 落库：知识检索回归结果（EvalRun.skillId = retrieval，均分 = 通过占比 × 5；不调用模型，不记 UsageRecord） */
+export async function saveRetrievalEvalRun(summary: RetrievalEvalSummary) {
+  return prisma.evalRun.create({
+    data: { skillId: RETRIEVAL_EVAL_ID, skillVersion: null, model: RETRIEVAL_EVAL_MODEL, passed: summary.passed, failed: summary.failed, avgScore: summary.avgScore, results: toJson(summary.results) },
   });
 }
 

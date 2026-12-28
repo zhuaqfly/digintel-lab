@@ -1,8 +1,9 @@
-// 评测运行记录：GET 列表（仅管理员）；POST 运行评测并以 SSE 推送 case（逐例结果）/ done（汇总）
+// 评测运行记录：GET 列表（仅管理员，不含知识检索回归——它由 /api/eval/retrieval 单独管理）；POST 运行评测并以 SSE 推送 case（逐例结果）/ done（汇总）
 import { prisma } from '@digintel/db';
 import { ApiError, handle, json, parseWith, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
 import { listEvalSkills, runSkillEval, saveEvalRun, serializeEvalRun } from '@/lib/evals';
+import { RETRIEVAL_EVAL_ID } from '@/lib/kb/retrieval-eval';
 import { getRegistry } from '@/lib/registry';
 import { sseResponse } from '@/lib/sse';
 import { z } from 'zod';
@@ -16,7 +17,7 @@ const BodySchema = z.object({
 
 export const GET = handle(async () => {
   await requireAdmin();
-  const runs = await prisma.evalRun.findMany({ orderBy: { createdAt: 'desc' }, take: 50 });
+  const runs = await prisma.evalRun.findMany({ where: { skillId: { not: RETRIEVAL_EVAL_ID } }, orderBy: { createdAt: 'desc' }, take: 50 });
   return json({ runs: runs.map(serializeEvalRun) });
 });
 

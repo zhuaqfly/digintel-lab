@@ -4,6 +4,8 @@ import { capabilitiesDir } from '@/lib/registry';
 import path from 'node:path';
 
 export const evalCasesDir = () => path.join(capabilitiesDir(), 'evals');
+/** 知识检索回归用例目录（子目录，loadEvalCases 只读顶层 *.yaml，不会把它当作 Skill 用例解析） */
+export const retrievalCasesDir = () => path.join(evalCasesDir(), 'retrieval');
 
 /** Skill id → 用例数（capabilities/evals/<skillId>.yaml） */
 export async function loadEvalCaseCounts(): Promise<Map<string, number>> {

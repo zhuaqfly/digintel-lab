@@ -1,10 +1,13 @@
 'use client';
 
 // 评测回归（工具页，不占菜单）：从能力目录详情抽屉或发布管理进入；运行单个 Skill（SSE 逐例推送）、批量回归、用例结果表、均分趋势与历史；支持 ?skill= 预选
+// 知识检索回归（卡片）：问题 → 期望命中的知识标题，不调用模型、不占门禁，由 /api/eval/retrieval 单独管理
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import type { RetrievalCase, RetrievalCaseResult } from '@digintel/eval';
 import { api, streamEvalRun, type CaseRow, type RunRow } from '@/lib/eval-run-client';
 import { PageHeader } from '@/components/shell/PageHeader';
+import type { RetrievalRunRow } from '@/lib/kb/retrieval-eval';
 
 interface SkillRow {
   id: string;
@@ -29,6 +32,20 @@ interface SkillStatus {
   latest: { passed: number; failed: number; avgScore: number; skillVersion: string | null; createdAt: string } | null;
   gate: { ok: boolean; reason?: string };
   blockedTypes: { id: string; name: string; reason: string }[];
+}
+/** 知识检索回归：用例 + 历史运行（最新在前） */
+interface RetrievalState {
+  cases: RetrievalCase[];
+  runs: RetrievalRunRow[];
+}
+/** 检索回归表格行：有运行记录时取逐例结果，否则列用例（passed = null 表示尚未运行） */
+interface RetrievalRow {
+  name: string;
+  query: string;
+  passed: boolean | null;
+  expect: { title: string; rank: number | null }[];
+  unexpected: string[];
+  hits: RetrievalCaseResult['hits'];
 }
 
 /** 均分趋势：时间正序的最近若干次评测，绿点通过 / 红点失败 */
@@ -63,6 +80,9 @@ export default function EvalsPage() {
   const [batch, setBatch] = useState<BatchItem[] | null>(null);
   const [progress, setProgress] = useState('');
   const [status, setStatus] = useState<SkillStatus[]>([]);
+  const [retrieval, setRetrieval] = useState<RetrievalState | null>(null);
+  const [retrievalError, setRetrievalError] = useState('');
+  const [retrievalRunning, setRetrievalRunning] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -82,6 +102,34 @@ export default function EvalsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  /** 检索回归独立加载：用例文件不合法时只影响该卡片，不阻断 Skill 评测 */
+  const loadRetrieval = useCallback(async () => {
+    try {
+      setRetrieval(await api<RetrievalState>('/api/eval/retrieval'));
+    } catch (e) {
+      setRetrievalError(e instanceof Error ? e.message : '加载失败');
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRetrieval();
+  }, [loadRetrieval]);
+
+  /** 运行知识检索回归（不调用模型，一次返回全部用例结果） */
+  async function runRetrieval() {
+    if (retrievalRunning) return;
+    setRetrievalRunning(true);
+    setRetrievalError('');
+    try {
+      const { run } = await api<{ run: RetrievalRunRow }>('/api/eval/retrieval', { method: 'POST' });
+      setRetrieval((r) => ({ cases: r?.cases ?? [], runs: [run, ...(r?.runs ?? []).filter((x) => x.id !== run.id)] }));
+    } catch (e) {
+      setRetrievalError(e instanceof Error ? e.message : '运行失败');
+    } finally {
+      setRetrievalRunning(false);
+    }
+  }
 
   /** 运行单个 Skill 的评测（SSE 逐例推送），返回本次 RunRow 并刷新历史与门禁状态 */
   async function runOne(id: string, onCase?: (c: CaseRow) => void): Promise<RunRow> {
@@ -141,6 +189,10 @@ export default function EvalsPage() {
   const trend = runs.filter((r) => r.skillId === skillId).slice(0, 30).reverse();
   /** 门禁状态表排序：阻断项目类型的在前，其次未过门禁的，其余按名称（服务端已排好） */
   const statusRows = [...status].sort((a, b) => Number(b.blockedTypes.length > 0) - Number(a.blockedTypes.length > 0) || Number(a.gate.ok) - Number(b.gate.ok));
+  const latestRetrieval = retrieval?.runs[0] ?? null;
+  const retrievalRows: RetrievalRow[] = latestRetrieval
+    ? latestRetrieval.results
+    : (retrieval?.cases ?? []).map((c) => ({ name: c.name, query: c.query, passed: null, expect: c.expectTitles.map((title) => ({ title, rank: null })), unexpected: [], hits: [] }));
 
   return (
     <div>
@@ -149,7 +201,7 @@ export default function EvalsPage() {
       </Link>
       <PageHeader
         title="评测回归"
-        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，项目类型模板也以同一判定阻断新项目（见下表「阻断的项目类型」）；本页用于不发布也回归、批量跑全部 Skill 与排查用例。"
+        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，项目类型模板也以同一判定阻断新项目（见下表「阻断的项目类型」）；本页用于不发布也回归、批量跑全部 Skill 与排查用例。知识检索回归在下方卡片单独运行，不占门禁。"
       />
       {coverage ? (
         <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
@@ -230,6 +282,76 @@ export default function EvalsPage() {
           </div>
         </div>
       ) : null}
+      <div className="card mt-3 p-2">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+          <span className="font-medium text-slate-700">
+            知识检索回归
+            {retrieval ? <span className="ml-2 font-normal text-slate-500">{retrieval.cases.length} 条用例</span> : null}
+          </span>
+          <span className="flex flex-wrap items-center gap-2 text-slate-500">
+            {latestRetrieval ? (
+              <span className={latestRetrieval.failed ? 'text-red-700' : 'text-emerald-700'}>
+                最近 {latestRetrieval.passed}/{latestRetrieval.passed + latestRetrieval.failed} 通过 · {new Date(latestRetrieval.createdAt).toLocaleString('zh-CN')}
+              </span>
+            ) : retrieval ? (
+              <span>尚无记录</span>
+            ) : null}
+            {retrieval && retrieval.runs.length > 1 ? (
+              <span className="flex items-center gap-1">
+                历史
+                {retrieval.runs.slice(1, 11).map((r) => (
+                  <span key={r.id} className={'badge ' + (r.failed ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700')} title={new Date(r.createdAt).toLocaleString('zh-CN')}>
+                    {r.passed}/{r.passed + r.failed}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+            <button type="button" className="btn btn-primary" disabled={retrievalRunning || !retrieval?.cases.length} onClick={() => void runRetrieval()}>
+              {retrievalRunning ? '运行中…' : '运行检索回归'}
+            </button>
+          </span>
+        </div>
+        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数后在此回归。不调用模型。</p>
+        {retrievalError ? <p className="mt-1 px-2 text-xs text-red-700">{retrievalError}</p> : null}
+        {retrievalRows.length ? (
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>用例</th>
+                  <th>问题</th>
+                  <th>结果</th>
+                  <th>期望命中（名次）</th>
+                  <th>命中前 3 条</th>
+                </tr>
+              </thead>
+              <tbody>
+                {retrievalRows.map((r) => (
+                  <tr key={r.name} className={r.passed === false ? 'bg-red-50/40' : ''}>
+                    <td className="whitespace-nowrap text-slate-800">{r.name}</td>
+                    <td className="text-slate-600">{r.query}</td>
+                    <td className="whitespace-nowrap">
+                      {r.passed === null ? <span className="text-slate-400">未运行</span> : r.passed ? <span className="badge bg-emerald-50 text-emerald-700">通过</span> : <span className="badge bg-red-50 text-red-700">未通过</span>}
+                    </td>
+                    <td>
+                      {r.expect.map((e) => (
+                        <span key={e.title} className={'badge mr-1 ' + (r.passed === null ? 'bg-slate-50 text-slate-600' : e.rank ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700')}>
+                          {e.title}
+                          {r.passed !== null ? (e.rank ? ' #' + e.rank : ' 未命中') : ''}
+                        </span>
+                      ))}
+                      {r.unexpected.map((t) => (
+                        <span key={t} className="badge mr-1 bg-red-50 text-red-700">不应出现：{t}</span>
+                      ))}
+                    </td>
+                    <td className="text-slate-600">{r.hits.slice(0, 3).map((h) => h.title).join('；') || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </div>
       {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       {skills.length === 0 ? <p className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">目录中尚无评测用例（capabilities/evals/*.yaml），请先补充用例。</p> : null}
       <div className="toolbar mt-4">

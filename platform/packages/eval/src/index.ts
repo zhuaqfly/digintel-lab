@@ -312,6 +312,9 @@ export function weightedScore(scores: RubricScore[]): number {
   return scores.reduce((s, x) => s + x.score * x.weight, 0) / totalWeight;
 }
 
+// 知识检索回归评测（用例加载 + 命中判定），与 Skill 评测共用 EvalRun 落库
+export * from './retrieval.js';
+
 // ── 运行与聚合 ──────────────────────────────────────────────────────────────
 
 export interface RunEvalInput {

@@ -1,0 +1,25 @@
+# 知识检索回归用例：问题 → 期望 / 不得出现在检索结果（topK 内）中的知识标题
+# 在 /admin/evals「知识检索回归」运行；调整同义词 / 条目类型权重 / topK 后用它验证排序没有退化
+# expect_titles：任一命中的标题包含该子串（不区分大小写）即满足，全部满足且 exclude_titles 均未出现才通过
+cases:
+  - name: 数据治理方法论检索
+    query: 怎么搭建数据治理组织
+    expect_titles: [数据治理体系建设]
+  - name: 零售数据治理案例检索
+    query: 零售集团的数据治理体系是怎么建设的
+    expect_titles: [零售集团数据治理体系建设案例]
+  - name: AI 视觉质检案例检索
+    query: 制造企业AI视觉质检落地
+    expect_titles: [视觉质检]
+  - name: DCMM 行业基准检索
+    query: DCMM行业基准是多少
+    expect_titles: ["（DCMM）行业基准"]
+  - name: AI 应用成熟度基准检索
+    query: 企业AI应用成熟度分几级
+    expect_titles: [AI 应用成熟度行业基准]
+  - name: 行业画像检索
+    query: 制造业数字化转型的特点
+    expect_titles: [制造业数字化画像]
+  - name: POC 设计方法论检索
+    query: POC方案怎么设计
+    expect_titles: [POC方案设计与验证]
