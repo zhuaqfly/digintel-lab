@@ -33,6 +33,7 @@ model User {
   auditLogs       AuditLog[]
   orchestrationRuns OrchestrationRun[] @relation("OrchestrationCreator")
   releases        CapabilityRelease[] @relation("ReleasePublisher")
+  releaseJobs     ReleaseJob[] @relation("ReleaseJobStarter")
   appSettings     AppSetting[] @relation("SettingUpdater")
 }
 
@@ -445,6 +446,41 @@ model CapabilityRelease {
   activatedAt  DateTime?
 
   @@unique([kind, capabilityId, version])
+  @@index([kind, capabilityId, status])
+}
+
+/// 发布任务（skill 的「评测 → 门禁 → 发布」服务端异步执行记录）；服务重启后仍为 running 的记录在启动时标记为 failed（INTERRUPTED）
+model ReleaseJob {
+  id             String    @id @default(uuid(7))
+  /// skill | agent
+  kind           String
+  capabilityId   String
+  capabilityName String
+  version        String
+  /// publish | gray
+  action         String
+  grayPercent    Int       @default(0)
+  /// running | done | failed
+  status         String    @default("running")
+  /// eval | gate | release
+  phase          String
+  /// 评测进度（skill）
+  casesDone      Int       @default(0)
+  casesTotal     Int       @default(0)
+  passed         Int       @default(0)
+  failed         Int       @default(0)
+  avgScore       Float?
+  lastCase       String?
+  evalRunId      String?
+  releaseId      String?
+  error          String?
+  errorCode      String?
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+  startedById    String
+  startedBy      User      @relation("ReleaseJobStarter", fields: [startedById], references: [id])
+
+  @@index([status, startedAt])
   @@index([kind, capabilityId, status])
 }
 
