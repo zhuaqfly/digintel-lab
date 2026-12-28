@@ -1,0 +1,42 @@
+# CapabilityDomain · 专业域定义
+# 位置约定：capabilities/project-types/domains/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.1
+# 约束：agent_ids / skill_ids 必须指向 agents/、skills/ 下真实存在的目录（npm run registry:check 校验）
+
+id: data-governance
+name: 数据治理与数据管理
+name_en: Data Governance & Management
+
+description: >
+  覆盖数据战略、数据架构、数据标准、数据质量、主数据、元数据、数据安全与数据生命周期管理，
+  以及基于 DCMM / DAMA-DMBOK 的能力评估与贯标咨询。
+
+reference_frameworks:
+  - DAMA-DMBOK 2.0
+  - DCMM（GB/T 36073-2018）
+
+# 归属该域的专业域 Agent（Agent.kind = domain）
+agent_ids:
+  - data-governance-agent
+
+# 归属该域的 Skill（与 skills/ 目录保持一致）
+skill_ids:
+  - data-asset-audit           # 数据资产盘点
+  - dcmm-assessment            # DCMM 数据管理能力成熟度评估（GB/T 36073）
+  - data-governance            # 数据治理体系建设（组织 / 标准 / 质量 / 安全）
+  - pilot-review               # 治理试点运行与复盘（实施项目活动引用）
+
+# 知识库检索标签：按域过滤方法论 / 案例 / 标杆
+knowledge_tags:
+  - 数据治理
+  - 数据标准
+  - 数据质量
+  - 主数据
+  - 元数据
+  - DCMM
+
+icon: database
+sort_order: 20
+
+status: active
+version: 1.0.0

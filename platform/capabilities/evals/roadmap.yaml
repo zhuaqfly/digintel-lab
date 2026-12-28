@@ -1,0 +1,44 @@
+# roadmap 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+skill: roadmap
+cases:
+  - name: 三年三阶段路线图
+    input: 请为一家中型制造企业编制三年数智化转型实施路线图，预算约 2000 万元，分三年投入。
+    must_include: [现状|当前|基础, 建议|举措|动作|路径]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 清晰划分三个阶段（筑基 / 规模推广 / 创新引领），各阶段目标明确
+        weight: 3
+      - criterion: 每个阶段都有可衡量的里程碑与验收标准
+        weight: 3
+      - criterion: 业务 / 数据 / 技术 / 组织四条泳道协同推进
+        weight: 2
+      - criterion: 各阶段投入占比与价值兑现的描述合理
+        weight: 2
+
+  - name: 速赢场景优先的路线图
+    input: 企业管理层对转型投入有顾虑，希望半年内看到可见成果。请编制优先安排速赢场景的路线图。
+    must_include: [建议|举措|动作|路径|取舍]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 识别出具体的速赢场景并说明选择理由
+        weight: 3
+      - criterion: 速赢场景与长期能力建设有明确衔接
+        weight: 3
+      - criterion: 说明了关键风险与依赖关系
+        weight: 2
+      - criterion: 速赢价值的度量方式可量化
+        weight: 2
+
+  - name: 预算受限下的路线图裁剪
+    input: 原计划三年投入 3000 万元，现预算缩减为 1500 万元。请调整路线图并说明取舍。
+    must_include: [建议|举措|动作|路径|取舍]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 按价值与成本对建设内容做了取舍并说明依据
+        weight: 3
+      - criterion: 明确说明了裁剪带来的影响与风险
+        weight: 3
+      - criterion: 保留了维持转型连续性的最低可行能力
+        weight: 2
+      - criterion: 给出了预算恢复后的补回路径
+        weight: 2

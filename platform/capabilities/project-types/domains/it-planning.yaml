@@ -1,0 +1,42 @@
+# CapabilityDomain · 专业域定义
+# 位置约定：capabilities/project-types/domains/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.1
+# 约束：agent_ids / skill_ids 必须指向 agents/、skills/ 下真实存在的目录（npm run registry:check 校验）
+
+id: it-planning
+name: IT 规划与企业架构
+name_en: IT Planning & Enterprise Architecture
+
+description: >
+  覆盖企业级 IT 战略与规划、业务 / 应用 / 数据 / 技术架构蓝图（EA）、应用系统组合梳理与
+  整合优化、IT 治理与实施路线图，支撑数智化转型从架构到落地的衔接。
+
+reference_frameworks:
+  - TOGAF 10（The Open Group Architecture Framework）
+  - Zachman 框架
+  - Gartner EA 成熟度模型
+
+# 归属该域的专业域 Agent（Agent.kind = domain）
+agent_ids:
+  - ea-architect-agent
+
+# 归属该域的 Skill（与 skills/ 目录保持一致）
+skill_ids:
+  - application-portfolio      # 应用系统组合梳理与优化
+  - ea-blueprint               # 企业架构蓝图设计
+  - ea-governance              # 企业架构治理设计（评审 / 豁免 / 资产库 / 度量）
+  - maturity-assessment        # 架构成熟度评估（复用成熟度评估方法论）
+
+# 知识库检索标签：按域过滤方法论 / 案例 / 标杆
+knowledge_tags:
+  - IT 规划
+  - 企业架构
+  - 应用架构
+  - 应用组合
+  - TOGAF
+
+icon: layers
+sort_order: 40
+
+status: active
+version: 1.0.0

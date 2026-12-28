@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: digintel-pg
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: digintel
+      POSTGRES_PASSWORD: digintel
+      POSTGRES_DB: digintel
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U digintel -d digintel"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  pgdata:

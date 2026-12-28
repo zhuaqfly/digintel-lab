@@ -1,0 +1,74 @@
+# ProjectType · 项目类型定义
+# 「IT 规划与企业架构」 = IT 规划与企业架构（主题） × 规划咨询型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: it-planning-ea
+name: IT 规划与企业架构
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: it-planning                                # 主主题（唯一）
+secondary_domain_ids:                                 # 次要主题：与转型战略、数据治理联动
+  - transformation-strategy
+  - data-governance
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: planning
+
+# ── 生命周期模板 ──────────────────────────────────────
+lifecycle_template_id:
+  id: planning-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围（供项目裁剪时参考）────────────────────────
+typical_scope: >
+  面向中大型企业的 IT 规划与企业架构咨询项目：应用组合盘点与架构成熟度评估、
+  业务 / 应用 / 数据 / 技术四层目标架构蓝图、应用系统保留 / 整合 / 替换 / 退役决策、
+  分阶段 IT 实施路线图与投资估算、架构治理机制。通常不含具体系统实施。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 企业架构师,     count: 2, responsibilities: [现状评估, 架构蓝图, 组合优化] }
+  - { role: 数据架构师,     count: 1, responsibilities: [数据架构, 主数据] }
+  - { role: 质量评审专家,   count: 1, responsibilities: [评审, 质量门禁] }
+
+# ── 类型专属活动 ───────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  app-portfolio-review:       { name: 应用组合盘点,     process_agent: ea-architect-agent,       skill_hints: [application-portfolio] }
+  ea-maturity-assessment:     { name: 架构成熟度评估,   process_agent: diagnosis-agent,         skill_hints: [maturity-assessment] }
+  ea-blueprint-design:        { name: 架构蓝图设计,     process_agent: ea-architect-agent,      skill_hints: [ea-blueprint] }
+  app-portfolio-optimization: { name: 应用组合优化,     process_agent: ea-architect-agent,      skill_hints: [application-portfolio] }
+  it-roadmap-design:          { name: IT 实施路线图,    process_agent: top-level-design-agent, skill_hints: [roadmap] }
+  ea-governance-design:       { name: 架构治理设计,     process_agent: ea-architect-agent,      skill_hints: [ea-governance] }
+
+# ── 阶段覆盖 ──────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - app-portfolio-review
+      - ea-maturity-assessment
+      - gap-analysis
+    expected_deliverables:
+      - 访谈纪要
+      - 应用组合画像
+      - 架构成熟度评估报告
+      - 架构差距清单
+  design:
+    default_activities:
+      - vision-and-objectives
+      - ea-blueprint-design
+      - app-portfolio-optimization
+      - it-roadmap-design
+      - ea-governance-design
+    expected_deliverables:
+      - 企业架构蓝图
+      - 应用组合优化清单
+      - IT 实施路线图与投资估算
+      - 架构治理方案
+
+status: active
+version: 1.0.0

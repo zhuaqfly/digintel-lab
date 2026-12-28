@@ -1,0 +1,52 @@
+# strategy-alignment 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：全部项目类型的「愿景与目标」活动（transformation-top-level-planning、ai-scenario-planning 等）
+skill: strategy-alignment
+cases:
+  - name: 零售企业转型战略屋与共识差距分析
+    input: |
+      请为某区域零售连锁企业（200 家门店，年营收 45 亿元）梳理转型战略屋并分析高管共识差距。
+      高层访谈结论：CEO 希望三年营收翻番、成为区域第一；CFO 担心数字化投入过大、要求两年内见效；
+      COO 关注供应链与门店运营效率；CIO 认为现有 IT 基础薄弱，应先补基础再谈创新。
+    must_include: [愿景, 战略目标]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 战略屋包含愿景、战略目标、核心战场、关键举措、保障底座五层，层次清晰
+        weight: 3
+      - criterion: 战略目标可量化，关键举措能够支撑目标，保障底座回应了 CIO 对基础的担忧
+        weight: 3
+      - criterion: 共识差距分析准确识别 CEO、CFO、COO、CIO 之间的分歧点（如投入节奏、先后顺序）
+        weight: 2
+      - criterion: 针对分歧给出可操作的弥合建议（如分阶段投入与价值兑现节奏）
+        weight: 2
+
+  - name: AI 场景规划项目的战略对齐
+    input: |
+      某物流企业启动 AI 场景规划项目。CEO 要求"全面拥抱 AI"、在一年内见到成效；
+      业务 VP 认为 AI 应优先解决客服与调度痛点；CFO 质疑 AI 投入的回报。请输出转型战略屋与共识差距分析。
+    must_include: [愿景, 关键举措]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 战略屋完整五层，且关键举措聚焦 AI 应用（客服、调度等）并与业务诉求对应
+        weight: 3
+      - criterion: 战略目标体现"一年内见效"的时间约束，并设置可度量指标
+        weight: 3
+      - criterion: 共识差距分析识别出 CFO 与 CEO 在投入回报上的分歧
+        weight: 2
+      - criterion: 弥合建议具体（如设定 ROI 门槛、试点先行）
+        weight: 2
+
+  - name: 缺少行业对标信息时的战略屋
+    input: |
+      请为某中型医疗器械企业梳理数智化转型战略屋。仅有的信息：企业希望提升研发与生产效率，
+      高管对是否自建数据平台存在分歧。没有行业标杆与访谈纪要。请输出战略屋并说明假设。
+    must_include: [愿景]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确说明了所采用的假设，未编造行业对标数据或访谈结论
+        weight: 3
+      - criterion: 战略屋五层结构完整，内容与"研发与生产效率"目标一致
+        weight: 3
+      - criterion: 围绕"是否自建数据平台"给出决策依据或建议路径，而非回避
+        weight: 2
+      - criterion: 列出后续需补充的信息清单
+        weight: 2

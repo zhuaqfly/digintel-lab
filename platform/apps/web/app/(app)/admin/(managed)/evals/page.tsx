@@ -1,0 +1,271 @@
+'use client';
+
+// 评测回归（工具页，不占菜单）：从能力目录详情抽屉或发布管理进入；运行单个 Skill（SSE 逐例推送）、批量回归、用例结果表、均分趋势与历史；支持 ?skill= 预选
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { api, streamEvalRun, type CaseRow, type RunRow } from '@/lib/eval-run-client';
+import { PageHeader } from '@/components/shell/PageHeader';
+
+interface SkillRow {
+  id: string;
+  name: string;
+  description: string;
+  cases: { name: string; rubric: { criterion: string; weight: number }[] }[];
+}
+interface Coverage {
+  total: number;
+  evaluable: number;
+  missing: { id: string; name: string; domain: string | null }[];
+}
+interface BatchItem {
+  skillId: string;
+  run: RunRow | null;
+  error: string;
+}
+
+/** 均分趋势：时间正序的最近若干次评测，绿点通过 / 红点失败 */
+function Trend({ runs }: { runs: RunRow[] }) {
+  const w = 240;
+  const h = 48;
+  const pad = 6;
+  const max = Math.max(5, ...runs.map((r) => r.avgScore));
+  const x = (i: number) => pad + (runs.length > 1 ? (i * (w - pad * 2)) / (runs.length - 1) : (w - pad * 2) / 2);
+  const y = (v: number) => h - pad - (v / max) * (h - pad * 2);
+  const points = runs.map((r, i) => `${x(i)},${y(r.avgScore)}`).join(' ');
+  return (
+    <svg width={w} height={h} className="rounded border border-slate-200 bg-white" aria-label="均分趋势">
+      <line x1={pad} x2={w - pad} y1={y(3)} y2={y(3)} stroke="#fcd34d" strokeDasharray="3 3" />
+      {runs.length > 1 ? <polyline points={points} fill="none" stroke="#94a3b8" strokeWidth={1.5} /> : null}
+      {runs.map((r, i) => (
+        <circle key={r.id} cx={x(i)} cy={y(r.avgScore)} r={3} fill={r.failed ? '#dc2626' : '#059669'} />
+      ))}
+    </svg>
+  );
+}
+export default function EvalsPage() {
+  const [skills, setSkills] = useState<SkillRow[]>([]);
+  const [coverage, setCoverage] = useState<Coverage | null>(null);
+  const [skillId, setSkillId] = useState('');
+  const [runs, setRuns] = useState<RunRow[]>([]);
+  const [results, setResults] = useState<CaseRow[]>([]);
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState<RunRow | null>(null);
+  /** 批量回归结果（null = 未在批量模式） */
+  const [batch, setBatch] = useState<BatchItem[] | null>(null);
+  const [progress, setProgress] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      const [s, r] = await Promise.all([api<{ skills: SkillRow[]; coverage: Coverage }>('/api/eval/skills'), api<{ runs: RunRow[] }>('/api/eval/runs')]);
+      setSkills(s.skills);
+      setCoverage(s.coverage);
+      // ?skill= 预选（仅当该 Skill 有用例）；否则保持当前选择或取第一个
+      const wanted = new URLSearchParams(window.location.search).get('skill');
+      setSkillId((k) => k || (wanted && s.skills.some((x) => x.id === wanted) ? wanted : '') || s.skills[0]?.id || '');
+      setRuns(r.runs);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '加载失败');
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  /** 运行单个 Skill 的评测（SSE 逐例推送），返回本次 RunRow 并刷新历史 */
+  async function runOne(id: string, onCase?: (c: CaseRow) => void): Promise<RunRow> {
+    const run = await streamEvalRun(id, onCase);
+    setRuns((r) => [run, ...r.filter((x) => x.id !== run.id)]);
+    return run;
+  }
+
+  async function run() {
+    if (!skillId || running) return;
+    setRunning(true);
+    setError('');
+    setResults([]);
+    setDone(null);
+    setBatch(null);
+    setProgress('');
+    try {
+      setDone(await runOne(skillId, (c) => setResults((r) => [...r, c])));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '运行失败');
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  /** 批量回归：对所有有用例的 Skill 顺序运行，汇总通过情况与均分；单个失败不中断 */
+  async function runAll() {
+    if (running || skills.length === 0) return;
+    setRunning(true);
+    setError('');
+    setResults([]);
+    setDone(null);
+    setBatch([]);
+    const summary: BatchItem[] = [];
+    try {
+      for (let i = 0; i < skills.length; i++) {
+        const s = skills[i];
+        setProgress(`正在评测 ${s.name}（${i + 1}/${skills.length}）`);
+        try {
+          summary.push({ skillId: s.id, run: await runOne(s.id), error: '' });
+        } catch (e) {
+          summary.push({ skillId: s.id, run: null, error: e instanceof Error ? e.message : '运行失败' });
+        }
+        setBatch([...summary]);
+      }
+    } finally {
+      setRunning(false);
+      setProgress('');
+    }
+  }
+
+  const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
+  /** 当前 Skill 的历史均分（时间正序，最近 30 次），用于趋势图 */
+  const trend = runs.filter((r) => r.skillId === skillId).slice(0, 30).reverse();
+
+  return (
+    <div>
+      <Link href="/admin/capabilities" className="text-xs text-indigo-600 hover:text-indigo-800">
+        ← 返回能力目录
+      </Link>
+      <PageHeader
+        title="评测回归"
+        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，本页用于不发布也回归、批量跑全部 Skill 与排查用例。"
+      />
+      {coverage ? (
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
+          <span>
+            评测覆盖：<span className="font-medium text-slate-900">可评测 {coverage.evaluable} / {coverage.total} Skill</span>
+          </span>
+          {coverage.missing.length ? (
+            <details className="text-amber-700">
+              <summary className="cursor-pointer">{coverage.missing.length} 个 Skill 尚无用例（无法通过发布门禁）</summary>
+              <div className="mt-1 flex max-w-3xl flex-wrap gap-1">
+                {coverage.missing.map((s) => (
+                  <span key={s.id} className="badge bg-amber-50 text-amber-700" title={s.domain ?? '跨域通用'}>{s.name}</span>
+                ))}
+              </div>
+            </details>
+          ) : null}
+        </p>
+      ) : null}
+      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {skills.length === 0 ? <p className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">目录中尚无评测用例（capabilities/evals/*.yaml），请先补充用例。</p> : null}
+      <div className="toolbar mt-4">
+        <select className="select w-auto max-w-sm" value={skillId} onChange={(e) => setSkillId(e.target.value)} disabled={running}>
+          {skills.map((s) => (
+            <option key={s.id} value={s.id}>{s.name}（{s.cases.length} 条用例）</option>
+          ))}
+        </select>
+        <button type="button" className="btn btn-primary" disabled={!skillId || running} onClick={() => void run()}>{running && batch === null ? '运行中…' : '运行评测'}</button>
+        <button type="button" className="btn btn-ghost" disabled={running || skills.length === 0} onClick={() => void runAll()} title="顺序运行全部有用例的 Skill">{running && batch !== null ? progress || '运行中…' : `全部评测（${skills.length}）`}</button>
+        {done ? (
+          <span className="text-xs text-slate-600">
+            本次 {done.passed}/{done.passed + done.failed} 通过 · 均分 {done.avgScore.toFixed(2)} · {done.model}
+          </span>
+        ) : null}
+        {trend.length ? (
+          <span className="ml-auto text-xs text-slate-500">
+            <div>最近 {trend.length} 次均分：{trend[0].avgScore.toFixed(2)} → {trend[trend.length - 1].avgScore.toFixed(2)}（虚线 = 门禁 3 分）</div>
+            <Trend runs={trend} />
+          </span>
+        ) : null}
+      </div>
+
+      {batch ? (
+        <div className="mt-3 rounded border border-slate-200 bg-white p-3 text-xs">
+          <div className="mb-1 font-semibold text-slate-700">
+            批量回归：{batch.filter((b) => b.run && b.run.failed === 0).length} / {skills.length} 个 Skill 全部用例通过
+            {progress ? <span className="ml-2 font-normal text-slate-500">{progress}</span> : null}
+          </div>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="text-left text-slate-500"><th className="py-1">Skill</th><th className="py-1">结果</th><th className="py-1">均分</th><th className="py-1">评测版本</th><th className="py-1">错误</th></tr>
+            </thead>
+            <tbody>
+              {batch.map((b) => (
+                <tr key={b.skillId} className="border-t border-slate-100">
+                  <td className="py-1 text-slate-800">{skillName(b.skillId)}</td>
+                  <td className={`whitespace-nowrap py-1 ${b.run ? (b.run.failed ? 'text-red-700' : 'text-emerald-700') : 'text-slate-400'}`}>{b.run ? `${b.run.passed}/${b.run.passed + b.run.failed} 通过` : '—'}</td>
+                  <td className="whitespace-nowrap py-1">{b.run ? b.run.avgScore.toFixed(2) : '—'}</td>
+                  <td className="whitespace-nowrap py-1 text-slate-500">{b.run?.skillVersion ?? '—'}</td>
+                  <td className="py-1 text-red-700">{b.error}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-1 text-slate-500">批量结果按 Skill 取最近一次评测；发布门禁仍以各 Skill 最近一次评测为准。</p>
+        </div>
+      ) : null}
+
+      {results.length ? (
+        <table className="mt-4 w-full border-collapse text-xs">
+          <thead>
+            <tr className="bg-slate-50 text-left text-slate-500">
+              <th className="border border-slate-200 px-2 py-1">用例</th>
+              <th className="border border-slate-200 px-2 py-1">结果</th>
+              <th className="border border-slate-200 px-2 py-1">断言</th>
+              <th className="border border-slate-200 px-2 py-1">rubric 得分</th>
+              <th className="border border-slate-200 px-2 py-1">评审理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            {results.map((r) => {
+              const failedTerms = r.assertions.filter((a) => !a.ok).map((a) => a.detail ?? (a.type === 'include' ? `缺少「${a.term}」` : `出现「${a.term}」`));
+              return (
+                <tr key={`${r.index}-${r.name}`} className="align-top">
+                  <td className="border border-slate-200 px-2 py-1 text-slate-800">{r.name}</td>
+                  <td className="whitespace-nowrap border border-slate-200 px-2 py-1">{r.passed ? <span className="badge bg-emerald-50 text-emerald-700">通过</span> : <span className="badge bg-red-50 text-red-700">未通过</span>}</td>
+                  <td className="border border-slate-200 px-2 py-1 text-slate-600">
+                    {r.assertions.filter((a) => a.ok).length}/{r.assertions.length}
+                    {failedTerms.length ? <div className="text-red-700">{failedTerms.join('；')}</div> : null}
+                  </td>
+                  <td className="border border-slate-200 px-2 py-1 text-slate-600">
+                    {r.rubricScore.toFixed(1)}
+                    {r.reviewError ? <div className="text-red-700">{r.reviewError}</div> : null}
+                  </td>
+                  <td className="border border-slate-200 px-2 py-1 text-slate-600">
+                    {r.reason || '—'}
+                    {r.output ? (
+                      <details className="mt-1">
+                        <summary className="cursor-pointer text-slate-500">查看输出</summary>
+                        <pre className="mt-1 max-h-80 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2 text-xs">{r.output}</pre>
+                      </details>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : null}
+
+      <h2 className="mt-6 text-sm font-semibold text-slate-700">历史记录</h2>
+      {runs.length === 0 ? <p className="mt-1 text-xs text-slate-400">尚无评测记录</p> : null}
+      <ul className="mt-1 space-y-2">
+        {runs.map((r) => (
+          <li key={r.id} className="rounded border border-slate-200 bg-white p-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-slate-600">
+              <span className="font-medium text-slate-800">{skillName(r.skillId)}</span>
+              <span>{r.passed}/{r.passed + r.failed} 通过</span>
+              <span>均分 {r.avgScore.toFixed(2)}</span>
+              <span className="text-slate-400">{r.model}</span>
+              <span className="text-slate-400">{new Date(r.createdAt).toLocaleString('zh-CN')}</span>
+            </div>
+            <ul className="mt-1 space-y-0.5">
+              {r.results.map((c) => (
+                <li key={c.name} className={c.passed ? 'text-slate-600' : 'text-red-700'}>
+                  {c.passed ? '✓' : '✗'} {c.name}（{c.rubricScore.toFixed(1)} 分）{c.reviewError ? ` · ${c.reviewError}` : ''}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

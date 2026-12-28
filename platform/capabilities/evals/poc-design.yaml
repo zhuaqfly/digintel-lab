@@ -1,0 +1,51 @@
+# poc-design 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：AI 试点落地 / AI 场景规划 / 顶层规划等的「POC 设计 / POC 验证」活动
+skill: poc-design
+cases:
+  - name: 产品缺陷视觉检测 POC 方案
+    input: |
+      请为某制造企业的"产品缺陷视觉检测"场景设计 POC 方案。背景：人工目检漏检率约 5%，每条产线 6 名质检员；
+      已有产线相机 2 台，缺陷样本图片约 3000 张（已标注 1000 张）。企业期望 POC 在 12 周内完成，并用检测结果决定是否推广到 5 条产线。
+    must_include: [验收, 范围]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: POC 目标符合 SMART 原则（如 12 周内漏检率降至 X%），可度量
+        weight: 3
+      - criterion: 方案包含目标、范围边界、数据需求与合规、技术方案、团队、周期、验收标准、推广决策门等要素
+        weight: 3
+      - criterion: 里程碑计划按周排列（W1-W12），标注数据标注、模型训练、产线验证等关键节点
+        weight: 2
+      - criterion: 明确推广决策门的通过条件与停止条件，并识别样本不足等风险
+        weight: 2
+
+  - name: 8 周内完成的知识问答 POC
+    input: |
+      请为"客服知识问答"场景设计 POC 方案，约束：8 周内完成，只能使用已脱敏的 200 万条历史对话记录与 500 篇知识库文章，
+      不允许新增硬件采购。试点范围为一个 20 人的客服小组。
+    must_include: ["8", 验收]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: POC 目标与验收标准量化（如答案准确率、人工介入率），并与 8 周约束一致
+        weight: 3
+      - criterion: 范围边界明确写出包含项（20 人小组）与不包含项（如全客服中心、新硬件）
+        weight: 3
+      - criterion: 数据需求与合规考虑脱敏要求，技术方案不依赖新增硬件
+        weight: 2
+      - criterion: 周计划与推广决策门完整
+        weight: 2
+
+  - name: 训练数据不可得时的 POC 设计
+    input: |
+      企业希望对"设备预测性维护"做 POC，但目前设备没有传感器，无法获得历史振动或温度数据，至少 6 个月后才能安装传感器。
+      请说明是否应开展 POC，并给出方案或替代建议。
+    must_include: []
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确指出当前不具备开展 POC 的数据条件，而非强行设计方案
+        weight: 3
+      - criterion: 给出替代路径（如先用少量传感器采集数据、改做规则式维护提醒），并说明取舍
+        weight: 3
+      - criterion: 若给出分阶段方案，阶段划分与 6 个月的数据获取周期一致
+        weight: 2
+      - criterion: 说明决策依据与风险
+        weight: 2

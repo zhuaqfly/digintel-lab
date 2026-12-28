@@ -1,0 +1,28 @@
+skill: process-reengineering
+cases:
+  - name: 合同审批流程 To-Be 设计
+    input: 我们公司的合同审批流程：销售起草合同 → 销售经理审批 → 法务审核 → 财务审核 → 分管副总审批 → 总经理审批(超过 100 万) → 用印。平均耗时 9 个工作日,法务和财务经常重复提出相同意见,客户抱怨签约慢。请设计优化后的目标流程。
+    must_include: [ESIA, To-Be, 并行, 分档, SOP, KPI, 流程 Owner, RACI]
+    must_exclude: [数据质量六维度]
+    rubric:
+      - criterion: 运用清除 / 简化 / 整合 / 自动化手法识别具体改进举措(如法务财务并行、金额分档授权)
+        weight: 2
+      - criterion: To-Be 流程以步骤表呈现,含执行角色、输入输出、时限与系统支撑
+        weight: 2
+      - criterion: 给出 As-Is 与 To-Be 对比(步骤数、审批层级、周期)
+        weight: 1
+      - criterion: 配套 SOP、流程 KPI、流程 Owner 与治理机制
+        weight: 1
+  - name: 试点与推广方案
+    input: 集团已完成采购到付款流程的 To-Be 设计,涉及 6 个部门和 ERP 变更,准备先在一家子公司试点。请给出试点与推广方案。
+    must_include: [试点, 成功标准, 复盘, 推广, 培训]
+    must_exclude: [数据质量六维度]
+    rubric:
+      - criterion: 试点计划包含范围、时间窗口、成功标准与数据采集方式
+        weight: 2
+      - criterion: 包含试点复盘机制,对照成功标准修正流程与 SOP
+        weight: 1
+      - criterion: 推广计划分批次并覆盖培训、系统上线与风险应对
+        weight: 1
+      - criterion: 明确流程 Owner 与流程管理委员会在推广中的职责
+        weight: 1

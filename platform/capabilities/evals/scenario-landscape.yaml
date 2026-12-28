@@ -1,0 +1,50 @@
+# scenario-landscape 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：AI 场景规划 / AI 成熟度评估 / 顶层规划等的「场景全景梳理」活动
+skill: scenario-landscape
+cases:
+  - name: 离散制造企业 AI 应用场景全景
+    input: |
+      请为某离散制造企业（年营收 60 亿元，拥有 5 个工厂、12000 名员工，主要业务为研发、生产、销售与售后服务）
+      系统识别数智化 / AI 应用场景，形成场景全景清单。企业已明确希望在质量检测、设备维护、供应链计划三个方向重点探索。
+    must_include: [场景卡, 业务域]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 说明场景识别方法（多维度识别法），场景数量在 15-20 个且覆盖主要业务域
+        weight: 3
+      - criterion: 每个场景按标准场景卡格式描述（场景名称、业务问题、数据需求、AI 技术、价值、难度等）
+        weight: 3
+      - criterion: 质量检测、设备维护、供应链计划三个方向均被覆盖并给出具体场景
+        weight: 2
+      - criterion: 给出业务域分布与价值类型分布分析
+        weight: 2
+
+  - name: 顶层规划项目中的 AI 场景储备
+    input: |
+      请在数智化转型顶层规划项目中梳理某物流企业的 AI 场景全景，供后续优先级排序使用。
+      企业业务：干线运输、仓储、末端配送、客户服务。现有数据：车辆 GPS、订单系统、客服记录。
+    must_include: [仓储, 客服]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 场景覆盖运输、仓储、配送、客服四个业务域，并基于已有数据识别可落地场景
+        weight: 3
+      - criterion: 场景清单以表格或卡片形式呈现，要素一致，便于后续排序
+        weight: 3
+      - criterion: 区分了 AI 场景与一般数字化场景，并说明判定依据
+        weight: 2
+      - criterion: 给出业务域分布与价值类型分布分析
+        weight: 2
+
+  - name: 单一业务域范围内的场景梳理
+    input: |
+      某零售企业只要求梳理营销与客户服务领域的 AI 场景，用于本年度的试点选择。请输出场景全景清单，并说明范围处理方式。
+    must_include: [营销]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 场景严格限定在营销与客户服务领域，未泛化到企业全部业务
+        weight: 3
+      - criterion: 在限定范围内仍产出足够数量（15 个左右）的候选场景，并标注优先候选
+        weight: 3
+      - criterion: 场景卡格式规范、要素完整
+        weight: 2
+      - criterion: 说明了范围限定对全景分析的影响
+        weight: 2

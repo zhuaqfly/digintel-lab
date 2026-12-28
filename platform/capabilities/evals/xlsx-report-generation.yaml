@@ -1,0 +1,31 @@
+# xlsx-report-generation 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 评测以文本形式输出「工作表设计 + 表格 markdown」，不实际生成 xlsx；工具层脚本仅在外部编码 Agent 环境使用
+skill: xlsx-report-generation
+cases:
+  - name: 成熟度评分表工作簿设计
+    input: |
+      请把以下评估结果设计为 Excel 工作簿（给出工作表清单与评分表的 markdown 表格）。
+      九域能力项评分：数据战略 2.5、数据治理 2.0、数据架构 3.0、数据应用 2.0、数据安全 3.0、数据质量 1.5、数据标准 1.5、数据生存周期 2.5、数据资产 2.5；综合评分取算术平均（保留一位小数）。
+    must_include: [工作表, 维度|指标|领域|能力域|能力项, 分数|评分|得分, 等级, 计算方法]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 每张表一个工作表，工作表名取自章节且不超过 31 字符、不含非法字符
+        weight: 2
+      - criterion: 数值列只放数值、单位进列头，等级与状态使用受控词表，并附计算方法或评分依据列
+        weight: 3
+      - criterion: 综合评分 2.3（20.5 / 9）由分项计算得出并与表格一致
+        weight: 2
+      - criterion: 外部路径使用公式并说明需执行 recalc.py 重算、不能以退出码判断通过
+        weight: 1
+  - name: 投资测算表的公式与重算
+    input: |
+      请为三年转型路线图设计"投资测算"工作表：分阶段投资、合计、各阶段占比与预期收益，并说明如何保证公式在 Excel 中打开时有正确数值。
+    must_include: [SUM, recalc, number_format]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 合计与占比使用公式而非写死数值，并为公式单元格设置数字格式
+        weight: 2
+      - criterion: 说明 openpyxl 不缓存公式结果，必须 recalc 并检查 status / total_errors / not_computed
+        weight: 2
+      - criterion: 只使用基础函数（SUM / 百分比 / IFERROR 等），未使用需 _xlfn. 前缀的新函数
+        weight: 1

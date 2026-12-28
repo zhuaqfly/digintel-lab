@@ -21,11 +21,17 @@ desktop.ini
 credentials.json
 
 # 业务数据（咨询项目与企业信息，含客户敏感数据）
-projects/
-output/
+/projects/
+/output/
+/platform/var/
 
 # 构建产物
 node_modules/
+.next/
 dist/
 build/
 *.log
+
+# Python 字节码缓存（运行 capabilities/vendor 脚本时生成）
+__pycache__/
+*.pyc

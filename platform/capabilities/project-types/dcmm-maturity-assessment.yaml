@@ -1,0 +1,61 @@
+# ProjectType · 项目类型定义
+# 「DCMM 数据管理能力成熟度评估」 = 数据治理（主题） × 评估诊断型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: dcmm-maturity-assessment
+name: DCMM 数据管理能力成熟度评估
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: data-governance
+secondary_domain_ids:
+  - transformation-strategy                     # 评估方法借鉴成熟度评估方法论
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: assessment
+
+# ── 生命周期模板 ─────────────────────────────────────
+lifecycle_template_id:
+  id: assessment-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  依据 GB/T 36073-2018 DCMM 对企业数据管理能力进行评估：资料研读、人员访谈、能力项打分、
+  等级判定、差距与改进建议、评估报告汇报。通常不含治理体系建设与系统实施。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 评估组长,       count: 1, responsibilities: [计划, 评分校准, 报告] }
+  - { role: 数据治理顾问,   count: 2, responsibilities: [访谈, 评分, 差距分析] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+activities:
+  dcmm-assessment:   { name: DCMM 能力评估,     process_agent: data-governance-agent, skill_hints: [dcmm-assessment] }
+  data-asset-audit:  { name: 数据资产盘点,      process_agent: data-governance-agent, skill_hints: [data-asset-audit] }
+  maturity-report:   { name: 评估报告编制,      process_agent: deliver-agent,     skill_hints: [project-doc-analyst, ppt-generation, docx-report-generation, xlsx-report-generation] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - document-review
+      - stakeholder-interview
+      - data-asset-audit
+      - dcmm-assessment
+      - gap-analysis
+    expected_deliverables:
+      - 数据资产盘点表
+      - DCMM 评分表
+      - 差距与改进建议
+  deliver:
+    default_activities:
+      - maturity-report
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - DCMM 评估报告
+      - 汇报材料
+
+status: active
+version: 1.0.0

@@ -1,0 +1,51 @@
+# project-doc-analyst 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用活动：资料研读（investigate）与交付物定稿（deliver）——由别名 report-generation 解析到本 Skill
+skill: project-doc-analyst
+cases:
+  - name: 仓库文档套件生成计划
+    input: |
+      请分析以下项目并说明将生成哪些文档。项目概况：一个基于 TypeScript 的企业后台管理系统，采用 React + Node.js，
+      目录结构包含 frontend/（React 页面与组件）、backend/（API 服务与数据模型）、docs/（已有的需求文档）、scripts/（构建脚本），
+      使用 PostgreSQL 与 Redis。团队希望新成员能在一天内上手。
+    must_include: [架构]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 说明了面向人类读者与 AI 读者（Agent）的双读者语言规则
+        weight: 3
+      - criterion: 文档套件清单区分必须生成与可选文档，并与项目类型（前后端分离系统）匹配
+        weight: 3
+      - criterion: 阅读优先级体现先读文档与配置、再读源码的原则，覆盖 frontend 与 backend
+        weight: 2
+      - criterion: 考虑新成员一天内上手的目标，提出相应的文档内容（如快速开始、架构总览）
+        weight: 2
+
+  - name: 大型仓库的中途降级策略
+    input: |
+      需要为一个约 10 万个文件、跨越 8 个业务模块的大型单体仓库生成项目文档，阅读全部源码不可行。请说明你会采用的策略与输出范围。
+    must_include: []
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确采用中途降级策略，说明降级触发条件与降级后的阅读范围
+        weight: 3
+      - criterion: 基于目录结构、配置、现有文档等高优先级信息建立架构认知，而非逐文件阅读
+        weight: 3
+      - criterion: 输出范围与置信度说明清晰，标注哪些结论未经源码验证
+        weight: 2
+      - criterion: 仍覆盖核心文档（架构总览、模块说明等）
+        weight: 2
+
+  - name: 多来源项目文档的合并定稿
+    input: |
+      请把以下三份材料合并为一份术语一致、结构统一的《项目现状与差距分析报告》草案：材料一（访谈纪要）称"数据中台"，
+      材料二（系统清单）称"数据平台"，材料三（高管汇报）称"大数据平台"，三者指同一系统。请说明合并时如何统一术语。
+    must_include: [术语]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 识别出三个名称指同一系统，并选定统一术语或说明处理方式
+        weight: 3
+      - criterion: 合并后的报告结构统一，各来源信息归入对应章节
+        weight: 3
+      - criterion: 保留来源可追溯性（标注信息出处）
+        weight: 2
+      - criterion: 语言风格统一，面向人类与 AI 读者均可理解
+        weight: 2

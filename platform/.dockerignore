@@ -1,0 +1,14 @@
+# 镜像构建上下文排除项（上下文根：platform/）
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+.env
+.env.*
+*.log
+var
+packages/db/src/generated
+**/*.tsbuildinfo
+.git

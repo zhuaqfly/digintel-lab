@@ -1,0 +1,54 @@
+# readiness-diagnosis 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：AI 成熟度评估 / AI 试点落地 / AI 场景规划等的「AI 就绪度诊断」活动
+skill: readiness-diagnosis
+cases:
+  - name: 制造企业 AI 就绪度四维诊断
+    input: |
+      请对某汽车零部件企业开展 AI 就绪度诊断。
+      数据：已建数据仓库，覆盖 ERP 与 MES 数据，但数据质量评分仅 60 分，缺少数据标注能力。
+      技术：有机房与虚拟化平台，无 GPU 算力，未使用云服务。
+      组织：IT 部门 20 人，无算法工程师，业务部门对 AI 了解有限。
+      场景：高层希望做缺陷检测与需求预测，尚无明确场景清单。
+    must_include: [数据, 技术, 组织, 场景]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 按数据、技术、组织、场景四个维度分别给出就绪度评分，并有子维度支撑
+        weight: 3
+      - criterion: 评分与输入事实一致（如无 GPU 算力、无算法工程师对应低分），并说明评分依据
+        weight: 3
+      - criterion: 识别关键阻塞点（如算力、人才）并区分"必须先解决"与"可并行推进"
+        weight: 2
+      - criterion: 给出分阶段的就绪路径建议，与缺陷检测、需求预测两个目标场景关联
+        weight: 2
+
+  - name: AI 试点落地项目的就绪度评估
+    input: |
+      某企业准备启动"智能客服"AI 试点项目，请评估就绪度。
+      已知：客服系统有 3 年历史对话记录（约 200 万条），存于 MySQL；有云账号但未开通 AI 服务；
+      客服团队 80 人，有 2 名数据分析人员；已确定试点范围为售后咨询场景，期望 8 周内上线。
+    must_include: ["200", 就绪度]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 四维度评分完整，数据维度基于 200 万条对话记录给出评价并指出隐私与质量问题
+        weight: 3
+      - criterion: 阻塞点分析与 8 周上线目标对照，指出关键风险（如 AI 服务未开通、缺乏标注）
+        weight: 3
+      - criterion: 就绪路径建议按周或阶段排列，可直接纳入试点计划
+        weight: 2
+      - criterion: 输出包含结构化的评分数据（可用表格或 JSON 表示）
+        weight: 2
+
+  - name: 信息不足时的就绪度诊断
+    input: |
+      请评估某企业的 AI 就绪度。仅知企业为中型零售企业，其他数据、技术、组织、场景信息均未提供。请给出诊断结果并说明假设。
+    must_include: [假设]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确说明所采用的假设，未将未知信息表述为事实
+        weight: 3
+      - criterion: 四维度框架仍完整呈现，给出初步评分区间而非精确伪分数
+        weight: 3
+      - criterion: 列出需要补充的信息清单及其获取方式
+        weight: 2
+      - criterion: 说明了结论的局限性
+        weight: 2

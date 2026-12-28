@@ -1,0 +1,85 @@
+# ProjectType · 项目类型定义
+# 「组织变革与培训赋能」 = 组织变革（主题） × 培训赋能型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: org-change-training
+name: 组织变革与培训赋能
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: org-change                                 # 主主题（唯一）
+secondary_domain_ids:                                 # 次要主题：变革须与转型战略对齐
+  - transformation-strategy
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: training
+
+# ── 生命周期模板（实施交付型 M → I → D → L）──────────────────
+lifecycle_template_id:
+  id: implementation-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围（供项目裁剪时参考）────────────────────────
+typical_scope: >
+  面向推进数智化转型的企业，围绕"人"开展组织变革与培训赋能：组织现状与变革影响诊断、
+  人才规划与岗位能力模型、培训体系与课程设计、分层分类培训交付、变革沟通与推广、
+  培训效果评估与知识移交。通常不含长期运营陪跑（对应 accompany 类型）。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 组织变革顾问,   count: 1, responsibilities: [组织诊断, 人才规划, 变革影响分析] }
+  - { role: 培训设计专家,   count: 2, responsibilities: [培训体系, 课程设计, 培训交付] }
+  - { role: 质量评审专家,   count: 1, responsibilities: [评审, 质量门禁] }
+
+# ── 类型专属活动 ───────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  org-diagnosis:        { name: 组织现状诊断,     process_agent: org-change-agent, skill_hints: [org-change] }
+  change-impact:        { name: 变革影响分析,     process_agent: org-change-agent,  skill_hints: [org-change] }
+  talent-planning:      { name: 人才规划,         process_agent: org-change-agent,  skill_hints: [org-change] }
+  training-design:      { name: 培训体系设计,     process_agent: org-change-agent,  skill_hints: [training] }
+  training-delivery:    { name: 培训交付,         process_agent: org-change-agent,    skill_hints: [training] }
+  change-communication: { name: 变革沟通与推广,   process_agent: org-change-agent,    skill_hints: [org-change] }
+
+# ── 阶段覆盖 ──────────────────────────────────────────
+stage_overrides:
+  mobilize:
+    expected_deliverables:
+      - 项目计划
+      - 干系人地图
+      - 变革与培训范围说明
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - org-diagnosis
+      - change-impact
+      - document-review
+      - gap-analysis
+    expected_deliverables:
+      - 组织诊断报告
+      - 变革影响分析
+      - 能力差距清单
+  design:
+    default_activities:
+      - talent-planning
+      - training-design
+      - roadmap-design
+    expected_deliverables:
+      - 人才规划方案
+      - 培训体系与课程设计方案
+      - 培训实施计划
+  deliver:
+    default_activities:
+      - training-delivery
+      - change-communication
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - 培训交付记录
+      - 课程包与培训材料
+      - 培训效果评估报告
+      - 变革推广总结
+
+status: active
+version: 1.0.0

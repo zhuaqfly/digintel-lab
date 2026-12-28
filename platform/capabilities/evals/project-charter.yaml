@@ -1,0 +1,54 @@
+# project-charter 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：全部项目类型的「项目启动会」活动（transformation-top-level-planning、data-governance-implementation 等）
+skill: project-charter
+cases:
+  - name: 数智化转型顶层规划项目立项书
+    input: |
+      请为某省属能源国企编制数智化转型顶层规划项目的立项书与项目章程。
+      已知信息：高层访谈结论——董事长要求三年内建成"数字能源企业"，CFO 强调投资要可见回报；
+      战略屋要点——愿景为行业领先的数字化能源服务商，三大举措为智能生产、数字营销、数据驱动决策。
+      项目周期 6 个月，咨询总投入 3200 万元，Sponsor 为董事长，IT 部门牵头。
+    must_include: ["3200", 立项]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 立项书包含背景、目标、范围、价值、计划、资源、风险、成功标准等完整章节
+        weight: 3
+      - criterion: 项目目标可衡量（有时间、有指标），并与访谈结论和战略屋举措呼应
+        weight: 3
+      - criterion: 章程明确 Sponsor、项目 Owner、决策机制、变更控制与沟通机制
+        weight: 2
+      - criterion: 给出 6 个月内的里程碑划分与主要风险及应对
+        weight: 2
+
+  - name: 数据治理实施项目的项目章程
+    input: |
+      请为某制造企业数据治理体系实施项目起草项目章程。范围：主数据管理（物料、客户、供应商）、数据标准体系、数据质量管控。
+      项目周期 12 个月，预算 800 万元，由 CDO 办公室牵头，ERP 与 MES 系统供应商配合实施。
+      不包含数据平台建设（由另一项目承担）。
+    must_include: ["800", 主数据]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 章程条款完整（项目名称、Sponsor 与 Owner、决策机制、变更控制、沟通机制）
+        weight: 3
+      - criterion: 范围边界清晰，明确写出包含项与不包含项（数据平台建设不在范围内）
+        weight: 3
+      - criterion: 治理结构体现业务部门、CDO 办公室与供应商三方的职责分工
+        weight: 2
+      - criterion: 里程碑与预算分配合理，并识别关键风险（如业务部门配合度）
+        weight: 2
+
+  - name: 目标模糊且无预算信息的立项请求
+    input: |
+      某企业 CEO 仅提出"今年要提升数字化水平，请立项"，未给出预算、周期与具体范围。
+      请给出立项书草案，并说明哪些内容需要进一步确认。
+    must_include: [范围]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确标注了假设与待确认事项，未把模糊目标直接当作确定范围
+        weight: 3
+      - criterion: 协助将"提升数字化水平"拆解为可衡量的目标候选，并提出范围澄清问题
+        weight: 3
+      - criterion: 预算与周期若给出，明确标注为估算并说明依据；未凭空编造精确数字
+        weight: 2
+      - criterion: 仍保持立项书的基本章节结构，便于后续补充
+        weight: 2

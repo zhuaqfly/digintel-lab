@@ -1,0 +1,66 @@
+# ProjectType · 项目类型定义
+# 「AI 应用成熟度评估」 = AI 应用（主题） × 评估诊断型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: ai-maturity-assessment
+name: AI 应用成熟度评估
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: ai-application                       # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：AI 就绪度、数据基础
+  - transformation-strategy
+  - data-governance
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: assessment
+
+# ── 生命周期模板 ─────────────────────────────────────
+lifecycle_template_id:
+  id: assessment-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向计划规模化应用 AI 的企业：梳理业务场景全景，开展 AI 就绪度四维诊断
+  （战略与组织、数据与知识、技术与平台、人才与流程），按价值-难度矩阵输出
+  场景优先级与能力缺口。通常不含场景详细方案设计与 POC 实施。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 评估组长,       count: 1, responsibilities: [计划, 评分校准, 报告] }
+  - { role: AI 场景顾问,    count: 2, responsibilities: [场景访谈, 就绪度评估, 优先级排序] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  scenario-landscape:    { name: AI 场景全景梳理,       process_agent: scenario-planning-agent, skill_hints: [scenario-landscape] }
+  ai-readiness-scoring:  { name: AI 就绪度四维评分,     process_agent: diagnosis-agent,      skill_hints: [readiness-diagnosis] }
+  scenario-prioritization: { name: 场景优先级排序,      process_agent: scenario-planning-agent,      skill_hints: [priority-matrix] }
+  ai-maturity-report:    { name: AI 成熟度评估报告编制, process_agent: deliver-agent,     skill_hints: [project-doc-analyst, ppt-generation, docx-report-generation, xlsx-report-generation] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - document-review
+      - stakeholder-interview
+      - scenario-landscape
+      - ai-readiness-scoring
+      - scenario-prioritization
+      - gap-analysis
+    expected_deliverables:
+      - AI 场景全景图
+      - AI 就绪度评分表
+      - 场景优先级矩阵
+  deliver:
+    default_activities:
+      - ai-maturity-report
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - AI 应用成熟度评估报告
+      - 汇报材料
+
+status: active
+version: 1.0.0

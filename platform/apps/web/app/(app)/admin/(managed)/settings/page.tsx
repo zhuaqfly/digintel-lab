@@ -1,0 +1,276 @@
+'use client';
+
+// 系统配置：模型网关 / 评测门禁 / 编排与检索 / 系统信息（分组保存，立即生效，无需重启）
+import { useCallback, useEffect, useState } from 'react';
+import { PageHeader } from '@/components/shell/PageHeader';
+
+type Tab = 'llm' | 'gates' | 'orchestration' | 'system';
+type Group = 'llm' | 'gates' | 'orchestration' | 'knowledge';
+
+interface Settings {
+  llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; prices: Record<string, { prompt: number; completion: number; currency: string }> };
+  gates: { minScore: number; maxFailed: number };
+  orchestration: { maxStepAttempts: number };
+  knowledge: { topK: number };
+}
+
+interface Overview {
+  version: string;
+  nodeEnv: string;
+  db: { ok: boolean };
+}
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'llm', label: '模型网关' },
+  { key: 'gates', label: '评测门禁' },
+  { key: 'orchestration', label: '编排与检索' },
+  { key: 'system', label: '系统信息' },
+];
+
+async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error?.message ?? `请求失败 ${res.status}`);
+  return data as T;
+}
+
+export default function SettingsPage() {
+  const [tab, setTab] = useState<Tab>('llm');
+  const [llm, setLlm] = useState<Settings['llm'] | null>(null);
+  const [pricesText, setPricesText] = useState('');
+  const [gates, setGates] = useState<Settings['gates'] | null>(null);
+  const [orch, setOrch] = useState<Settings['orchestration'] | null>(null);
+  const [kb, setKb] = useState<Settings['knowledge'] | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(null);
+  // 密钥编辑：draft 非空 = 使用新值；clear = 清除；二者皆空 = 保留当前密钥（服务端脱敏，前端不持有明文）
+  const [apiKeyDraft, setApiKeyDraft] = useState('');
+  const [apiKeyClear, setApiKeyClear] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
+  const load = useCallback(async () => {
+    const data = await api<{ settings: Settings }>('/api/admin/settings');
+    setLlm(data.settings.llm);
+    setPricesText(JSON.stringify(data.settings.llm.prices, null, 2));
+    setApiKeyDraft('');
+    setApiKeyClear(false);
+    setGates(data.settings.gates);
+    setOrch(data.settings.orchestration);
+    setKb(data.settings.knowledge);
+  }, []);
+
+  useEffect(() => {
+    void load().catch((e) => setMessage({ kind: 'err', text: e instanceof Error ? e.message : '加载失败' }));
+    api<Overview>('/api/admin/overview')
+      .then(setOverview)
+      .catch(() => setOverview(null));
+  }, [load]);
+
+  /** 依次保存多组配置；任一失败即停止并提示 */
+  async function saveAll(entries: { group: Group; value: unknown }[]) {
+    if (busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      for (const e of entries) {
+        await api('/api/admin/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) });
+      }
+      setMessage({ kind: 'ok', text: '已保存并即时生效' });
+      await load();
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '保存失败' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const save = (group: Group, value: unknown) => saveAll([{ group, value }]);
+
+  async function testConnection() {
+    if (!llm || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      // draft 为空时服务端自动使用当前已保存的密钥
+      const r = await api<{ ok: boolean; latencyMs: number; message: string }>('/api/admin/settings/llm/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: llm.provider, baseUrl: llm.baseUrl, apiKey: apiKeyDraft.trim() }),
+      });
+      setMessage({ kind: r.ok ? 'ok' : 'err', text: `${r.message}（${r.latencyMs} ms）` });
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '测试失败' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function saveLlm() {
+    if (!llm) return;
+    let prices: unknown;
+    try {
+      prices = pricesText.trim() ? JSON.parse(pricesText) : {};
+    } catch {
+      setMessage({ kind: 'err', text: '单价 JSON 格式错误' });
+      return;
+    }
+    void save('llm', {
+      provider: llm.provider,
+      model: llm.model,
+      baseUrl: llm.baseUrl,
+      apiKey: apiKeyClear ? null : apiKeyDraft.trim(),
+      maxContextChars: Number(llm.maxContextChars),
+      maxOutputTokens: Number(llm.maxOutputTokens),
+      disableThinking: llm.disableThinking,
+      embeddingModel: llm.embeddingModel,
+      prices,
+    });
+  }
+
+  return (
+    <div>
+      <PageHeader title="系统配置" subtitle="配置保存在数据库并覆盖 .env，保存后即时生效（5 秒内），无需重启。密钥以明文存储于数据库，请仅授予管理员访问。" />
+
+      <div className="mt-4 flex gap-1 border-b border-slate-200">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => {
+              setTab(t.key);
+              setMessage(null);
+            }}
+            className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${tab === t.key ? 'border-blue-700 font-medium text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {message ? <p className={`mt-3 rounded border px-3 py-2 text-sm ${message.kind === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700'}`}>{message.text}</p> : null}
+
+      {!llm || !gates || !orch || !kb ? (
+        <p className="mt-4 text-sm text-slate-500">加载中…</p>
+      ) : tab === 'llm' ? (
+        <div className="card mt-4 max-w-2xl space-y-3 p-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <div className="label">供应商</div>
+              <select className="select" value={llm.provider} onChange={(e) => setLlm({ ...llm, provider: e.target.value })}>
+                <option value="mock">mock（演示 / 测试）</option>
+                <option value="openai">openai（OpenAI 兼容网关）</option>
+              </select>
+            </div>
+            <div>
+              <div className="label">模型名</div>
+              <input className="input" value={llm.model} onChange={(e) => setLlm({ ...llm, model: e.target.value })} />
+            </div>
+            <div>
+              <div className="label">Base URL（如 https://host/v1）</div>
+              <input className="input" value={llm.baseUrl} onChange={(e) => setLlm({ ...llm, baseUrl: e.target.value })} />
+            </div>
+            <div>
+              <div className="label">API Key{apiKeyClear ? '（保存后清除）' : llm.apiKeySet ? `（已配置 ${llm.apiKey}，留空保留）` : '（未配置）'}</div>
+              <input
+                className="input"
+                type="password"
+                autoComplete="new-password"
+                placeholder={llm.apiKeySet ? '••••••（留空保留）' : 'sk-…'}
+                value={apiKeyDraft}
+                onChange={(e) => {
+                  setApiKeyDraft(e.target.value);
+                  setApiKeyClear(false);
+                }}
+              />
+              {llm.apiKeySet && !apiKeyClear ? (
+                <button type="button" className="btn btn-danger btn-sm mt-1" onClick={() => { setApiKeyDraft(''); setApiKeyClear(true); }}>
+                  清除密钥
+                </button>
+              ) : null}
+            </div>
+            <div>
+              <div className="label">上下文预算（字符）</div>
+              <input className="input" type="number" min={1000} max={4000000} value={llm.maxContextChars} onChange={(e) => setLlm({ ...llm, maxContextChars: Number(e.target.value) })} />
+            </div>
+            <div>
+              <div className="label">单次回复上限（token，控制回复长度与成本）</div>
+              <input className="input" type="number" min={200} max={32000} value={llm.maxOutputTokens} onChange={(e) => setLlm({ ...llm, maxOutputTokens: Number(e.target.value) })} />
+            </div>
+            <div className="flex items-center gap-2">
+              <input id="disable-thinking" type="checkbox" checked={llm.disableThinking} onChange={(e) => setLlm({ ...llm, disableThinking: e.target.checked })} />
+              <label htmlFor="disable-thinking" className="label cursor-pointer">
+                关闭推理模型的「思考」输出（思考 token 计入上限与费用，易导致正文为空；网关不支持时自动忽略）
+              </label>
+            </div>
+            <div>
+              <div className="label">Embedding 模型（留空则关键词检索）</div>
+              <input className="input" value={llm.embeddingModel} onChange={(e) => setLlm({ ...llm, embeddingModel: e.target.value })} />
+            </div>
+          </div>
+          <div>
+            <div className="label">自定义单价（每百万 token，JSON；按模型名匹配，优先于内置价目）</div>
+            <textarea className="input h-24 font-mono text-xs" value={pricesText} onChange={(e) => setPricesText(e.target.value)} placeholder='{"deepseek-chat": {"prompt": 1, "completion": 2}}' />
+          </div>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={saveLlm}>
+              保存
+            </button>
+            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void testConnection()}>
+              测试连接
+            </button>
+          </div>
+        </div>
+      ) : tab === 'gates' ? (
+        <div className="card mt-4 max-w-xl space-y-3 p-4">
+          <p className="text-xs text-slate-500">Skill 发布门禁：最近一次评测的均分不低于阈值、失败用例数不超过上限，且评测版本与发布版本一致。</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <div className="label">最低均分（0–5）</div>
+              <input className="input" type="number" step={0.5} min={0} max={5} value={gates.minScore} onChange={(e) => setGates({ ...gates, minScore: Number(e.target.value) })} />
+            </div>
+            <div>
+              <div className="label">最大失败用例数</div>
+              <input className="input" type="number" min={0} max={1000} value={gates.maxFailed} onChange={(e) => setGates({ ...gates, maxFailed: Number(e.target.value) })} />
+            </div>
+          </div>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void save('gates', gates)}>
+            保存
+          </button>
+        </div>
+      ) : tab === 'orchestration' ? (
+        <div className="card mt-4 max-w-xl space-y-3 p-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <div className="label">编排单步最大尝试次数（1–10）</div>
+              <input className="input" type="number" min={1} max={10} value={orch.maxStepAttempts} onChange={(e) => setOrch({ ...orch, maxStepAttempts: Number(e.target.value) })} />
+            </div>
+            <div>
+              <div className="label">知识库检索条数（1–50）</div>
+              <input className="input" type="number" min={1} max={50} value={kb.topK} onChange={(e) => setKb({ ...kb, topK: Number(e.target.value) })} />
+            </div>
+          </div>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: kb }])}>
+            保存
+          </button>
+        </div>
+      ) : (
+        <div className="card mt-4 max-w-xl space-y-1 p-4 text-xs text-slate-600">
+          <div className="mb-2 text-sm font-medium text-slate-800">运行信息</div>
+          <div className="flex justify-between">
+            <span>版本</span>
+            <span>{overview?.version ?? '—'}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>运行环境</span>
+            <span>{overview?.nodeEnv ?? '—'}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>数据库</span>
+            <span>{overview ? (overview.db.ok ? '正常' : '不可用') : '—'}</span>
+          </div>
+          <p className="mt-3 text-slate-500">环境变量仅作为初始值；在此页面保存过的分组以数据库为准。删除 AppSetting 对应行可恢复为 .env 值。</p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,50 @@
+# data-governance 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：数据治理实施 / 数据治理规划 / DCMM 评估等的「治理体系设计 / 治理组织搭建」活动
+skill: data-governance
+cases:
+  - name: 制造企业数据治理体系建设方案
+    input: |
+      请为某制造企业设计数据治理体系。现状：无专职数据治理组织，无统一数据标准，物料主数据在 ERP 与 MES 中各一套，
+      数据质量问题频发（重复、缺失、不一致），数据安全仅靠数据库权限控制。企业希望在 18 个月内建立可持续运行的治理体系。
+    must_include: [数据标准, 数据质量]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 方案覆盖 DAMA 八大领域（数据架构、数据模型、数据存储、数据安全、数据集成、文档、元数据、数据质量等），并说明本企业的重点领域
+        weight: 3
+      - criterion: 设计三级治理组织（决策层 / 管理层 / 执行层）并明确数据 Owner 与数据管理员的职责
+        weight: 3
+      - criterion: 数据标准框架与质量六维度评估方法具体，覆盖物料主数据的统一方案
+        weight: 2
+      - criterion: 给出分阶段路线（与 18 个月对应）、分级分类安全设计与工具建议
+        weight: 2
+
+  - name: DCMM 评估后的治理体系提升方案
+    input: |
+      某企业 DCMM 评估结果为 2 级（受管理级），薄弱项为数据标准、数据质量、元数据管理。请设计治理体系提升方案，目标两年内达到 3 级。
+    must_include: [DCMM, 元数据]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 方案针对数据标准、数据质量、元数据三个薄弱项给出具体建设内容
+        weight: 3
+      - criterion: 路线图与两年达到 3 级的目标对应，并设置阶段评估点
+        weight: 3
+      - criterion: 治理组织与制度设计支撑能力项的持续运行
+        weight: 2
+      - criterion: 方案结构符合 DAMA 框架，术语使用准确
+        weight: 2
+
+  - name: 无专职团队时的务实治理方案
+    input: |
+      某中型企业（IT 部门 10 人）希望启动数据治理，但没有条件设立专职治理团队，业务部门也只愿兼职参与。
+      请给出可落地的治理体系方案。
+    must_include: [治理]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 治理组织设计务实（如虚拟治理委员会、业务部门兼职数据 Owner），符合 10 人 IT 团队的现实约束
+        weight: 3
+      - criterion: 明确优先建设的最小集合（如物料与客户主数据标准），避免大而全
+        weight: 3
+      - criterion: 路线图分阶段、有明确的近期可见成果
+        weight: 2
+      - criterion: 识别兼职参与带来的风险并给出应对（如纳入考核）
+        weight: 2

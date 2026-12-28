@@ -1,0 +1,5321 @@
+{
+  "nodes": [
+    {
+      "id": "hbjt.problem.p01",
+      "type": "assessment",
+      "name": "投资决策的车流与收益预测偏差大",
+      "summary": "可研预测与实际通行费偏差",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "投资发展部",
+        "symptom": "可研预测与实际通行费偏差"
+      }
+    },
+    {
+      "id": "hbjt.problem.p02",
+      "type": "assessment",
+      "name": "投资后评价缺失，决策不闭环",
+      "summary": "后评价零散、未反哺模型",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "投资发展部",
+        "symptom": "后评价零散、未反哺模型"
+      }
+    },
+    {
+      "id": "hbjt.problem.p03",
+      "type": "assessment",
+      "name": "工程变更与计量数据分散，造价偏差发现滞后",
+      "summary": "变更审批周期长、超概算事后才知",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "建设管理部",
+        "symptom": "变更审批周期长、超概算事后才知"
+      }
+    },
+    {
+      "id": "hbjt.problem.p04",
+      "type": "assessment",
+      "name": "智慧工地数据与运营期资产数据断档",
+      "summary": "竣工后重新录入资产",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "建设管理部",
+        "symptom": "竣工后重新录入资产"
+      }
+    },
+    {
+      "id": "hbjt.problem.p05",
+      "type": "assessment",
+      "name": "现场进度、安全、质量靠报表",
+      "summary": "问题发现滞后",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "建设管理部",
+        "symptom": "问题发现滞后"
+      }
+    },
+    {
+      "id": "hbjt.problem.p06",
+      "type": "assessment",
+      "name": "收费稽核依赖人工，异常车辆识别率低",
+      "summary": "逃费发现靠举报、追缴周期长",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "收费管理中心",
+        "symptom": "逃费发现靠举报、追缴周期长"
+      }
+    },
+    {
+      "id": "hbjt.problem.p07",
+      "type": "assessment",
+      "name": "路网监测多系统割裂，事件处置协同慢",
+      "summary": "事件发现到调度跨多个系统",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "运营集团调度中心",
+        "symptom": "事件发现到调度跨多个系统"
+      }
+    },
+    {
+      "id": "hbjt.problem.p08",
+      "type": "assessment",
+      "name": "站级 / 隧道级系统烟囱式建设，复制成本高",
+      "summary": "每条路重复定制",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "科技信息部",
+        "symptom": "每条路重复定制"
+      }
+    },
+    {
+      "id": "hbjt.problem.p09",
+      "type": "assessment",
+      "name": "养护偏被动维修，预防性养护占比低",
+      "summary": "坏了再修、大中修集中",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "运营集团养护部",
+        "symptom": "坏了再修、大中修集中"
+      }
+    },
+    {
+      "id": "hbjt.problem.p10",
+      "type": "assessment",
+      "name": "桥隧监测预警误报多，研判依赖专家",
+      "summary": "预警多、有效预警少",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "智能检测公司",
+        "symptom": "预警多、有效预警少"
+      }
+    },
+    {
+      "id": "hbjt.problem.p11",
+      "type": "assessment",
+      "name": "养护成本核算颗粒度粗",
+      "summary": "费用与路况关联弱",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "财务 + 养护",
+        "symptom": "费用与路况关联弱"
+      }
+    },
+    {
+      "id": "hbjt.problem.p12",
+      "type": "assessment",
+      "name": "风险分级管控与隐患排查数据未打通",
+      "summary": "隐患台账各自维护",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "安全环保部",
+        "symptom": "隐患台账各自维护"
+      }
+    },
+    {
+      "id": "hbjt.problem.p13",
+      "type": "assessment",
+      "name": "应急演练与实战缺乏量化评估",
+      "summary": "复盘靠定性",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "安全环保部",
+        "symptom": "复盘靠定性"
+      }
+    },
+    {
+      "id": "hbjt.problem.p14",
+      "type": "assessment",
+      "name": "出行信息发布时效与精准度不足",
+      "summary": "拥堵、事件信息滞后",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "运营集团",
+        "symptom": "拥堵、事件信息滞后"
+      }
+    },
+    {
+      "id": "hbjt.problem.p15",
+      "type": "assessment",
+      "name": "服务区商业运营数据分散",
+      "summary": "招商与定价靠经验",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "实业 / 服务区公司",
+        "symptom": "招商与定价靠经验"
+      }
+    },
+    {
+      "id": "hbjt.problem.p16",
+      "type": "assessment",
+      "name": "多业态子公司数据口径不一",
+      "summary": "经营分析靠手工汇总",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "财务部",
+        "symptom": "经营分析靠手工汇总"
+      }
+    },
+    {
+      "id": "hbjt.problem.p17",
+      "type": "assessment",
+      "name": "预算、资金、投资联动弱",
+      "summary": "资金计划与项目进度脱节",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "财务部",
+        "symptom": "资金计划与项目进度脱节"
+      }
+    },
+    {
+      "id": "hbjt.problem.p18",
+      "type": "assessment",
+      "name": "数据标准与主数据不统一",
+      "summary": "路段、桥隧、站点、设备、客户多套编码",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "科技信息部",
+        "symptom": "路段、桥隧、站点、设备、客户多套编码"
+      }
+    },
+    {
+      "id": "hbjt.problem.p19",
+      "type": "assessment",
+      "name": "数据认责与考核未落到岗位",
+      "summary": "质量问题反复",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "科技信息部",
+        "symptom": "质量问题反复"
+      }
+    },
+    {
+      "id": "hbjt.problem.p20",
+      "type": "assessment",
+      "name": "AI 场景价值难量化",
+      "summary": "大模型投入与业务 KPI 关系不清",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "gap",
+        "owner": "科技信息部 + 业务",
+        "symptom": "大模型投入与业务 KPI 关系不清"
+      }
+    },
+    {
+      "id": "hbjt.cap.invest-forecast",
+      "type": "capability",
+      "name": "投资机会分析与车流收益预测",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "投资决策与管理",
+        "l2": "投资机会分析"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "evidence": "可研预测靠经验，缺历史车流与区域经济数据",
+        "dimension": "intelligence"
+      }
+    },
+    {
+      "id": "hbjt.cap.invest-portfolio",
+      "type": "capability",
+      "name": "投资组合管理与后评价",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "投资决策与管理",
+        "l2": "投资组合管理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 1,
+        "target": 3,
+        "evidence": "后评价零散，未反哺决策模型",
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.treasury",
+      "type": "capability",
+      "name": "资金与融资管理",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "投资决策与管理",
+        "l2": "资金管理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.cost-change",
+      "type": "capability",
+      "name": "造价与变更管理",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "工程建设管理",
+        "l2": "造价管理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "evidence": "变更、计量、合同数据未贯通",
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.smart-site",
+      "type": "capability",
+      "name": "智慧工地（进度 / 安全 / 质量）",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "工程建设管理",
+        "l2": "智慧工地"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 3,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.asset-handover",
+      "type": "capability",
+      "name": "竣工资产移交与数据贯通",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "工程建设管理",
+        "l2": "资产管理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 1,
+        "target": 3,
+        "evidence": "建设期与运营期资产模型不一致",
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.network-ops",
+      "type": "capability",
+      "name": "运行监测与事件处置",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "路网运营管理",
+        "l2": "路网监测"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.toll-audit",
+      "type": "capability",
+      "name": "收费与稽核",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "路网运营管理",
+        "l2": "收费稽核"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "evidence": "稽核依赖人工，异常车辆识别率低",
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.site-tunnel-ops",
+      "type": "capability",
+      "name": "站点与隧道运行（场景模板复制）",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "路网运营管理",
+        "l2": "站点运行"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.elec-maintenance",
+      "type": "capability",
+      "name": "机电设施运维",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "路网运营管理",
+        "l2": "机电运维"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 3,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.asset-condition",
+      "type": "capability",
+      "name": "资产与技术状况管理",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "养护管理",
+        "l2": "资产状况"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 4,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.maintenance-decision",
+      "type": "capability",
+      "name": "养护决策与计划（预防性养护）",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "养护管理",
+        "l2": "养护决策"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "evidence": "技术状况与费用数据未联动",
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.maintenance-cost",
+      "type": "capability",
+      "name": "养护工程与费用管控",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "养护管理",
+        "l2": "养护费用"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.bridge-monitor",
+      "type": "capability",
+      "name": "桥隧结构监测预警",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "养护管理",
+        "l2": "桥隧监测"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "evidence": "预警误报多，研判依赖专家",
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.risk-hazard",
+      "type": "capability",
+      "name": "风险分级管控与隐患排查",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "安全与应急",
+        "l2": "风险管理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.emergency",
+      "type": "capability",
+      "name": "应急指挥与评估",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "安全与应急",
+        "l2": "应急管理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.travel-info",
+      "type": "capability",
+      "name": "出行信息服务",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "出行服务与路衍经济",
+        "l2": "出行服务"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.service-area",
+      "type": "capability",
+      "name": "服务区运营",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "出行服务与路衍经济",
+        "l2": "服务区经营"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 3,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.derived-business",
+      "type": "capability",
+      "name": "路衍业务开发（光伏 / 广告 / 物流）",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "出行服务与路衍经济",
+        "l2": "路衍经济"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 3,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.data-products",
+      "type": "capability",
+      "name": "数据产品与数据要素经营",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "出行服务与路衍经济",
+        "l2": "数据经营"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 1,
+        "target": 3,
+        "dimension": "value"
+      }
+    },
+    {
+      "id": "hbjt.cap.finance",
+      "type": "capability",
+      "name": "财务与资金管理",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "集团经营管控",
+        "l2": "财务"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.budget-invest",
+      "type": "capability",
+      "name": "全面预算与投资联动",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "集团经营管控",
+        "l2": "预算"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.procurement",
+      "type": "capability",
+      "name": "采购与合同管理",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "集团经营管控",
+        "l2": "采购"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.audit",
+      "type": "capability",
+      "name": "审计与合规",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "集团经营管控",
+        "l2": "审计"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "process"
+      }
+    },
+    {
+      "id": "hbjt.cap.data-governance",
+      "type": "capability",
+      "name": "数据治理与标准",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据与智能",
+        "l2": "数据治理"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 3,
+        "dimension": "data"
+      }
+    },
+    {
+      "id": "hbjt.cap.data-platform",
+      "type": "capability",
+      "name": "数据平台与共享",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据与智能",
+        "l2": "数据平台"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "data"
+      }
+    },
+    {
+      "id": "hbjt.cap.ai-scene",
+      "type": "capability",
+      "name": "AI 场景管理（荆楚·行等）",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据与智能",
+        "l2": "AI 场景"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 3,
+        "target": 4,
+        "dimension": "intelligence"
+      }
+    },
+    {
+      "id": "hbjt.cap.data-security",
+      "type": "capability",
+      "name": "数据安全与合规",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据与智能",
+        "l2": "数据安全"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "dimension": "data"
+      }
+    },
+    {
+      "id": "hbjt.cap.integration-cloud",
+      "type": "capability",
+      "name": "集成平台与云基础设施",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "技术平台",
+        "l2": "集成与云"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "dimension": "technology"
+      }
+    },
+    {
+      "id": "hbjt.cap.digital-talent",
+      "type": "capability",
+      "name": "数智化组织与人才",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "组织与人才",
+        "l2": "数智人才"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 4,
+        "dimension": "organization"
+      }
+    },
+    {
+      "id": "hbjt.en.data-strategy",
+      "type": "capability",
+      "name": "数据战略",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据战略"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-strategy",
+        "current": 2,
+        "target": 3
+      },
+      "refs": [
+        "ref.en.data-strategy"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-governance",
+      "type": "capability",
+      "name": "数据治理",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据治理"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-governance",
+        "current": 2,
+        "target": 4
+      },
+      "refs": [
+        "ref.en.data-governance"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-architecture",
+      "type": "capability",
+      "name": "数据架构",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据架构"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-architecture",
+        "current": 3,
+        "target": 4
+      },
+      "refs": [
+        "ref.en.data-architecture"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-application",
+      "type": "capability",
+      "name": "数据应用",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据应用"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-application",
+        "current": 3,
+        "target": 4
+      },
+      "refs": [
+        "ref.en.data-application"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-security",
+      "type": "capability",
+      "name": "数据安全与合规",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据安全与合规"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-security",
+        "current": 2,
+        "target": 4
+      },
+      "refs": [
+        "ref.en.data-security"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-quality",
+      "type": "capability",
+      "name": "数据质量",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据质量"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-quality",
+        "current": 2,
+        "target": 4
+      },
+      "refs": [
+        "ref.en.data-quality"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-standards",
+      "type": "capability",
+      "name": "数据标准与八类主数据",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据标准与八类主数据"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-standards",
+        "current": 2,
+        "target": 4
+      },
+      "refs": [
+        "ref.en.data-standards"
+      ]
+    },
+    {
+      "id": "hbjt.en.data-lifecycle",
+      "type": "capability",
+      "name": "数据生存周期",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据生存周期"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-lifecycle",
+        "current": 2,
+        "target": 3
+      },
+      "refs": [
+        "ref.en.data-lifecycle"
+      ]
+    },
+    {
+      "id": "hbjt.en.three-tier",
+      "type": "policy",
+      "name": "三级架构与场景模板标准",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "policy",
+        "scope": "架构与场景模板",
+        "status": "active"
+      },
+      "refs": [
+        "ref.en.tech-architecture"
+      ],
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.data-platform",
+      "type": "application",
+      "name": "集团数据中台与区域数据底座",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "platform",
+        "aiRisk": "none"
+      },
+      "refs": [
+        "ref.en.tech-architecture"
+      ],
+      "summary": "成熟度现状 3 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.llm-ops",
+      "type": "application",
+      "name": "「荆楚·行」大模型与模型运营",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "platform",
+        "aiRisk": "medium",
+        "generative": true,
+        "publicFacing": false,
+        "registration": "pending",
+        "humanReview": true
+      },
+      "refs": [
+        "ref.en.tech-ai-platform"
+      ],
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.cloud-infra",
+      "type": "technology",
+      "name": "集团云资源池与路段专网",
+      "status": "confirmed",
+      "attrs": {
+        "category": "cloud",
+        "owner": "科技信息部"
+      },
+      "refs": [
+        "ref.en.cloud-infra"
+      ]
+    },
+    {
+      "id": "hbjt.en.iot-access",
+      "type": "application",
+      "name": "感知设备与视频 AI 统一接入",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "platform",
+        "aiRisk": "none"
+      },
+      "summary": "成熟度现状 2 级 → 目标 3 级"
+    },
+    {
+      "id": "hbjt.en.biz-systems",
+      "type": "application",
+      "name": "业务系统（收费 / 养护 / 机电 / 应急 / 财务）",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "system",
+        "aiRisk": "none"
+      },
+      "summary": "成熟度现状 3 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.proc-invest",
+      "type": "process",
+      "name": "投资决策流程（车流收益预测评审）",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "L2",
+        "automation": "assisted"
+      },
+      "refs": [
+        "ref.en.proc-investment"
+      ],
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.proc-change",
+      "type": "process",
+      "name": "工程变更审批与造价预警",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "L2",
+        "automation": "assisted"
+      },
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.proc-maintenance",
+      "type": "process",
+      "name": "养护计划编制流程",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "L2",
+        "automation": "assisted"
+      },
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.proc-emergency",
+      "type": "process",
+      "name": "应急指挥流程",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "L2",
+        "automation": "assisted"
+      },
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.proc-audit",
+      "type": "process",
+      "name": "稽核工单闭环流程",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "L2",
+        "automation": "assisted"
+      },
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.proc-budget",
+      "type": "process",
+      "name": "预算与投资联动流程",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "L2",
+        "automation": "assisted"
+      },
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.org-owner",
+      "type": "policy",
+      "name": "能力 Owner 制",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "refs": [
+        "ref.en.org-data-owner"
+      ],
+      "summary": "成熟度现状 1 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.org-coe",
+      "type": "organization_unit",
+      "name": "数据与场景 CoE",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      },
+      "summary": "成熟度现状 1 级 → 目标 3 级"
+    },
+    {
+      "id": "hbjt.en.org-talent",
+      "type": "policy",
+      "name": "分层数字技能培训",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "refs": [
+        "ref.en.org-digital-talent"
+      ],
+      "summary": "成熟度现状 2 级 → 目标 3 级"
+    },
+    {
+      "id": "hbjt.en.gov-data-accountability",
+      "type": "policy",
+      "name": "数据认责与质量考核",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "summary": "成熟度现状 1 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.gov-scenario-roi",
+      "type": "policy",
+      "name": "场景立项与 ROI 核算制度",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "refs": [
+        "ref.en.gov-roi"
+      ],
+      "summary": "成熟度现状 1 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.gov-data-assets",
+      "type": "policy",
+      "name": "数据资产入表与数据产品规则",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "refs": [
+        "ref.en.gov-data-assets"
+      ],
+      "summary": "成熟度现状 1 级 → 目标 3 级"
+    },
+    {
+      "id": "hbjt.en.gov-kpi",
+      "type": "policy",
+      "name": "养护与收费 KPI 体系",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "summary": "成熟度现状 2 级 → 目标 4 级"
+    },
+    {
+      "id": "hbjt.en.cul-adoption",
+      "type": "policy",
+      "name": "采用度跟踪与激励",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "refs": [
+        "ref.en.cul-adoption"
+      ],
+      "summary": "成熟度现状 1 级 → 目标 3 级"
+    },
+    {
+      "id": "hbjt.en.cul-review",
+      "type": "policy",
+      "name": "管理层转型图季度复盘",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      },
+      "refs": [
+        "ref.en.cul-review"
+      ],
+      "summary": "成熟度现状 1 级 → 目标 3 级"
+    },
+    {
+      "id": "hbjt.en.cul-leadership",
+      "type": "capability",
+      "name": "数字化领导力",
+      "status": "hypothesis",
+      "attrs": {
+        "l1": "组织与人才"
+      },
+      "maturity": {
+        "model": "digital-transformation",
+        "current": 2,
+        "target": 3,
+        "dimension": "strategy"
+      }
+    },
+    {
+      "id": "hbjt.init.data-standards-mdm",
+      "type": "initiative",
+      "name": "数据标准与八类主数据治理",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "pilot",
+        "priority": "high",
+        "status": "planned",
+        "owner": "科技信息部",
+        "horizon": "0-6m"
+      },
+      "roi": {
+        "investment": 300,
+        "annualCost": 60,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "efficiency",
+            "description": "报表与对账工时节约",
+            "annual": 120,
+            "attribution": 0.7
+          },
+          {
+            "category": "cost",
+            "description": "重复录入与系统接口改造减少",
+            "annual": 150,
+            "attribution": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.scenario-roi-governance",
+      "type": "initiative",
+      "name": "场景立项与 ROI 核算制度",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "pilot",
+        "priority": "high",
+        "status": "ongoing",
+        "owner": "科技信息部 + 财务",
+        "horizon": "0-6m"
+      },
+      "roi": {
+        "investment": 80,
+        "annualCost": 30,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "efficiency",
+            "description": "立项评审与投资复盘效率",
+            "annual": 60,
+            "attribution": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.data-catalog-quality",
+      "type": "initiative",
+      "name": "核心主题域数据资产目录与质量稽核",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "pilot",
+        "priority": "high",
+        "status": "planned",
+        "owner": "科技信息部",
+        "horizon": "0-6m"
+      },
+      "roi": {
+        "investment": 250,
+        "annualCost": 70,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "efficiency",
+            "description": "找数与核对工时节约",
+            "annual": 100,
+            "attribution": 0.6
+          },
+          {
+            "category": "cost",
+            "description": "质量整改与返工减少",
+            "annual": 80,
+            "attribution": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.toll-audit-ai",
+      "type": "initiative",
+      "name": "收费稽核智能复核",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "pilot",
+        "priority": "high",
+        "status": "planned",
+        "owner": "收费管理中心",
+        "horizon": "0-6m"
+      },
+      "roi": {
+        "investment": 600,
+        "annualCost": 120,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "revenue",
+            "description": "追缴收入增加",
+            "annual": 900,
+            "attribution": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.scene-template-rollout",
+      "type": "initiative",
+      "name": "五大场景模板标准化与跨运营公司复制",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "rollout",
+        "priority": "medium",
+        "status": "ongoing",
+        "owner": "科技信息部 + 运营集团",
+        "horizon": "6-18m"
+      },
+      "roi": {
+        "investment": 900,
+        "annualCost": 180,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "efficiency",
+            "description": "站点无人化与调度效率",
+            "annual": 400,
+            "attribution": 0.6
+          },
+          {
+            "category": "cost",
+            "description": "重复定制开发成本节约",
+            "annual": 300,
+            "attribution": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.preventive-maintenance",
+      "type": "initiative",
+      "name": "预防性养护决策优化",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "rollout",
+        "priority": "medium",
+        "status": "ongoing",
+        "owner": "运营集团养护部",
+        "horizon": "6-18m"
+      },
+      "roi": {
+        "investment": 800,
+        "annualCost": 150,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "cost",
+            "description": "养护成本节约",
+            "annual": 700,
+            "attribution": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.smart-site-cost-alert",
+      "type": "initiative",
+      "name": "智慧工地造价预警与竣工资产贯通",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "rollout",
+        "priority": "medium",
+        "status": "planned",
+        "owner": "建设管理部",
+        "horizon": "6-18m"
+      },
+      "roi": {
+        "investment": 500,
+        "annualCost": 80,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "capital",
+            "description": "造价偏差减少",
+            "annual": 400,
+            "attribution": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.jingchu-kpi-mlops",
+      "type": "initiative",
+      "name": "荆楚·行场景与 KPI 锚定、模型运营机制",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "rollout",
+        "priority": "medium",
+        "status": "ongoing",
+        "owner": "科技信息部",
+        "horizon": "6-18m"
+      },
+      "roi": {
+        "investment": 350,
+        "annualCost": 120,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "efficiency",
+            "description": "知识检索与报告工时节约",
+            "annual": 200,
+            "attribution": 0.5
+          },
+          {
+            "category": "risk",
+            "description": "合规与舆情风险避免",
+            "annual": 150,
+            "attribution": 0.4,
+            "probability": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.data-asset-monetization",
+      "type": "initiative",
+      "name": "数据资产入表与数据产品经营",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "optimize",
+        "priority": "low",
+        "status": "planned",
+        "owner": "科技信息部 + 战略",
+        "horizon": "18m+"
+      },
+      "roi": {
+        "investment": 400,
+        "annualCost": 100,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "revenue",
+            "description": "数据产品收入",
+            "annual": 500,
+            "attribution": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.alliance-data-sharing",
+      "type": "initiative",
+      "name": "联盟跨主体数据共享与合规",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "optimize",
+        "priority": "low",
+        "status": "planned",
+        "owner": "科技信息部",
+        "horizon": "18m+"
+      },
+      "roi": {
+        "investment": 200,
+        "annualCost": 60,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "revenue",
+            "description": "跨主体数据服务收入",
+            "annual": 300,
+            "attribution": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.init.owner-system",
+      "type": "initiative",
+      "name": "能力 Owner 制与考核全面运行",
+      "status": "hypothesis",
+      "attrs": {
+        "phase": "optimize",
+        "priority": "low",
+        "status": "planned",
+        "owner": "集团总部",
+        "horizon": "18m+"
+      },
+      "roi": {
+        "investment": 150,
+        "annualCost": 50,
+        "horizonYears": 5,
+        "discountRate": 0.05,
+        "benefits": [
+          {
+            "category": "efficiency",
+            "description": "跨部门协同与决策效率",
+            "annual": 180,
+            "attribution": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "hbjt.driver.policy-digital",
+      "type": "driver",
+      "name": "交通强国与数字交通政策要求",
+      "summary": "省国资委数字化转型考核与数字交通规划要求。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "external",
+        "direction": "opportunity",
+        "source": "交通强国建设纲要 / 数字交通发展规划"
+      }
+    },
+    {
+      "id": "hbjt.driver.public-experience",
+      "type": "driver",
+      "name": "公众出行体验期望提升",
+      "summary": "公众对出行信息与服务区体验的要求持续提高。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "external",
+        "direction": "opportunity"
+      }
+    },
+    {
+      "id": "hbjt.driver.regulation",
+      "type": "driver",
+      "name": "数据安全与生成式 AI 监管趋严",
+      "summary": "数据安全法、个保法、生成式 AI 暂行办法与 GB/T 45654 相继实施。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "external",
+        "direction": "threat"
+      }
+    },
+    {
+      "id": "hbjt.driver.cost-pressure",
+      "type": "driver",
+      "name": "养护与运营成本上升",
+      "summary": "路网规模扩大带来养护、运营成本压力。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "internal",
+        "direction": "threat"
+      }
+    },
+    {
+      "id": "hbjt.driver.ai-tech",
+      "type": "driver",
+      "name": "大模型与视频 AI 技术成熟",
+      "summary": "大模型与视频 AI 在稽核、监测场景可用性提升。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "external",
+        "direction": "opportunity"
+      }
+    },
+    {
+      "id": "hbjt.stakeholder.executive",
+      "type": "stakeholder",
+      "name": "集团经营层",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "internal",
+        "concerns": [
+          "投资回报",
+          "养护与运营成本",
+          "数字化转型考核"
+        ],
+        "influence": "high"
+      }
+    },
+    {
+      "id": "hbjt.stakeholder.transport-bureau",
+      "type": "stakeholder",
+      "name": "湖北省交通运输厅",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "regulator",
+        "concerns": [
+          "数字交通规划建设要求"
+        ],
+        "influence": "high"
+      }
+    },
+    {
+      "id": "hbjt.stakeholder.cyberspace",
+      "type": "stakeholder",
+      "name": "网信与数据管理部门",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "regulator",
+        "concerns": [
+          "数据安全、个人信息保护与生成式 AI 备案"
+        ],
+        "influence": "high"
+      }
+    },
+    {
+      "id": "hbjt.stakeholder.traveler",
+      "type": "stakeholder",
+      "name": "司乘人员与社会公众",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "public",
+        "concerns": [
+          "出行信息时效与服务区体验"
+        ],
+        "influence": "medium"
+      }
+    },
+    {
+      "id": "hbjt.stakeholder.alliance",
+      "type": "stakeholder",
+      "name": "联盟合作单位",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "partner",
+        "concerns": [
+          "跨主体数据共享边界与责任"
+        ],
+        "influence": "medium"
+      }
+    },
+    {
+      "id": "hbjt.principle.data-asset",
+      "type": "principle",
+      "name": "数据即资产",
+      "status": "hypothesis",
+      "attrs": {
+        "statement": "数据按资产管理：有 Owner、有标准、有质量度量，具备条件的数据资源入表。",
+        "source": "GB/T 36073-2018 DCMM / 财政部数据资源会计处理规定"
+      }
+    },
+    {
+      "id": "hbjt.principle.scene-first",
+      "type": "principle",
+      "name": "场景牵引",
+      "status": "hypothesis",
+      "attrs": {
+        "statement": "技术投入必须锚定业务场景与 KPI，先试点后复制。",
+        "source": "GB/T 45341-2025 数字化转型 实施路径"
+      }
+    },
+    {
+      "id": "hbjt.principle.compliance-by-design",
+      "type": "principle",
+      "name": "合规内嵌",
+      "status": "hypothesis",
+      "attrs": {
+        "statement": "分类分级、个人信息保护、生成式 AI 备案与人工复核要求内嵌到应用设计与数据共享流程。",
+        "source": "数据安全法 / 生成式 AI 服务管理暂行办法 / GB/T 45654-2025"
+      }
+    },
+    {
+      "id": "hbjt.principle.roi-accountable",
+      "type": "principle",
+      "name": "价值可度量、责任到人",
+      "status": "hypothesis",
+      "attrs": {
+        "statement": "每个举措有 ROI 模型与责任 Owner，季度复盘按 KPI 校正。",
+        "source": "TOGAF 10 实施治理"
+      }
+    },
+    {
+      "id": "hbjt.obl.data-security-law",
+      "type": "obligation",
+      "name": "《数据安全法》：数据分类分级与重要数据保护",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "全国人大常委会",
+        "effectiveDate": "2021-09-01",
+        "scope": "集团全部数据活动"
+      }
+    },
+    {
+      "id": "hbjt.obl.pipl",
+      "type": "obligation",
+      "name": "《个人信息保护法》：知情同意与最小必要",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "全国人大常委会",
+        "effectiveDate": "2021-11-01",
+        "scope": "司乘、客户与员工个人信息"
+      }
+    },
+    {
+      "id": "hbjt.obl.genai",
+      "type": "obligation",
+      "name": "《生成式人工智能服务管理暂行办法》：备案、标识与人工复核",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "国家网信办等七部门",
+        "effectiveDate": "2023-08-15",
+        "scope": "生成式 AI 应用"
+      }
+    },
+    {
+      "id": "hbjt.obl.gbt-45654",
+      "type": "obligation",
+      "name": "GB/T 45654-2025 生成式人工智能服务安全基本要求",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "国家标准委",
+        "effectiveDate": "2025-11-01",
+        "scope": "生成式 AI 应用"
+      }
+    },
+    {
+      "id": "hbjt.obl.iso-42001",
+      "type": "obligation",
+      "name": "ISO/IEC 42001 人工智能管理体系",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "ISO/IEC",
+        "effectiveDate": "2023-12-18",
+        "scope": "AI 治理与管理体系"
+      }
+    },
+    {
+      "id": "hbjt.obl.dcmm",
+      "type": "obligation",
+      "name": "GB/T 36073-2018 数据管理能力成熟度评估模型（DCMM）贯标",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "国家标准委",
+        "effectiveDate": "2018-03-15",
+        "scope": "数据管理"
+      }
+    },
+    {
+      "id": "hbjt.obl.cybersec",
+      "type": "obligation",
+      "name": "《网络安全法》与网络安全等级保护 2.0",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "全国人大常委会 / 公安部",
+        "effectiveDate": "2017-06-01",
+        "scope": "全部业务系统"
+      }
+    },
+    {
+      "id": "hbjt.obl.data-assets",
+      "type": "obligation",
+      "name": "财政部《企业数据资源相关会计处理暂行规定》",
+      "status": "hypothesis",
+      "attrs": {
+        "issuer": "财政部",
+        "effectiveDate": "2024-01-01",
+        "scope": "数据资产入表"
+      }
+    },
+    {
+      "id": "hbjt.policy.classification",
+      "type": "policy",
+      "name": "数据分类分级与共享审批机制",
+      "summary": "按 GB/T 43697 制定集团数据分类分级细则，共享与对外提供须审批留痕。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      }
+    },
+    {
+      "id": "hbjt.policy.genai-review",
+      "type": "policy",
+      "name": "生成式 AI 应用备案与人工复核机制",
+      "summary": "生成式 AI 应用上线前完成备案评估，输出内容人工复核。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "draft"
+      }
+    },
+    {
+      "id": "hbjt.policy.dcmm",
+      "type": "policy",
+      "name": "数据管理能力成熟度评估与改进制度",
+      "summary": "每年按 DCMM 评估并制定改进计划。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "policy",
+        "status": "draft"
+      }
+    },
+    {
+      "id": "hbjt.policy.classified-protection",
+      "type": "policy",
+      "name": "信息系统等级保护与安全运维制度",
+      "summary": "系统定级备案、测评与安全运维。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "policy",
+        "status": "active"
+      }
+    },
+    {
+      "id": "hbjt.a.dcmm-current",
+      "type": "assessment",
+      "name": "数据管理能力现状评估（DCMM）",
+      "summary": "八大能力域平均 2 级，标准与质量域薄弱。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "current-state",
+        "severity": "medium",
+        "owner": "科技信息部"
+      }
+    },
+    {
+      "id": "hbjt.a.data-compliance",
+      "type": "assessment",
+      "name": "数据安全与个人信息保护合规评估",
+      "summary": "分类分级未完成、共享无审批记录、个人信息处理告知不完整。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "compliance",
+        "severity": "high",
+        "owner": "科技信息部",
+        "symptom": "分类分级未完成、共享无审批记录"
+      }
+    },
+    {
+      "id": "hbjt.a.genai-compliance",
+      "type": "assessment",
+      "name": "生成式 AI 应用合规评估",
+      "summary": "「荆楚·行」备案进行中，人工复核流程未成文。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "compliance",
+        "severity": "high",
+        "owner": "科技信息部",
+        "symptom": "备案与人工复核流程未成文"
+      }
+    },
+    {
+      "id": "hbjt.a.risk-sharing",
+      "type": "assessment",
+      "name": "跨主体数据共享风险评估",
+      "summary": "联盟单位数据共享边界与责任不清。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "risk",
+        "severity": "high",
+        "owner": "科技信息部",
+        "symptom": "共享边界与责任不清"
+      }
+    },
+    {
+      "id": "hbjt.a.opportunity-monetization",
+      "type": "assessment",
+      "name": "数据产品经营机会评估",
+      "summary": "路况指数、车流预测等数据产品具备对外经营机会。",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "opportunity",
+        "severity": "medium",
+        "owner": "科技信息部"
+      }
+    },
+    {
+      "id": "hbjt.goal.investment-precision",
+      "type": "goal",
+      "name": "投资决策精准",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "high",
+        "sponsor": "投资发展部",
+        "timeframe": "2025-2026"
+      }
+    },
+    {
+      "id": "hbjt.goal.construction-cost",
+      "type": "goal",
+      "name": "建设成本可控与资产贯通",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "high",
+        "sponsor": "建设管理部",
+        "timeframe": "2025-2026"
+      }
+    },
+    {
+      "id": "hbjt.goal.toll-integrity",
+      "type": "goal",
+      "name": "通行费应征不漏",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "high",
+        "sponsor": "收费管理中心",
+        "timeframe": "2025"
+      }
+    },
+    {
+      "id": "hbjt.goal.network-safety",
+      "type": "goal",
+      "name": "路网运行安全高效",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "high",
+        "sponsor": "运营集团",
+        "timeframe": "2025-2027"
+      }
+    },
+    {
+      "id": "hbjt.goal.maintenance-cost",
+      "type": "goal",
+      "name": "养护成本优化与资产延寿",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "medium",
+        "sponsor": "运营集团养护部",
+        "timeframe": "2025-2027"
+      }
+    },
+    {
+      "id": "hbjt.goal.data-foundation",
+      "type": "goal",
+      "name": "数据资产化与合规经营",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "high",
+        "sponsor": "科技信息部",
+        "timeframe": "2025-2027"
+      }
+    },
+    {
+      "id": "hbjt.goal.ai-scale",
+      "type": "goal",
+      "name": "AI 场景规模化复制",
+      "status": "hypothesis",
+      "attrs": {
+        "priority": "medium",
+        "sponsor": "科技信息部",
+        "timeframe": "2025-2027"
+      }
+    },
+    {
+      "id": "hbjt.vs.investment",
+      "type": "value_stream",
+      "name": "投资建设价值流",
+      "status": "hypothesis",
+      "attrs": {
+        "stages": [
+          "规划立项",
+          "工程建设",
+          "竣工移交",
+          "投资后评价"
+        ],
+        "trigger": "投资机会",
+        "endCondition": "后评价结论反哺投资模型"
+      }
+    },
+    {
+      "id": "hbjt.vs.toll",
+      "type": "value_stream",
+      "name": "收费稽核价值流",
+      "status": "hypothesis",
+      "attrs": {
+        "stages": [
+          "通行收费",
+          "稽核复核",
+          "追缴执行",
+          "收益结算"
+        ],
+        "trigger": "车辆通行",
+        "endCondition": "通行费足额入账"
+      }
+    },
+    {
+      "id": "hbjt.vs.operations",
+      "type": "value_stream",
+      "name": "路网运行价值流",
+      "status": "hypothesis",
+      "attrs": {
+        "stages": [
+          "路网监测",
+          "事件研判",
+          "调度处置",
+          "运营复盘"
+        ],
+        "trigger": "路网事件或计划任务",
+        "endCondition": "事件闭环并形成复盘"
+      }
+    },
+    {
+      "id": "hbjt.vs.maintenance",
+      "type": "value_stream",
+      "name": "养护价值流",
+      "status": "hypothesis",
+      "attrs": {
+        "stages": [
+          "技术状况检测",
+          "养护决策",
+          "养护实施",
+          "效果评价"
+        ],
+        "trigger": "检测周期或病害",
+        "endCondition": "养护效果评价完成"
+      }
+    },
+    {
+      "id": "hbjt.vs.group-control",
+      "type": "value_stream",
+      "name": "集团经营管控价值流",
+      "status": "hypothesis",
+      "attrs": {
+        "stages": [
+          "预算编制",
+          "投资执行",
+          "核算合并",
+          "审计复盘"
+        ],
+        "trigger": "年度预算周期",
+        "endCondition": "审计结论闭环"
+      }
+    },
+    {
+      "id": "hbjt.scene.toll-audit",
+      "type": "scenario",
+      "name": "收费稽核智能复核场景",
+      "status": "hypothesis",
+      "attrs": {
+        "roles": [
+          "稽核员",
+          "收费管理中心"
+        ],
+        "inputs": [
+          "通行流水",
+          "车辆画像"
+        ],
+        "outputs": [
+          "稽核工单",
+          "追缴清单"
+        ]
+      }
+    },
+    {
+      "id": "hbjt.scene.preventive-maintenance",
+      "type": "scenario",
+      "name": "预防性养护决策场景",
+      "status": "hypothesis",
+      "attrs": {
+        "roles": [
+          "养护工程师",
+          "养护部"
+        ],
+        "inputs": [
+          "检测数据",
+          "费用数据"
+        ],
+        "outputs": [
+          "养护计划"
+        ]
+      }
+    },
+    {
+      "id": "hbjt.scene.site-cost",
+      "type": "scenario",
+      "name": "智慧工地造价预警场景",
+      "status": "hypothesis",
+      "attrs": {
+        "roles": [
+          "造价工程师",
+          "建设管理部"
+        ],
+        "inputs": [
+          "变更单",
+          "计量数据"
+        ],
+        "outputs": [
+          "造价预警"
+        ]
+      }
+    },
+    {
+      "id": "hbjt.scene.network-emergency",
+      "type": "scenario",
+      "name": "路网监测与应急联动场景",
+      "status": "hypothesis",
+      "attrs": {
+        "roles": [
+          "调度员",
+          "安全环保部"
+        ],
+        "inputs": [
+          "视频 AI 事件",
+          "桥隧监测"
+        ],
+        "outputs": [
+          "调度指令",
+          "处置记录"
+        ]
+      }
+    },
+    {
+      "id": "hbjt.scene.data-products",
+      "type": "scenario",
+      "name": "数据产品经营场景",
+      "status": "hypothesis",
+      "attrs": {
+        "roles": [
+          "数据产品经理",
+          "科技信息部"
+        ],
+        "inputs": [
+          "路况指数",
+          "车流预测"
+        ],
+        "outputs": [
+          "数据产品"
+        ]
+      }
+    },
+    {
+      "id": "hbjt.bo.section",
+      "type": "business_object",
+      "name": "路段与站点",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "isMaster": true
+      }
+    },
+    {
+      "id": "hbjt.bo.vehicle",
+      "type": "business_object",
+      "name": "车辆与车牌",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "isMaster": true
+      }
+    },
+    {
+      "id": "hbjt.bo.bridge-tunnel",
+      "type": "business_object",
+      "name": "桥隧构造物",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "isMaster": true
+      }
+    },
+    {
+      "id": "hbjt.bo.asset-ledger",
+      "type": "business_object",
+      "name": "资产台账",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "isMaster": true
+      }
+    },
+    {
+      "id": "hbjt.bo.toll-transaction",
+      "type": "business_object",
+      "name": "通行费流水",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "transaction"
+      }
+    },
+    {
+      "id": "hbjt.bo.project-change",
+      "type": "business_object",
+      "name": "工程变更单",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "transaction"
+      }
+    },
+    {
+      "id": "hbjt.bo.maintenance-order",
+      "type": "business_object",
+      "name": "养护工单",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "transaction"
+      }
+    },
+    {
+      "id": "hbjt.bo.inspection-record",
+      "type": "business_object",
+      "name": "技术状况检测记录",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "document"
+      }
+    },
+    {
+      "id": "hbjt.bo.investment-appraisal",
+      "type": "business_object",
+      "name": "投资可研报告",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "document"
+      }
+    },
+    {
+      "id": "hbjt.bo.kpi",
+      "type": "business_object",
+      "name": "KPI 指标定义",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "reference"
+      }
+    },
+    {
+      "id": "hbjt.data.section",
+      "type": "data",
+      "name": "路段与站点主数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "sourceSystem": "数据中台",
+        "owner": "科技信息部",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.vehicle",
+      "type": "data",
+      "name": "车辆与车牌主数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "sourceSystem": "联网收费系统",
+        "owner": "收费管理中心",
+        "classification": "important",
+        "isPersonal": true,
+        "sharingScope": "internal"
+      }
+    },
+    {
+      "id": "hbjt.data.bridge-tunnel",
+      "type": "data",
+      "name": "桥隧构造物主数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "sourceSystem": "数据中台",
+        "owner": "运营集团养护部",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.asset-ledger",
+      "type": "data",
+      "name": "资产台账数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "master",
+        "sourceSystem": "财务系统",
+        "owner": "财务部",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.toll-transaction",
+      "type": "data",
+      "name": "通行费流水数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "business",
+        "sourceSystem": "联网收费系统",
+        "owner": "收费管理中心",
+        "classification": "important",
+        "isPersonal": true,
+        "sharingScope": "internal"
+      }
+    },
+    {
+      "id": "hbjt.data.project-change",
+      "type": "data",
+      "name": "工程变更与计量数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "business",
+        "sourceSystem": "智慧工地平台",
+        "owner": "建设管理部",
+        "classification": "general",
+        "sharingScope": "internal"
+      }
+    },
+    {
+      "id": "hbjt.data.maintenance-order",
+      "type": "data",
+      "name": "养护工单数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "business",
+        "sourceSystem": "养护管理系统",
+        "owner": "运营集团养护部",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.inspection-record",
+      "type": "data",
+      "name": "技术状况检测数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "business",
+        "sourceSystem": "检测系统",
+        "owner": "智能检测公司",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.investment-appraisal",
+      "type": "data",
+      "name": "可研与车流预测数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "business",
+        "sourceSystem": "投资管理系统",
+        "owner": "投资发展部",
+        "classification": "general",
+        "sharingScope": "internal"
+      }
+    },
+    {
+      "id": "hbjt.data.kpi",
+      "type": "data",
+      "name": "KPI 指标数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "indicator",
+        "sourceSystem": "数据中台",
+        "owner": "科技信息部",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.traffic-forecast",
+      "type": "data",
+      "name": "车流与收益预测数据",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "product",
+        "sourceSystem": "数据中台",
+        "owner": "科技信息部",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "hbjt.data.road-condition",
+      "type": "data",
+      "name": "路况指数数据产品",
+      "status": "hypothesis",
+      "attrs": {
+        "category": "product",
+        "sourceSystem": "数据中台",
+        "owner": "科技信息部",
+        "classification": "general",
+        "sharingScope": "external"
+      }
+    },
+    {
+      "id": "hbjt.app.audit-agent",
+      "type": "application",
+      "name": "收费稽核智能体",
+      "status": "hypothesis",
+      "attrs": {
+        "kind": "agent",
+        "aiRisk": "medium",
+        "generative": false,
+        "publicFacing": false,
+        "registration": "not-required",
+        "humanReview": true
+      }
+    },
+    {
+      "id": "hbjt.org.group",
+      "type": "organization_unit",
+      "name": "湖北交投集团总部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "group"
+      }
+    },
+    {
+      "id": "hbjt.org.tech",
+      "type": "organization_unit",
+      "name": "科技信息部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.invest",
+      "type": "organization_unit",
+      "name": "投资发展部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.construction",
+      "type": "organization_unit",
+      "name": "建设管理部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.toll",
+      "type": "organization_unit",
+      "name": "收费管理中心",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.ops",
+      "type": "organization_unit",
+      "name": "运营集团",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "company",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.safety",
+      "type": "organization_unit",
+      "name": "安全环保部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.finance",
+      "type": "organization_unit",
+      "name": "财务部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.audit",
+      "type": "organization_unit",
+      "name": "审计部",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.org.procurement",
+      "type": "organization_unit",
+      "name": "采购中心",
+      "status": "hypothesis",
+      "attrs": {
+        "level": "department",
+        "parentId": "hbjt.org.group"
+      }
+    },
+    {
+      "id": "hbjt.proj.data-standards-mdm",
+      "type": "project",
+      "name": "数据标准与八类主数据治理（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 300,
+        "startDate": "2025-01-01",
+        "endDate": "2025-06-30",
+        "phase": "pilot",
+        "status": "planned",
+        "owner": "科技信息部"
+      }
+    },
+    {
+      "id": "hbjt.proj.scenario-roi-governance",
+      "type": "project",
+      "name": "场景立项与 ROI 核算制度（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 80,
+        "startDate": "2025-01-01",
+        "endDate": "2025-06-30",
+        "phase": "pilot",
+        "status": "ongoing",
+        "owner": "科技信息部 + 财务"
+      }
+    },
+    {
+      "id": "hbjt.proj.data-catalog-quality",
+      "type": "project",
+      "name": "核心主题域数据资产目录与质量稽核（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 250,
+        "startDate": "2025-01-01",
+        "endDate": "2025-06-30",
+        "phase": "pilot",
+        "status": "planned",
+        "owner": "科技信息部"
+      }
+    },
+    {
+      "id": "hbjt.proj.toll-audit-ai",
+      "type": "project",
+      "name": "收费稽核智能复核（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 600,
+        "startDate": "2025-01-01",
+        "endDate": "2025-06-30",
+        "phase": "pilot",
+        "status": "planned",
+        "owner": "收费管理中心"
+      }
+    },
+    {
+      "id": "hbjt.proj.scene-template-rollout",
+      "type": "project",
+      "name": "五大场景模板标准化与跨运营公司复制（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 900,
+        "startDate": "2025-07-01",
+        "endDate": "2026-06-30",
+        "phase": "rollout",
+        "status": "ongoing",
+        "owner": "科技信息部 + 运营集团"
+      }
+    },
+    {
+      "id": "hbjt.proj.preventive-maintenance",
+      "type": "project",
+      "name": "预防性养护决策优化（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 800,
+        "startDate": "2025-07-01",
+        "endDate": "2026-06-30",
+        "phase": "rollout",
+        "status": "ongoing",
+        "owner": "运营集团养护部"
+      }
+    },
+    {
+      "id": "hbjt.proj.smart-site-cost-alert",
+      "type": "project",
+      "name": "智慧工地造价预警与竣工资产贯通（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 500,
+        "startDate": "2025-07-01",
+        "endDate": "2026-06-30",
+        "phase": "rollout",
+        "status": "planned",
+        "owner": "建设管理部"
+      }
+    },
+    {
+      "id": "hbjt.proj.jingchu-kpi-mlops",
+      "type": "project",
+      "name": "荆楚·行场景与 KPI 锚定、模型运营机制（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 350,
+        "startDate": "2025-07-01",
+        "endDate": "2026-06-30",
+        "phase": "rollout",
+        "status": "ongoing",
+        "owner": "科技信息部"
+      }
+    },
+    {
+      "id": "hbjt.proj.data-asset-monetization",
+      "type": "project",
+      "name": "数据资产入表与数据产品经营（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 400,
+        "startDate": "2026-01-01",
+        "endDate": "2027-06-30",
+        "phase": "optimize",
+        "status": "planned",
+        "owner": "科技信息部 + 战略"
+      }
+    },
+    {
+      "id": "hbjt.proj.alliance-data-sharing",
+      "type": "project",
+      "name": "联盟跨主体数据共享与合规（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 200,
+        "startDate": "2026-01-01",
+        "endDate": "2027-06-30",
+        "phase": "optimize",
+        "status": "planned",
+        "owner": "科技信息部"
+      }
+    },
+    {
+      "id": "hbjt.proj.owner-system",
+      "type": "project",
+      "name": "能力 Owner 制与考核全面运行（项目）",
+      "status": "confirmed",
+      "attrs": {
+        "budget": 150,
+        "startDate": "2026-01-01",
+        "endDate": "2027-06-30",
+        "phase": "optimize",
+        "status": "planned",
+        "owner": "集团总部"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "hbjt.problem.p01",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p01",
+      "to": "hbjt.cap.invest-forecast",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p02",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p02",
+      "to": "hbjt.cap.invest-portfolio",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p03",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p03",
+      "to": "hbjt.cap.cost-change",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p04",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p04",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p04",
+      "to": "hbjt.cap.asset-handover",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p05",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p05",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p05",
+      "to": "hbjt.cap.smart-site",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p06",
+      "to": "ref.outcome.toll-integrity",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p06",
+      "to": "hbjt.cap.toll-audit",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p07",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p07",
+      "to": "ref.outcome.traveler-experience",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p07",
+      "to": "hbjt.cap.network-ops",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p08",
+      "to": "ref.outcome.op-efficiency",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p08",
+      "to": "hbjt.cap.site-tunnel-ops",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p09",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p09",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p10",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p10",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p10",
+      "to": "hbjt.cap.bridge-monitor",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p11",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p11",
+      "to": "hbjt.cap.maintenance-cost",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p12",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p12",
+      "to": "hbjt.cap.risk-hazard",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p13",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p13",
+      "to": "hbjt.cap.emergency",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p14",
+      "to": "ref.outcome.traveler-experience",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p14",
+      "to": "hbjt.cap.travel-info",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p15",
+      "to": "ref.outcome.derived-revenue",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p15",
+      "to": "hbjt.cap.service-area",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p16",
+      "to": "ref.outcome.group-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p16",
+      "to": "hbjt.cap.finance",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p16",
+      "to": "hbjt.cap.data-governance",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p17",
+      "to": "ref.outcome.group-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p17",
+      "to": "hbjt.cap.budget-invest",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.toll-integrity",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.op-efficiency",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.traveler-experience",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.derived-revenue",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "ref.outcome.group-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p18",
+      "to": "hbjt.cap.data-governance",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.toll-integrity",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.op-efficiency",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.traveler-experience",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.derived-revenue",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "ref.outcome.group-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p19",
+      "to": "hbjt.cap.data-governance",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.toll-integrity",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.capex-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.safety",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.op-efficiency",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.traveler-experience",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.derived-revenue",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "ref.outcome.group-control",
+      "type": "affects"
+    },
+    {
+      "from": "hbjt.problem.p20",
+      "to": "hbjt.cap.ai-scene",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.cap.invest-forecast",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.invest-forecast",
+      "to": "hbjt.en.proc-invest",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.invest-forecast",
+      "to": "hbjt.en.data-platform",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.invest-forecast",
+      "to": "hbjt.en.llm-ops",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.invest-portfolio",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.invest-portfolio",
+      "to": "hbjt.en.proc-invest",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.en.gov-scenario-roi",
+      "to": "hbjt.cap.invest-portfolio",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.invest-portfolio",
+      "to": "hbjt.en.data-quality",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.treasury",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.treasury",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.treasury",
+      "to": "hbjt.en.proc-budget",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.cost-change",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.cost-change",
+      "to": "hbjt.en.proc-change",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.cost-change",
+      "to": "hbjt.en.data-standards",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.three-tier",
+      "to": "hbjt.cap.cost-change",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.smart-site",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.smart-site",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.smart-site",
+      "to": "hbjt.en.iot-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.three-tier",
+      "to": "hbjt.cap.smart-site",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.smart-site",
+      "to": "hbjt.en.data-architecture",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.asset-handover",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.asset-handover",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.asset-handover",
+      "to": "hbjt.en.data-standards",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.asset-handover",
+      "to": "hbjt.en.data-architecture",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.asset-handover",
+      "to": "hbjt.en.data-lifecycle",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.network-ops",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.network-ops",
+      "to": "ref.outcome.traveler-experience",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.network-ops",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.three-tier",
+      "to": "hbjt.cap.network-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.network-ops",
+      "to": "hbjt.en.proc-emergency",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "ref.outcome.toll-integrity",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "hbjt.en.llm-ops",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "hbjt.en.proc-audit",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "hbjt.en.data-quality",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.site-tunnel-ops",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.site-tunnel-ops",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.en.three-tier",
+      "to": "hbjt.cap.site-tunnel-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.site-tunnel-ops",
+      "to": "hbjt.en.iot-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.org-owner",
+      "to": "hbjt.cap.site-tunnel-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.elec-maintenance",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.elec-maintenance",
+      "to": "hbjt.en.iot-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.elec-maintenance",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.asset-condition",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.asset-condition",
+      "to": "hbjt.en.data-standards",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.asset-condition",
+      "to": "hbjt.en.data-platform",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.maintenance-decision",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.maintenance-decision",
+      "to": "hbjt.en.proc-maintenance",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.maintenance-decision",
+      "to": "hbjt.en.data-quality",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.maintenance-decision",
+      "to": "hbjt.en.data-platform",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.org-owner",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.maintenance-cost",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.maintenance-cost",
+      "to": "hbjt.en.proc-maintenance",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.maintenance-cost",
+      "to": "hbjt.en.data-standards",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.gov-kpi",
+      "to": "hbjt.cap.maintenance-cost",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.bridge-monitor",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.bridge-monitor",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.bridge-monitor",
+      "to": "hbjt.en.iot-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.bridge-monitor",
+      "to": "hbjt.en.llm-ops",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.bridge-monitor",
+      "to": "hbjt.en.proc-emergency",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.risk-hazard",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.risk-hazard",
+      "to": "hbjt.en.data-standards",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.risk-hazard",
+      "to": "hbjt.en.proc-emergency",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.en.gov-kpi",
+      "to": "hbjt.cap.risk-hazard",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.emergency",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.emergency",
+      "to": "hbjt.en.proc-emergency",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.en.org-talent",
+      "to": "hbjt.cap.emergency",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.en.three-tier",
+      "to": "hbjt.cap.emergency",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.travel-info",
+      "to": "ref.outcome.traveler-experience",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.en.three-tier",
+      "to": "hbjt.cap.travel-info",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.travel-info",
+      "to": "hbjt.en.data-application",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.travel-info",
+      "to": "hbjt.en.iot-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.service-area",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.service-area",
+      "to": "hbjt.en.data-platform",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.service-area",
+      "to": "hbjt.en.data-application",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.derived-business",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.en.gov-scenario-roi",
+      "to": "hbjt.cap.derived-business",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.en.org-coe",
+      "to": "hbjt.cap.derived-business",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.cap.data-products",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.en.gov-data-assets",
+      "to": "hbjt.cap.data-products",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.data-products",
+      "to": "hbjt.en.data-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.org-coe",
+      "to": "hbjt.cap.data-products",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.cap.data-products",
+      "to": "hbjt.en.data-quality",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.finance",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.finance",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.finance",
+      "to": "hbjt.en.data-standards",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.gov-kpi",
+      "to": "hbjt.cap.finance",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.budget-invest",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.budget-invest",
+      "to": "hbjt.en.proc-budget",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.budget-invest",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.procurement",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.procurement",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.procurement",
+      "to": "hbjt.en.biz-systems",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.procurement",
+      "to": "hbjt.en.proc-change",
+      "type": "realized_by"
+    },
+    {
+      "from": "hbjt.cap.audit",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.audit",
+      "to": "hbjt.en.data-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.gov-kpi",
+      "to": "hbjt.cap.audit",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.toll-integrity",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.traveler-experience",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "hbjt.en.data-strategy",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.data-governance",
+      "to": "hbjt.en.data-governance",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.org-owner",
+      "to": "hbjt.cap.data-governance",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.en.gov-data-accountability",
+      "to": "hbjt.cap.data-governance",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.toll-integrity",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.integration-cloud",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.integration-cloud",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.integration-cloud",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.digital-talent",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.digital-talent",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.digital-talent",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.traveler-experience",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "hbjt.en.data-platform",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "hbjt.en.data-architecture",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.data-platform",
+      "to": "hbjt.en.data-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.toll-integrity",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.traveler-experience",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.ai-scene",
+      "to": "hbjt.en.llm-ops",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.gov-scenario-roi",
+      "to": "hbjt.cap.ai-scene",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.en.org-coe",
+      "to": "hbjt.cap.ai-scene",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.toll-integrity",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.safety",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.traveler-experience",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.derived-revenue",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "hbjt.cap.data-security",
+      "to": "hbjt.en.data-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.en.gov-data-assets",
+      "to": "hbjt.cap.data-security",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.en.org-talent",
+      "to": "hbjt.cap.data-security",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.cap.data-governance",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.cap.asset-condition",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.en.data-standards",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.en.gov-data-accountability",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.data-standards-mdm",
+      "to": "ref.outcome.group-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "hbjt.init.data-standards-mdm",
+      "to": "ref.outcome.capex-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.lead-standards",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "measures"
+    },
+    {
+      "from": "ref.ind.lead-dcmm",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.proj.scenario-roi-governance",
+      "to": "hbjt.cap.ai-scene",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.scenario-roi-governance",
+      "to": "hbjt.cap.invest-portfolio",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.scenario-roi-governance",
+      "to": "hbjt.en.gov-scenario-roi",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.scenario-roi-governance",
+      "to": "hbjt.en.cul-review",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.scenario-roi-governance",
+      "to": "ref.outcome.group-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.lead-roi",
+      "to": "hbjt.init.scenario-roi-governance",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "hbjt.cap.data-platform",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "hbjt.cap.data-governance",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "hbjt.en.data-quality",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "hbjt.en.data-architecture",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.init.data-catalog-quality",
+      "to": "ref.outcome.group-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.lead-quality",
+      "to": "hbjt.init.data-catalog-quality",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.data-catalog-quality",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.toll-audit-ai",
+      "to": "hbjt.cap.toll-audit",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.toll-audit-ai",
+      "to": "hbjt.en.llm-ops",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.toll-audit-ai",
+      "to": "hbjt.en.proc-audit",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.toll-audit-ai",
+      "to": "ref.outcome.toll-integrity",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.audit-recovery",
+      "to": "hbjt.init.toll-audit-ai",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.toll-audit-ai",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.cap.site-tunnel-ops",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.cap.network-ops",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.cap.bridge-monitor",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.cap.smart-site",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.en.three-tier",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.en.iot-access",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.en.org-owner",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.scene-template-rollout",
+      "to": "ref.outcome.op-efficiency",
+      "type": "contributes_to"
+    },
+    {
+      "from": "hbjt.init.scene-template-rollout",
+      "to": "ref.outcome.safety",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.lead-scenes",
+      "to": "hbjt.init.scene-template-rollout",
+      "type": "measures"
+    },
+    {
+      "from": "ref.ind.lead-adoption",
+      "to": "hbjt.init.scene-template-rollout",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.scene-template-rollout",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.preventive-maintenance",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.preventive-maintenance",
+      "to": "hbjt.cap.asset-condition",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.preventive-maintenance",
+      "to": "hbjt.cap.maintenance-cost",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.preventive-maintenance",
+      "to": "hbjt.en.proc-maintenance",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.preventive-maintenance",
+      "to": "hbjt.en.data-quality",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.init.preventive-maintenance",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.preventive-ratio",
+      "to": "hbjt.init.preventive-maintenance",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.preventive-maintenance",
+      "to": "hbjt.init.data-catalog-quality",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.smart-site-cost-alert",
+      "to": "hbjt.cap.cost-change",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.smart-site-cost-alert",
+      "to": "hbjt.cap.smart-site",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.smart-site-cost-alert",
+      "to": "hbjt.cap.asset-handover",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.smart-site-cost-alert",
+      "to": "hbjt.en.proc-change",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.smart-site-cost-alert",
+      "to": "hbjt.en.data-architecture",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.init.smart-site-cost-alert",
+      "to": "ref.outcome.capex-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.change-ratio",
+      "to": "hbjt.init.smart-site-cost-alert",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.smart-site-cost-alert",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.jingchu-kpi-mlops",
+      "to": "hbjt.cap.ai-scene",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.jingchu-kpi-mlops",
+      "to": "hbjt.en.llm-ops",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.jingchu-kpi-mlops",
+      "to": "hbjt.en.gov-scenario-roi",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.jingchu-kpi-mlops",
+      "to": "hbjt.en.cul-adoption",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.jingchu-kpi-mlops",
+      "to": "ref.outcome.op-efficiency",
+      "type": "contributes_to"
+    },
+    {
+      "from": "hbjt.init.jingchu-kpi-mlops",
+      "to": "ref.outcome.group-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.lead-roi",
+      "to": "hbjt.init.jingchu-kpi-mlops",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.jingchu-kpi-mlops",
+      "to": "hbjt.init.scenario-roi-governance",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.data-asset-monetization",
+      "to": "hbjt.cap.data-products",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-asset-monetization",
+      "to": "hbjt.en.gov-data-assets",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-asset-monetization",
+      "to": "hbjt.en.data-security",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.data-asset-monetization",
+      "to": "hbjt.en.org-coe",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.data-asset-monetization",
+      "to": "ref.outcome.derived-revenue",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.data-revenue",
+      "to": "hbjt.init.data-asset-monetization",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.data-asset-monetization",
+      "to": "hbjt.init.data-catalog-quality",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.alliance-data-sharing",
+      "to": "hbjt.cap.data-products",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.alliance-data-sharing",
+      "to": "hbjt.cap.data-security",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.alliance-data-sharing",
+      "to": "hbjt.en.data-security",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.alliance-data-sharing",
+      "to": "hbjt.en.gov-data-assets",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.alliance-data-sharing",
+      "to": "ref.outcome.derived-revenue",
+      "type": "contributes_to"
+    },
+    {
+      "from": "hbjt.init.alliance-data-sharing",
+      "to": "ref.outcome.group-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "hbjt.init.alliance-data-sharing",
+      "to": "hbjt.init.data-asset-monetization",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "hbjt.cap.data-governance",
+      "type": "strengthens"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "hbjt.en.org-owner",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "hbjt.en.gov-data-accountability",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "hbjt.en.gov-kpi",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "hbjt.en.cul-review",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.init.owner-system",
+      "to": "ref.outcome.group-control",
+      "type": "contributes_to"
+    },
+    {
+      "from": "hbjt.init.owner-system",
+      "to": "ref.outcome.op-efficiency",
+      "type": "contributes_to"
+    },
+    {
+      "from": "ref.ind.owner-coverage",
+      "to": "hbjt.init.owner-system",
+      "type": "measures"
+    },
+    {
+      "from": "hbjt.init.owner-system",
+      "to": "hbjt.init.data-standards-mdm",
+      "type": "depends_on"
+    },
+    {
+      "from": "hbjt.init.data-standards-mdm",
+      "to": "hbjt.proj.data-standards-mdm",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.scenario-roi-governance",
+      "to": "hbjt.proj.scenario-roi-governance",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.data-catalog-quality",
+      "to": "hbjt.proj.data-catalog-quality",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.toll-audit-ai",
+      "to": "hbjt.proj.toll-audit-ai",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.scene-template-rollout",
+      "to": "hbjt.proj.scene-template-rollout",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.preventive-maintenance",
+      "to": "hbjt.proj.preventive-maintenance",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.smart-site-cost-alert",
+      "to": "hbjt.proj.smart-site-cost-alert",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.jingchu-kpi-mlops",
+      "to": "hbjt.proj.jingchu-kpi-mlops",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.data-asset-monetization",
+      "to": "hbjt.proj.data-asset-monetization",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.alliance-data-sharing",
+      "to": "hbjt.proj.alliance-data-sharing",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.init.owner-system",
+      "to": "hbjt.proj.owner-system",
+      "type": "decomposes"
+    },
+    {
+      "from": "hbjt.stakeholder.executive",
+      "to": "hbjt.driver.cost-pressure",
+      "type": "concerns"
+    },
+    {
+      "from": "hbjt.stakeholder.executive",
+      "to": "hbjt.driver.policy-digital",
+      "type": "concerns"
+    },
+    {
+      "from": "hbjt.stakeholder.transport-bureau",
+      "to": "hbjt.driver.policy-digital",
+      "type": "concerns"
+    },
+    {
+      "from": "hbjt.stakeholder.cyberspace",
+      "to": "hbjt.driver.regulation",
+      "type": "concerns"
+    },
+    {
+      "from": "hbjt.stakeholder.traveler",
+      "to": "hbjt.driver.public-experience",
+      "type": "concerns"
+    },
+    {
+      "from": "hbjt.stakeholder.alliance",
+      "to": "hbjt.driver.regulation",
+      "type": "concerns"
+    },
+    {
+      "from": "hbjt.driver.policy-digital",
+      "to": "hbjt.a.dcmm-current",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.regulation",
+      "to": "hbjt.a.data-compliance",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.regulation",
+      "to": "hbjt.a.genai-compliance",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.regulation",
+      "to": "hbjt.a.risk-sharing",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.cost-pressure",
+      "to": "hbjt.problem.p09",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.cost-pressure",
+      "to": "hbjt.problem.p11",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.public-experience",
+      "to": "hbjt.problem.p14",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.ai-tech",
+      "to": "hbjt.problem.p20",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.driver.ai-tech",
+      "to": "hbjt.a.opportunity-monetization",
+      "type": "triggers"
+    },
+    {
+      "from": "hbjt.a.dcmm-current",
+      "to": "hbjt.en.data-standards",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.a.dcmm-current",
+      "to": "hbjt.en.data-quality",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.a.data-compliance",
+      "to": "hbjt.en.data-security",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.a.data-compliance",
+      "to": "hbjt.cap.data-security",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.a.genai-compliance",
+      "to": "hbjt.cap.ai-scene",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.a.risk-sharing",
+      "to": "hbjt.cap.data-products",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.a.opportunity-monetization",
+      "to": "hbjt.cap.data-products",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "hbjt.goal.investment-precision",
+      "to": "hbjt.problem.p01",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.investment-precision",
+      "to": "hbjt.problem.p02",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.investment-precision",
+      "to": "ref.outcome.capex-control",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.investment-precision",
+      "to": "hbjt.cap.invest-forecast",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.investment-precision",
+      "to": "hbjt.cap.invest-portfolio",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "hbjt.problem.p03",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "hbjt.problem.p04",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "hbjt.problem.p05",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "ref.outcome.capex-control",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "hbjt.cap.cost-change",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "hbjt.cap.smart-site",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.construction-cost",
+      "to": "hbjt.cap.asset-handover",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.toll-integrity",
+      "to": "hbjt.problem.p06",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.toll-integrity",
+      "to": "ref.outcome.toll-integrity",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.toll-integrity",
+      "to": "hbjt.cap.toll-audit",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.network-safety",
+      "to": "hbjt.problem.p07",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.network-safety",
+      "to": "hbjt.problem.p10",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.network-safety",
+      "to": "ref.outcome.safety",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.network-safety",
+      "to": "hbjt.cap.network-ops",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.network-safety",
+      "to": "hbjt.cap.emergency",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.maintenance-cost",
+      "to": "hbjt.problem.p09",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.maintenance-cost",
+      "to": "hbjt.problem.p11",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.maintenance-cost",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.maintenance-cost",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.data-foundation",
+      "to": "hbjt.a.data-compliance",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.data-foundation",
+      "to": "hbjt.problem.p18",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.data-foundation",
+      "to": "hbjt.problem.p19",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.data-foundation",
+      "to": "ref.outcome.derived-revenue",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.data-foundation",
+      "to": "hbjt.cap.data-governance",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.data-foundation",
+      "to": "hbjt.cap.data-security",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.goal.ai-scale",
+      "to": "hbjt.problem.p20",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.ai-scale",
+      "to": "hbjt.problem.p08",
+      "type": "based_on"
+    },
+    {
+      "from": "hbjt.goal.ai-scale",
+      "to": "ref.outcome.op-efficiency",
+      "type": "intends"
+    },
+    {
+      "from": "hbjt.goal.ai-scale",
+      "to": "hbjt.cap.ai-scene",
+      "type": "requires"
+    },
+    {
+      "from": "hbjt.principle.scene-first",
+      "to": "hbjt.goal.ai-scale",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.scene-first",
+      "to": "hbjt.init.jingchu-kpi-mlops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.scene-first",
+      "to": "hbjt.init.scene-template-rollout",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.data-asset",
+      "to": "hbjt.goal.data-foundation",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.data-asset",
+      "to": "hbjt.init.data-asset-monetization",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.compliance-by-design",
+      "to": "hbjt.goal.data-foundation",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.compliance-by-design",
+      "to": "hbjt.init.alliance-data-sharing",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.compliance-by-design",
+      "to": "hbjt.init.jingchu-kpi-mlops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.roi-accountable",
+      "to": "hbjt.init.toll-audit-ai",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.principle.roi-accountable",
+      "to": "hbjt.init.scenario-roi-governance",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.data-security-law",
+      "to": "hbjt.data.vehicle",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.data-security-law",
+      "to": "hbjt.data.toll-transaction",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.data-security-law",
+      "to": "hbjt.cap.data-security",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.pipl",
+      "to": "hbjt.data.vehicle",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.genai",
+      "to": "hbjt.en.llm-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.genai",
+      "to": "hbjt.app.audit-agent",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.gbt-45654",
+      "to": "hbjt.en.llm-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.iso-42001",
+      "to": "hbjt.en.llm-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.iso-42001",
+      "to": "hbjt.proj.jingchu-kpi-mlops",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.dcmm",
+      "to": "hbjt.cap.data-governance",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.cybersec",
+      "to": "hbjt.en.biz-systems",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.obl.data-assets",
+      "to": "hbjt.cap.data-products",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.policy.classification",
+      "to": "hbjt.obl.data-security-law",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.classification",
+      "to": "hbjt.obl.pipl",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.genai-review",
+      "to": "hbjt.obl.genai",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.genai-review",
+      "to": "hbjt.obl.gbt-45654",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.genai-review",
+      "to": "hbjt.obl.iso-42001",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.dcmm",
+      "to": "hbjt.obl.dcmm",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.classified-protection",
+      "to": "hbjt.obl.cybersec",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.en.gov-data-assets",
+      "to": "hbjt.obl.data-assets",
+      "type": "satisfies"
+    },
+    {
+      "from": "hbjt.policy.classification",
+      "to": "hbjt.data.toll-transaction",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.policy.classification",
+      "to": "hbjt.data.road-condition",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.policy.genai-review",
+      "to": "hbjt.cap.ai-scene",
+      "type": "constrains"
+    },
+    {
+      "from": "hbjt.policy.dcmm",
+      "to": "hbjt.a.dcmm-current",
+      "type": "mitigates"
+    },
+    {
+      "from": "hbjt.policy.classification",
+      "to": "hbjt.a.data-compliance",
+      "type": "mitigates"
+    },
+    {
+      "from": "hbjt.policy.genai-review",
+      "to": "hbjt.a.genai-compliance",
+      "type": "mitigates"
+    },
+    {
+      "from": "hbjt.vs.investment",
+      "to": "hbjt.cap.invest-forecast",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.investment",
+      "to": "hbjt.cap.invest-portfolio",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.investment",
+      "to": "hbjt.cap.cost-change",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.investment",
+      "to": "hbjt.cap.smart-site",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.investment",
+      "to": "hbjt.cap.asset-handover",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.toll",
+      "to": "hbjt.cap.toll-audit",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.toll",
+      "to": "hbjt.cap.data-platform",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.operations",
+      "to": "hbjt.cap.network-ops",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.operations",
+      "to": "hbjt.cap.site-tunnel-ops",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.operations",
+      "to": "hbjt.cap.elec-maintenance",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.operations",
+      "to": "hbjt.cap.emergency",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.maintenance",
+      "to": "hbjt.cap.asset-condition",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.maintenance",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.maintenance",
+      "to": "hbjt.cap.maintenance-cost",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.maintenance",
+      "to": "hbjt.cap.bridge-monitor",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.group-control",
+      "to": "hbjt.cap.finance",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.group-control",
+      "to": "hbjt.cap.budget-invest",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.group-control",
+      "to": "hbjt.cap.procurement",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.vs.group-control",
+      "to": "hbjt.cap.audit",
+      "type": "includes_capability"
+    },
+    {
+      "from": "hbjt.scene.toll-audit",
+      "to": "hbjt.cap.toll-audit",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.toll-audit",
+      "to": "hbjt.cap.ai-scene",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.toll-audit",
+      "to": "hbjt.bo.toll-transaction",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.scene.preventive-maintenance",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.preventive-maintenance",
+      "to": "hbjt.cap.bridge-monitor",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.preventive-maintenance",
+      "to": "hbjt.bo.inspection-record",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.scene.site-cost",
+      "to": "hbjt.cap.smart-site",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.site-cost",
+      "to": "hbjt.cap.cost-change",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.site-cost",
+      "to": "hbjt.bo.project-change",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.scene.network-emergency",
+      "to": "hbjt.cap.network-ops",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.network-emergency",
+      "to": "hbjt.cap.emergency",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.data-products",
+      "to": "hbjt.cap.data-products",
+      "type": "uses_capability"
+    },
+    {
+      "from": "hbjt.scene.data-products",
+      "to": "hbjt.bo.kpi",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "hbjt.bo.toll-transaction",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.toll-audit",
+      "to": "hbjt.bo.vehicle",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.invest-forecast",
+      "to": "hbjt.bo.investment-appraisal",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.invest-forecast",
+      "to": "hbjt.bo.section",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.cost-change",
+      "to": "hbjt.bo.project-change",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.asset-handover",
+      "to": "hbjt.bo.asset-ledger",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.maintenance-decision",
+      "to": "hbjt.bo.inspection-record",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.maintenance-decision",
+      "to": "hbjt.bo.maintenance-order",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.maintenance-cost",
+      "to": "hbjt.bo.maintenance-order",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.bridge-monitor",
+      "to": "hbjt.bo.bridge-tunnel",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.network-ops",
+      "to": "hbjt.bo.section",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.cap.finance",
+      "to": "hbjt.bo.kpi",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.en.proc-audit",
+      "to": "hbjt.bo.toll-transaction",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.en.proc-maintenance",
+      "to": "hbjt.bo.maintenance-order",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.en.proc-change",
+      "to": "hbjt.bo.project-change",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.en.proc-invest",
+      "to": "hbjt.bo.investment-appraisal",
+      "type": "uses_object"
+    },
+    {
+      "from": "hbjt.en.proc-audit",
+      "to": "hbjt.data.toll-transaction",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.proc-maintenance",
+      "to": "hbjt.data.maintenance-order",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.proc-maintenance",
+      "to": "hbjt.data.inspection-record",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.proc-change",
+      "to": "hbjt.data.project-change",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.proc-invest",
+      "to": "hbjt.data.investment-appraisal",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.proc-budget",
+      "to": "hbjt.data.kpi",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.proc-emergency",
+      "to": "hbjt.data.inspection-record",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.bo.section",
+      "to": "hbjt.data.section",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.vehicle",
+      "to": "hbjt.data.vehicle",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.bridge-tunnel",
+      "to": "hbjt.data.bridge-tunnel",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.asset-ledger",
+      "to": "hbjt.data.asset-ledger",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.toll-transaction",
+      "to": "hbjt.data.toll-transaction",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.project-change",
+      "to": "hbjt.data.project-change",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.maintenance-order",
+      "to": "hbjt.data.maintenance-order",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.inspection-record",
+      "to": "hbjt.data.inspection-record",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.investment-appraisal",
+      "to": "hbjt.data.investment-appraisal",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.kpi",
+      "to": "hbjt.data.kpi",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.section",
+      "to": "hbjt.data.traffic-forecast",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.bo.section",
+      "to": "hbjt.data.road-condition",
+      "type": "materialized_as"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.data.toll-transaction",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.data.section",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.data.asset-ledger",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.data.maintenance-order",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.data-platform",
+      "to": "hbjt.data.kpi",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.data-platform",
+      "to": "hbjt.data.traffic-forecast",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.data-platform",
+      "to": "hbjt.data.road-condition",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.data-platform",
+      "to": "hbjt.data.bridge-tunnel",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.llm-ops",
+      "to": "hbjt.data.kpi",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.iot-access",
+      "to": "hbjt.data.inspection-record",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.app.audit-agent",
+      "to": "hbjt.data.toll-transaction",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.app.audit-agent",
+      "to": "hbjt.data.vehicle",
+      "type": "uses_data"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.en.proc-audit",
+      "type": "supports_process"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.en.proc-budget",
+      "type": "supports_process"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.en.proc-invest",
+      "type": "supports_process"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.en.proc-maintenance",
+      "type": "supports_process"
+    },
+    {
+      "from": "hbjt.app.audit-agent",
+      "to": "hbjt.en.proc-audit",
+      "type": "supports_process"
+    },
+    {
+      "from": "hbjt.en.iot-access",
+      "to": "hbjt.en.proc-emergency",
+      "type": "supports_process"
+    },
+    {
+      "from": "hbjt.org.invest",
+      "to": "hbjt.cap.invest-forecast",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.invest",
+      "to": "hbjt.cap.invest-portfolio",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.construction",
+      "to": "hbjt.cap.cost-change",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.construction",
+      "to": "hbjt.cap.smart-site",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.construction",
+      "to": "hbjt.cap.asset-handover",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.toll",
+      "to": "hbjt.cap.toll-audit",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.network-ops",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.site-tunnel-ops",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.elec-maintenance",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.asset-condition",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.maintenance-decision",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.maintenance-cost",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.bridge-monitor",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.travel-info",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.service-area",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.ops",
+      "to": "hbjt.cap.derived-business",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.safety",
+      "to": "hbjt.cap.risk-hazard",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.safety",
+      "to": "hbjt.cap.emergency",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.finance",
+      "to": "hbjt.cap.finance",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.finance",
+      "to": "hbjt.cap.budget-invest",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.procurement",
+      "to": "hbjt.cap.procurement",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.audit",
+      "to": "hbjt.cap.audit",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.tech",
+      "to": "hbjt.cap.data-governance",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.tech",
+      "to": "hbjt.cap.data-platform",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.tech",
+      "to": "hbjt.cap.ai-scene",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.tech",
+      "to": "hbjt.cap.data-security",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.tech",
+      "to": "hbjt.cap.data-products",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.org.finance",
+      "to": "hbjt.cap.treasury",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.data.section",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.data.bridge-tunnel",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.data.asset-ledger",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "hbjt.data.vehicle",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "hbjt.data.kpi",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "hbjt.data.traffic-forecast",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-asset-monetization",
+      "to": "hbjt.data.road-condition",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.alliance-data-sharing",
+      "to": "hbjt.policy.classification",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.toll-audit-ai",
+      "to": "hbjt.app.audit-agent",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.jingchu-kpi-mlops",
+      "to": "hbjt.policy.genai-review",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "hbjt.policy.dcmm",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.smart-site-cost-alert",
+      "to": "hbjt.data.project-change",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "hbjt.data.inspection-record",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.preventive-maintenance",
+      "to": "hbjt.data.maintenance-order",
+      "type": "builds"
+    },
+    {
+      "from": "hbjt.proj.data-catalog-quality",
+      "to": "ref.view.data-asset-map",
+      "type": "delivers"
+    },
+    {
+      "from": "hbjt.proj.scene-template-rollout",
+      "to": "ref.view.scene-design",
+      "type": "delivers"
+    },
+    {
+      "from": "hbjt.proj.jingchu-kpi-mlops",
+      "to": "ref.view.scenario-roi-roadmap",
+      "type": "delivers"
+    },
+    {
+      "from": "hbjt.proj.owner-system",
+      "to": "ref.view.kpi-dashboard",
+      "type": "delivers"
+    },
+    {
+      "from": "hbjt.proj.data-standards-mdm",
+      "to": "ref.view.dcmm-report",
+      "type": "delivers"
+    },
+    {
+      "from": "hbjt.org.tech",
+      "to": "hbjt.en.three-tier",
+      "type": "responsible_for"
+    },
+    {
+      "from": "hbjt.en.data-platform",
+      "to": "hbjt.en.cloud-infra",
+      "type": "deployed_on"
+    },
+    {
+      "from": "hbjt.en.llm-ops",
+      "to": "hbjt.en.cloud-infra",
+      "type": "deployed_on"
+    },
+    {
+      "from": "hbjt.en.biz-systems",
+      "to": "hbjt.en.cloud-infra",
+      "type": "deployed_on"
+    },
+    {
+      "from": "hbjt.en.iot-access",
+      "to": "hbjt.en.cloud-infra",
+      "type": "deployed_on"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+# ProjectType · 项目类型定义
+# 「AI 场景试点落地」 = AI 应用（主题） × 实施落地型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: ai-pilot-implementation
+name: AI 场景试点落地
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: ai-application                       # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：数据基础、规模化推广
+  - data-governance
+  - transformation-strategy
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: implementation
+
+# ── 生命周期模板（实施交付型 M → I → D → L）──────────────────
+lifecycle_template_id:
+  id: implementation-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向已明确 AI 场景优先级的企业：选定 1–2 个试点场景，完成数据与知识工程准备、
+  POC 方案设计、模型与应用验证、价值评估与规模化推广路径。通常不含大规模平台建设。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: AI 方案架构师,  count: 1, responsibilities: [POC 方案, 技术架构, 模型选型] }
+  - { role: 数据工程师,     count: 1, responsibilities: [数据准备, 知识工程] }
+  - { role: 业务分析顾问,   count: 1, responsibilities: [场景验证, 价值评估] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  data-asset-audit:         { name: 数据资产盘点,           process_agent: data-governance-agent, skill_hints: [data-asset-audit] }
+  pilot-scenario-selection: { name: 试点场景选定,           process_agent: scenario-planning-agent, skill_hints: [priority-matrix] }
+  data-readiness-check:     { name: 数据与知识工程准备, process_agent: data-governance-agent, skill_hints: [data-asset-audit] }
+  poc-design:               { name: POC 方案设计,       process_agent: scenario-planning-agent,       skill_hints: [poc-design] }
+  scaling-path-design:      { name: 规模化推广路径设计, process_agent: design-agent,       skill_hints: [scaling] }
+  ai-poc-validation:        { name: POC 验证与价值评估, process_agent: delivery-agent,     skill_hints: [pilot-review] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - pilot-scenario-selection
+      - data-readiness-check
+      - gap-analysis
+    expected_deliverables:
+      - 试点场景说明
+      - 数据与知识准备清单
+  design:
+    default_activities:
+      - poc-design
+      - scaling-path-design
+      - roadmap-design
+    expected_deliverables:
+      - POC 方案
+      - 规模化推广路径
+  deliver:
+    default_activities:
+      - ai-poc-validation
+      - implementation-guidance
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - POC 验证报告
+      - 价值评估与推广建议
+
+status: active
+version: 1.0.0

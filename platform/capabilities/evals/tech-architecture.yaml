@@ -1,0 +1,51 @@
+# tech-architecture 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：全部项目类型的「技术架构设计」活动（transformation-top-level-planning、ai-scenario-planning 等）
+skill: tech-architecture
+cases:
+  - name: 集团企业六层技术架构设计
+    input: |
+      请为某多元化集团设计数智化转型技术架构。现状：两个数据中心，私有云覆盖率 40%；各子公司独立建设系统，集成以文件交换为主；
+      安全要求：核心数据不出集团，需满足等级保护三级。目标：三年内建成统一的技术底座，支撑共享服务中心。
+    must_include: [安全, 部署]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 总体架构遵循六层架构模型（基础设施、数据、技术平台 / 中台、应用支撑、集成、安全等）并辅以横向支撑
+        weight: 3
+      - criterion: 针对文件交换的现状提出集成架构设计，并回应等级保护三级与数据不出集团的安全合规要求
+        weight: 3
+      - criterion: 技术选型矩阵给出候选技术与选择理由，部署方案明确私有云与数据中心的演进方向
+        weight: 2
+      - criterion: 输出包含架构愿景与原则，并与共享服务中心目标对应
+        weight: 2
+
+  - name: AI 场景规划项目的技术架构
+    input: |
+      请为某企业 AI 场景规划项目设计技术架构。已知：企业已有虚拟化平台与数据仓库，无 GPU 资源，计划同时推进缺陷检测（视觉）与知识问答两类场景，
+      允许使用公有云 AI 服务，但训练数据中的客户信息需脱敏。
+    must_include: [AI, 算力]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 架构中包含 AI 平台层（模型训练、推理、管理）与数据平台的衔接设计
+        weight: 3
+      - criterion: 针对 GPU 缺失给出算力方案（自建 / 云服务 / 混合）并比较取舍
+        weight: 3
+      - criterion: 安全架构覆盖数据脱敏、访问控制与模型使用风险
+        weight: 2
+      - criterion: 六层架构模型完整，层次边界清晰
+        weight: 2
+
+  - name: 国产化约束下的技术架构
+    input: |
+      请为某金融机构设计技术架构，硬性约束：芯片、操作系统、数据库、中间件全部采用国产产品；
+      现有系统基于国外数据库构建。请输出总体架构与技术选型建议。
+    must_include: [国产]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 技术选型矩阵以国产产品为前提，未推荐违反约束的方案
+        weight: 3
+      - criterion: 给出从现有国外数据库迁移到国产数据库的路径与风险
+        weight: 3
+      - criterion: 六层架构与安全合规架构完整
+        weight: 2
+      - criterion: 部署方案与金融机构的监管要求一致
+        weight: 2

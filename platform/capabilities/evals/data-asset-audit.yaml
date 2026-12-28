@@ -1,0 +1,51 @@
+# data-asset-audit 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：数据治理规划 / DCMM 评估 / 顶层规划等的「数据资产盘点」活动
+skill: data-asset-audit
+cases:
+  - name: 离散制造企业数据资产盘点
+    input: |
+      请对某离散制造企业开展数据资产盘点。系统清单：ERP（财务、采购、销售）、MES（生产执行）、CRM（客户）、PLM（研发图纸与 BOM）、OA（行政）。
+      数据库：Oracle（ERP）、SQL Server（MES、CRM）、MySQL（PLM）。没有统一数据标准，物料编码在 ERP 与 MES 中各有一套。
+    must_include: [ERP, MES, 物料]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 输出业务域与系统的映射关系，覆盖全部五个系统
+        weight: 3
+      - criterion: 数据资产目录按系统 / 数据域列出主要数据实体（如物料、客户、订单、BOM）及其来源系统
+        weight: 3
+      - criterion: 识别出物料编码不一致等跨系统数据质量问题，并评估其影响
+        weight: 2
+      - criterion: 给出数据流向描述与分优先级的治理建议
+        weight: 2
+
+  - name: 支撑 DCMM 评估的数据资产盘点
+    input: |
+      某企业即将开展 DCMM 数据管理能力成熟度评估，请先完成数据资产盘点，输出数据资产目录与数据质量问题清单，
+      便于后续评估数据架构、数据质量、数据标准等能力项。企业有 8 个业务系统，核心系统为 ERP 与数据仓库，数据仓库由 IT 部门独立维护。
+    must_include: [DCMM, 数据仓库]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 盘点结果按 DCMM 相关能力域组织（数据架构、数据标准、数据质量等），便于评估直接引用
+        weight: 3
+      - criterion: 数据资产目录包含数据实体、来源系统、责任人等要素
+        weight: 3
+      - criterion: 识别数据仓库由 IT 独立维护带来的业务口径与 ownership 风险
+        weight: 2
+      - criterion: 问题清单可追溯至具体系统或数据实体
+        weight: 2
+
+  - name: 系统清单不完整时的盘点
+    input: |
+      请开展数据资产盘点。目前只知道企业有 ERP 和 OA 两个系统，其他系统、数据库类型与数据量均不清楚，
+      也无法在短期内获取完整清单。请给出盘点结果草案并说明处理方式。
+    must_include: [ERP, OA]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确标注信息缺口，未把未知系统或数据量写成确定事实
+        weight: 3
+      - criterion: 基于行业常识对可能存在的系统与数据域做出推断，并标注为推断
+        weight: 3
+      - criterion: 给出获取完整清单的具体方法（如系统台账、访谈对象、查询语句）
+        weight: 2
+      - criterion: 草案仍保持数据资产目录的基本结构
+        weight: 2

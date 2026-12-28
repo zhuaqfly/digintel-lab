@@ -1,0 +1,74 @@
+# LifecycleTemplate · 生命周期模板：实施交付型（M → I → D → L）
+# 可被 engagement_model = implementation / training / accompany 的 ProjectType 复用
+# 位置约定：capabilities/project-types/lifecycles/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.3
+# 约束：模板与类型无关，default_activities 只能引用 stage-definitions.yaml 中的通用活动
+
+id: implementation-lifecycle
+name: 实施交付型生命周期
+version: 1.0.0
+
+entry_criteria: >
+  项目已立项，合同 / 工作说明书（SOW）已签署，项目经理、实施顾问与客户方负责人已到位。
+exit_criteria: >
+  实施成果已上线并通过验收，质量检查无阻塞问题，客户已签收，知识与运维已移交。
+
+# 为空表示串行
+parallel_groups: []
+
+stages:
+
+  - stage_key: mobilize                          # M 启动与对齐
+    required: true
+    default_activities:
+      - project-kickoff
+      - stakeholder-mapping
+      - interview-planning
+    gates:
+      - { rule: 项目计划与沟通机制已确认,           severity: block, checker: human-confirm }
+    expected_deliverables: [项目计划, 干系人地图, 实施范围说明]
+    handoff_outputs: [stakeholder_map, interview_plan]
+
+  - stage_key: investigate                       # I 调研与诊断
+    required: true
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - current-state-analysis
+      - gap-analysis
+    gates:
+      - { rule: 每项评分均附带证据,                 severity: block, checker: evidence-completeness }
+      - { rule: 评分在不同对话与草稿间保持一致,     severity: block, checker: assessment-consistency }
+      - { rule: 现状与差距清单已与客户确认,         severity: warn,  checker: fact-coverage }
+    expected_deliverables: [访谈纪要, 现状评估, 差距与需求清单]
+    handoff_outputs: [assessment, gap_list, requirement_list]
+
+  - stage_key: design                            # D 方案设计
+    required: true
+    default_activities:
+      - vision-and-objectives
+      - solution-design
+      - prioritization
+      - roadmap-design
+    gates:
+      - { rule: 方案覆盖全部差距项,                 severity: block, checker: coverage-matrix }
+      - { rule: 方案通过客户与专家评审,             severity: block, checker: human-confirm }
+    expected_deliverables: [总体方案, 实施路线图, 详细设计]
+    handoff_outputs: [blueprint, roadmap]
+
+  - stage_key: deliver                           # L 落地与交付
+    required: true
+    default_activities:
+      - implementation-guidance
+      - pilot-review
+      - deliverable-finalization
+      - handover-workshop
+    gates:
+      - { rule: 交付物通过质量中心检查,             severity: block, checker: deliverable-lint }
+      - { rule: 客户签收,                           severity: block, checker: human-confirm }
+    expected_deliverables: [实施成果, 培训材料, 复盘报告]
+    handoff_outputs: [lessons_learned]
+
+# 说明：实施型默认不启用 validate（验证与确认）与 operate（运营与演进）；需要时基于本模板派生新的生命周期模板并追加阶段
+
+status: active

@@ -1,0 +1,31 @@
+# CapabilityDomain · 专业域定义（最小定义）
+# 位置约定：capabilities/project-types/domains/<id>.yaml
+
+id: org-change
+name: 组织变革与人才
+name_en: Organization Change & Talent
+
+description: >
+  覆盖数智化转型组织架构调整、关键岗位与人才引进、变革阻力化解、分层分类培训赋能体系。
+
+reference_frameworks:
+  - Kotter 变革八步法
+  - ADKAR
+
+agent_ids:
+  - org-change-agent
+
+skill_ids:
+  - org-change                # 组织变革与人才
+  - training                  # 培训赋能体系
+
+knowledge_tags:
+  - 组织变革
+  - 人才
+  - 培训体系
+
+icon: users
+sort_order: 40
+
+status: active
+version: 1.0.0

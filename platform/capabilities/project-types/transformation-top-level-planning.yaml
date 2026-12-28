@@ -1,0 +1,87 @@
+# ProjectType · 项目类型定义
+# 「数智化转型顶层规划」 = 转型战略（主题） × 规划咨询型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: transformation-top-level-planning
+name: 数智化转型顶层规划
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: transformation-strategy             # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：AI 场景规划、数据架构
+  - ai-application
+  - data-governance
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: planning
+
+# ── 生命周期模板 ─────────────────────────────────────
+lifecycle_template_id:
+  id: planning-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向大中型企业的数智化转型顶层规划项目：高层访谈与战略对齐、数智化成熟度与 AI 就绪度评估、
+  转型愿景与目标、业务 / 技术 / 数据架构蓝图、AI 场景与优先级、三年分阶段实施路线图。
+  通常不含系统实施与长期驻场运营。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 转型战略顾问,   count: 2, responsibilities: [访谈, 战略, 顶层设计] }
+  - { role: 架构师,         count: 1, responsibilities: [业务架构, 技术架构, 数据架构] }
+  - { role: 评估分析顾问,   count: 1, responsibilities: [成熟度评估, 差距分析] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+activities:
+  maturity-assessment:        { name: 数智化成熟度评估,   process_agent: diagnosis-agent,     skill_hints: [maturity-assessment] }
+  readiness-diagnosis:        { name: AI 就绪度诊断,      process_agent: diagnosis-agent,     skill_hints: [readiness-diagnosis] }
+  data-asset-inventory:       { name: 数据资产盘点,       process_agent: data-governance-agent, skill_hints: [data-asset-audit] }
+  business-architecture-design: { name: 业务架构与能力地图, process_agent: top-level-design-agent,   skill_hints: [business-architecture] }
+  tech-architecture-design:   { name: 技术架构与选型,     process_agent: top-level-design-agent,      skill_hints: [tech-architecture] }
+  data-architecture-design:   { name: 数据架构设计,       process_agent: top-level-design-agent, skill_hints: [tech-architecture] }
+  scenario-prioritization:    { name: AI 场景识别与优先级, process_agent: scenario-planning-agent,      skill_hints: [scenario-landscape, priority-matrix] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - maturity-assessment
+      - readiness-diagnosis
+      - data-asset-inventory
+      - gap-analysis
+    expected_deliverables:
+      - 访谈纪要
+      - 成熟度评估报告
+      - AI 就绪度诊断报告
+      - 差距分析报告
+  design:
+    default_activities:
+      - vision-and-objectives
+      - business-architecture-design
+      - tech-architecture-design
+      - data-architecture-design
+      - scenario-prioritization
+      - roadmap-design
+    expected_deliverables:
+      - 转型战略屋
+      - 业务 / 技术 / 数据架构蓝图
+      - AI 场景清单与优先级矩阵
+      - 三年实施路线图
+  validate:
+    default_activities:
+      - review-workshop
+      - poc-validation
+      - management-confirmation
+  deliver:
+    default_activities:
+      - implementation-guidance
+      - pilot-review
+      - deliverable-finalization
+      - handover-workshop
+
+status: active
+version: 1.0.0

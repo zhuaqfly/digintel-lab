@@ -1,0 +1,44 @@
+# maturity-assessment 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+skill: maturity-assessment
+cases:
+  - name: 制造业中型企业成熟度评估
+    input: 某年营收 30 亿元的离散制造企业，已上线 ERP、MES，数据分散在各系统中，没有统一数据平台，IT 团队 15 人。请评估其数智化成熟度。
+    must_include: [现状|当前|基础, 建议|举措|动作|路径]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 给出明确的 L1-L5 成熟度分级，并说明分级依据
+        weight: 3
+      - criterion: 每条结论都有数据或事实支撑，而非空泛描述
+        weight: 3
+      - criterion: 改进建议具体到动作、责任人与时间
+        weight: 2
+      - criterion: 与行业均值或领先水平进行了对标
+        weight: 2
+
+  - name: 零售企业数据能力评估
+    input: 一家连锁零售企业（门店 300 家），会员、库存、销售数据分别存放在三个系统中，无法做到跨系统分析。请重点评估其数据能力。
+    must_include: [现状|当前|基础, 建议|举措|动作|路径]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 评估维度覆盖全面且相互独立（MECE）
+        weight: 3
+      - criterion: 对差距进行了量化描述
+        weight: 3
+      - criterion: 深入分析了问题根因，而不只是罗列现象
+        weight: 2
+      - criterion: 改进事项按优先级排序并说明理由
+        weight: 2
+
+  - name: 信息不足时的评估
+    input: 一家 200 人的物流企业想了解自身数字化水平，但无法提供现有系统清单。请评估。
+    must_include: [建议]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确指出了信息缺口，而不是回避
+        weight: 3
+      - criterion: 在缺少信息时基于合理假设给出初步判断
+        weight: 3
+      - criterion: 说明了结论的局限性
+        weight: 2
+      - criterion: 列出了需要补充的信息清单
+        weight: 2

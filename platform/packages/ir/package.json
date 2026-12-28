@@ -1,0 +1,19 @@
+{
+  "name": "@digintel/ir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "数智化咨询智能体平台 · 交付物中间表示（DeliverableIR，zod）",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

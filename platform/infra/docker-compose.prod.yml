@@ -1,0 +1,54 @@
+# 私有化一键部署：docker compose -f infra/docker-compose.prod.yml up -d --build
+# 宿主端口取 APP_PORT（默认 3100）；数据库仅在 compose 内网，卷 pgdata-prod
+# 独立项目名，避免与开发 compose（infra/docker-compose.yml，项目 infra）共用服务名而互相重建容器
+name: digintel-prod
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: digintel-pg-prod
+    environment:
+      POSTGRES_USER: digintel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-digintel}
+      POSTGRES_DB: digintel
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U digintel -d digintel"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      args:
+        # 国内网络可设 DOCKER_BASE_IMAGE=docker.1ms.run/library/node:22-bookworm-slim
+        BASE_IMAGE: ${DOCKER_BASE_IMAGE:-node:22-bookworm-slim}
+    container_name: digintel-app
+    env_file:
+      - ../.env
+    environment:
+      # env_file 中的本地 DATABASE_URL 在容器内不可达，这里指向 compose 内的 postgres
+      DATABASE_URL: postgresql://digintel:${POSTGRES_PASSWORD:-digintel}@postgres:5432/digintel?schema=public
+      NODE_ENV: production
+    ports:
+      - "${APP_PORT:-3100}:3000"
+    volumes:
+      # 上传的项目资料持久化（容器内默认上传目录 platform/var/uploads）
+      - uploads-prod:/app/var/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  pgdata-prod:
+  uploads-prod:

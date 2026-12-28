@@ -1,0 +1,574 @@
+{
+  "ontologyId": "digital-transformation",
+  "version": "0.5.3",
+  "status": "active",
+  "name": "数智化转型本体（以本体为底座的转型智能体平台）",
+  "description": "企业数智化转型的通用标准模型：从战略动因（驱动力、干系人、评估、战略目标与价值成效、原则、合规要求）出发，经业务架构（能力、价值流、流程、场景、业务对象、组织单元、治理机制）、IT 架构（数据资产、应用系统、技术组件）、变革实施（举措、项目），到度量层指标与咨询过程层的咨询项目、方法、技能与交付物。对象目录参照 ArchiMate 3.2、TOGAF 10、BIZBOK、OMG BMM、T/AIITRE 10001 / GB/T 45341、GB/T 23011、DCMM（GB/T 36073）、ISO 37301、ISO/IEC 42001；节点属性为 SHACL 风格形状，关系基数与业务规则违反均为错误。",
+  "revisions": [
+    { "version": "0.5.3", "date": "2026-12-28", "description": "「依赖于」关系增加交付物 → 交付物：同一咨询项目内按阶段顺序形成的交付物依赖链（后一阶段交付物以前一阶段交付物为输入）；平台生成交付物时同步为企业图中的交付物实例（咨询项目 —产出→ 交付物 —定义→ 企业对象）；对象 24、关系 36、规则不变" },
+    { "version": "0.5.2", "date": "2026-12-27", "description": "新增「规划」关系（咨询项目 → 项目）：显式表达咨询项目为客户规划 / 推荐了哪些转型项目；项目仍由举措分解（分解为项目），具体内容由交付物定义（定义），形成「咨询项目 —规划→ 项目 ←分解— 举措」的双向来源；对象 24、关系 36、规则不变" },
+    { "version": "0.5.1", "date": "2026-12-25", "description": "成熟度模型重构为面向 AI 原生时代的平台主模型「数智化成熟度模型」：等级改为起步级 / 连接级 / 数据驱动级 / 智能协同级 / 生态智能级，维度改为数智战略与治理、组织与数智人才、业务流程与场景、数据要素与治理、技术平台与架构、AI 与智能应用、价值实现与生态；DCMM 降为数据管理领域的辅助模型并补充数据要素化要求；通用能力模型的等级语义与主模型对齐；对象、关系与规则不变" },
+    { "version": "0.5.0", "date": "2026-12-24", "description": "技能节点改由平台 SKILL.md 自动生成（32 个，含专业域与平台内部工具标记），方法的 skillIds 属性彻底改为「实现为」关系；交付物所属阶段与技能所属阶段统一为同一套咨询六阶段（战略对齐、诊断、顶层设计、孵化试点、实施、演进），跨阶段通用技能不填阶段；互动诊断记录归属咨询项目节点（会话归属服务）" },
+    { "version": "0.4.0", "date": "2026-12-24", "description": "咨询过程层新增「咨询项目」「技能」两个对象，与原有的方法、交付物构成「咨询项目采用方法 → 方法实现为技能 → 技能产出交付物 → 交付物定义企业对象」的交付链；新增回应（咨询项目 → 驱动力 / 评估 / 战略目标）、采用、产出（咨询项目 → 交付物）、实现为、产出（技能 → 交付物）、定义（交付物 → 企业对象）六种关系；方法对象的 skillIds 属性改由「实现为」关系表达；对象 24、关系 35、规则不变" },
+    { "version": "0.3.4", "date": "2026-12-24", "description": "IT 架构层三类对象更名为「数据资产」「应用系统」「技术组件」（key 不变，避免与架构域名「数据 / 应用 / 技术」混淆）；本体模型图增加相邻层之间的流向标注，转型主线以流动虚线表示方向；对象 22、关系 29、规则不变" },
+    { "version": "0.3.3", "date": "2026-12-24", "description": "属性定义增加中文显示名（label）与枚举中文（enumLabels），表单 / 对象目录不再显示英文键名；新增 date 数据类型，项目开始 / 结束日期与合规要求生效日期改为日期控件；对象、关系与规则的数量不变" },
+    { "version": "0.3.2", "date": "2026-12-24", "description": "实现层更名为 IT 架构层（TOGAF 数据 / 应用 / 技术架构），应用与技术拆为「应用」「技术」两个对象并新增「部署于」关系；治理机制归入业务架构层、排在组织单元之后，由组织单元负责；关系区分转型主线（实线）与治理 / 依赖 / 支撑支线（虚线）；层内对象按因果 / 流向顺序排列；对象 22、关系 29" },
+    { "version": "0.3.1", "date": "2026-12-24", "description": "合规义务更名为合规要求（架构参考改为 ArchiMate Constraint，关系改为「满足合规要求」）；业务流程归入业务架构层，解决方案层更名为实现层（数据、应用与技术、治理机制）；对象、关系与规则的数量不变" },
+    { "version": "0.3.0", "date": "2026-12-24", "description": "重构为六层二十一对象：新增驱动力、干系人、原则、合规义务、价值流、场景、业务对象、数据、项目、组织单元、治理机制；使能概念废止，转型阶段改为举措属性；全部规则改为错误级" },
+    { "version": "0.2.0", "date": "2026-12-20", "description": "八层九类型：战略意图、价值成效、指标、业务问题、业务能力、六类使能、举措、交付物视图、方法；DCMM 与五级 rubric 成熟度模型" }
+  ],
+  "layers": [
+    { "key": "driver", "name": "战略动因层", "description": "为什么转：驱动力、干系人、评估、战略目标与价值成效、原则、合规要求（ArchiMate 动机层）" },
+    { "key": "business", "name": "业务架构层", "description": "做什么：业务能力、价值流、业务流程、业务场景、业务对象、组织单元、治理机制（TOGAF 业务架构 / BIZBOK）" },
+    { "key": "solution", "name": "IT 架构层", "description": "靠什么实现：数据资产、应用系统、技术组件（TOGAF 数据 / 应用 / 技术架构）" },
+    { "key": "change", "name": "变革实施层", "description": "怎么落地：举措及其分解出的项目，携带投资与收益" },
+    { "key": "measurement", "name": "度量层", "description": "怎么度量：指标口径、目标值与当前值" },
+    { "key": "consulting", "name": "咨询过程层", "description": "怎么交付：咨询项目采用方法、方法实现为技能、技能产出交付物，交付物定义企业对象" }
+  ],
+  "nodeTypes": [
+    {
+      "key": "driver",
+      "name": "驱动力",
+      "layer": "driver",
+      "archimateRef": "Driver",
+      "references": ["ArchiMate 3.2 Driver", "TOGAF 10 Business Motivation", "T/AIITRE 10001 转型动因"],
+      "description": "促使企业发起或调整转型的内外部变化，回答「是什么在推动或逼迫转型」。",
+      "identification": "描述一种正在发生或可预见的变化（政策、市场、技术、内部经营压力），而不是变化带来的结果或应对方案。",
+      "boundary": "与「评估」的区别：驱动力是变化的来源，评估是对变化及现状的判断；与「战略目标」的区别：目标是对驱动力做出的响应。",
+      "example": "交通强国与数字化转型政策出台（外部机会）；人力成本逐年上升（内部威胁）。",
+      "properties": [
+        { "name": "kind", "label": "变化类型", "datatype": "enum", "enum": ["internal", "external"], "enumLabels": { "internal": "内部变化", "external": "外部变化" }, "required": true, "description": "变化来自企业内部还是外部" },
+        { "name": "direction", "label": "影响方向", "datatype": "enum", "enum": ["opportunity", "threat"], "enumLabels": { "opportunity": "机会", "threat": "威胁" }, "required": true, "description": "变化对企业的意义：机会还是威胁" },
+        { "name": "source", "label": "变化来源", "datatype": "string", "description": "变化来源，如政策文件、行业报告、内部经营分析" }
+      ]
+    },
+    {
+      "key": "stakeholder",
+      "name": "干系人",
+      "layer": "driver",
+      "archimateRef": "Stakeholder",
+      "references": ["ArchiMate 3.2 Stakeholder", "ISO 37301 相关方", "BMM Influencer / Internal Stakeholder"],
+      "description": "对转型有利益诉求或影响力的个人、群体或机构，其关注点决定了驱动力的重要性排序。",
+      "identification": "能被命名的人群或机构（经营层、监管机构、员工、客户），并带有明确的关注点。",
+      "boundary": "与「组织单元」的区别：干系人按关注点划分，组织单元按职责划分；一个组织单元可以扮演多种干系人角色。",
+      "example": "集团经营层关注投资回报；监管机构关注数据合规。",
+      "properties": [
+        { "name": "category", "label": "干系人类别", "datatype": "enum", "enum": ["internal", "regulator", "customer", "partner", "public"], "enumLabels": { "internal": "内部", "regulator": "监管机构", "customer": "客户", "partner": "合作方", "public": "公众" }, "required": true, "description": "干系人所属的类别" },
+        { "name": "concerns", "label": "关注点", "datatype": "string", "multiple": true, "description": "干系人关心的问题，每行一条" },
+        { "name": "influence", "label": "影响力", "datatype": "enum", "enum": ["high", "medium", "low"], "enumLabels": { "high": "高", "medium": "中", "low": "低" }, "description": "干系人对转型的影响程度" }
+      ]
+    },
+    {
+      "key": "assessment",
+      "name": "评估",
+      "layer": "driver",
+      "archimateRef": "Assessment",
+      "references": ["ArchiMate 3.2 Assessment", "TOGAF 10 现状评估与差距分析", "ISO 37301 合规评估", "T/AIITRE 10001 现状评估"],
+      "description": "对现状、差距、风险、机会或合规状况的分析判断，是目标与举措的依据。",
+      "identification": "内容是「判断」而非事实清单：有结论、有依据、有严重程度，并指出差距所在的能力或受影响对象。",
+      "boundary": "与「驱动力」的区别：评估是对现状的判断；与「指标」的区别：评估是定性或半定量结论，指标是量化口径。",
+      "example": "现状评估：数据管理成熟度整体处于受管理级；差距分析：稽核依赖人工抽查，漏逃费难以追回。",
+      "properties": [
+        { "name": "kind", "label": "评估类型", "datatype": "enum", "enum": ["current-state", "gap", "risk", "opportunity", "compliance"], "enumLabels": { "current-state": "现状评估", "gap": "差距分析", "risk": "风险评估", "opportunity": "机会分析", "compliance": "合规评估" }, "required": true, "description": "评估要回答的问题类型" },
+        { "name": "severity", "label": "严重程度", "datatype": "enum", "enum": ["high", "medium", "low"], "enumLabels": { "high": "高", "medium": "中", "low": "低" }, "description": "评估结论的严重程度" },
+        { "name": "owner", "label": "责任人", "datatype": "string", "description": "评估结论的责任人角色" },
+        { "name": "symptom", "label": "症状 / 依据", "datatype": "string", "description": "可观察的症状或依据，如投诉量、差错率、人工工时" }
+      ]
+    },
+    {
+      "key": "goal",
+      "name": "战略目标",
+      "layer": "driver",
+      "archimateRef": "Goal",
+      "references": ["ArchiMate 3.2 Goal", "TOGAF 10 Architecture Vision", "BMM Goal"],
+      "description": "企业在一定时间范围内要达成的状态，基于评估提出，指向价值成效并要求相应能力。",
+      "identification": "可衡量的未来状态，带有时间范围，能追溯到支撑它的评估。",
+      "boundary": "与「价值成效」的区别：目标是企业想达成的状态，成效是目标兑现后的可度量价值；与「举措」的区别：目标是结果，举措是行动。",
+      "example": "到 2026 年底稽核追缴率提升到 90% 以上；三年内建立集团统一的数据标准体系。",
+      "properties": [
+        { "name": "timeframe", "label": "时间范围", "datatype": "string", "description": "时间范围，如 2025–2027" },
+        { "name": "priority", "label": "优先级", "datatype": "enum", "enum": ["high", "medium", "low"], "enumLabels": { "high": "高", "medium": "中", "low": "低" }, "description": "目标的优先级" },
+        { "name": "sponsor", "label": "发起人", "datatype": "string", "description": "目标发起人角色" }
+      ]
+    },
+    {
+      "key": "outcome",
+      "name": "价值成效",
+      "layer": "driver",
+      "archimateRef": "Value / Outcome",
+      "references": ["ArchiMate 3.2 Value", "T/AIITRE 10001 价值成效分类", "GB/T 45341 价值效益"],
+      "description": "转型最终要兑现的可度量价值，回答「转成什么样」。每个成效至少由一个能力支撑、由一个指标度量。",
+      "identification": "对企业外部或内部有价值的可度量结果，通常以「降低 / 提升 / 新增」描述。",
+      "boundary": "与「指标」的区别：成效是价值本身，指标是度量它的口径；与「战略目标」的区别：成效是价值，目标是达成价值的时间化承诺。",
+      "example": "通行费收入流失率下降；养护成本降低；形成数据服务新收入。",
+      "properties": [
+        { "name": "valueCategory", "label": "价值类别", "datatype": "enum", "enum": ["operations", "product", "business-model"], "enumLabels": { "operations": "生产运营优化", "product": "产品服务创新", "business-model": "业态转变" }, "description": "价值落在哪个方面" },
+        { "name": "benefitCategory", "label": "收益类型", "datatype": "enum", "enum": ["revenue", "cost", "capital", "risk", "efficiency"], "enumLabels": { "revenue": "收入增加", "cost": "成本节约", "capital": "资本效率", "risk": "风险避免", "efficiency": "效率收益" }, "description": "收益的财务类别" }
+      ]
+    },
+    {
+      "key": "principle",
+      "name": "原则",
+      "layer": "driver",
+      "archimateRef": "Principle",
+      "references": ["ArchiMate 3.2 Principle", "TOGAF 10 Architecture Principles", "ISO/IEC 42001 AI 原则", "GB/T 45654-2025 生成式 AI 安全要求"],
+      "description": "约束目标与举措的规范性声明，如安全合规优先、数据最小必要、AI 输出可追溯、人在回路。",
+      "identification": "以「应当 / 不得」句式表达的长期有效声明，能用来否决或修正方案。",
+      "boundary": "与「合规要求」的区别：原则是企业自愿采纳的立场，合规要求来自外部法规、标准或集团制度；与「治理机制」的区别：原则说明「为什么这样做」，治理机制说明「靠什么流程与控制做到」。",
+      "example": "AI 输出可追溯：所有对外发布的 AI 生成内容须保留提示词、模型版本与人工复核记录。",
+      "properties": [
+        { "name": "statement", "label": "原则陈述", "datatype": "string", "required": true, "description": "原则陈述" },
+        { "name": "source", "label": "原则来源", "datatype": "string", "description": "原则来源，如 ISO/IEC 42001、集团数字化转型纲要" }
+      ]
+    },
+    {
+      "key": "obligation",
+      "name": "合规要求",
+      "layer": "driver",
+      "archimateRef": "Constraint",
+      "references": ["ISO 37301 合规义务", "数据安全法", "个人信息保护法", "生成式人工智能服务管理暂行办法", "GB/T 45654-2025", "ISO/IEC 42001"],
+      "description": "企业必须遵守的法规、标准或集团制度，由治理机制满足，并约束能力、数据、应用与项目。",
+      "identification": "能指向正式文件（法律、法规、国家标准、集团制度）的强制要求，带有发布机构与生效日期。",
+      "boundary": "与「原则」的区别：合规要求不可由企业自行取舍；与「治理机制」的区别：合规要求是「要求」，机制是「满足要求的做法」。",
+      "example": "《数据安全法》（全国人大常委会，2021-09-01 施行）；GB/T 45654-2025《网络安全技术 生成式人工智能服务安全基本要求》。",
+      "properties": [
+        { "name": "issuer", "label": "发布机构", "datatype": "string", "required": true, "description": "发布机构" },
+        { "name": "effectiveDate", "label": "生效日期", "datatype": "date", "description": "生效日期，如 2021-09-01" },
+        { "name": "scope", "label": "适用范围", "datatype": "string", "description": "适用范围，如全部业务 / 对外生成式 AI 服务 / 个人信息处理" }
+      ]
+    },
+    {
+      "key": "capability",
+      "name": "业务能力",
+      "layer": "business",
+      "archimateRef": "Business Function / Capability",
+      "references": ["TOGAF 10 Business Capabilities", "BIZBOK 能力地图", "GB/T 36073-2018 DCMM", "GB/T 23011 信息化和工业化融合能力"],
+      "description": "企业「做什么」，按能力域分级并标注 Owner，是稳定的、与组织无关的业务视角。数据管理能力按 DCMM 八域评估成熟度。",
+      "identification": "以「名词 + 管理 / 运营」命名的稳定能力，不随组织调整而消失，能承接差距与建设。",
+      "boundary": "与「业务流程」的区别：能力是「做什么」，流程是「怎么做」；与「项目」的区别：能力是持久状态，项目是一次性行动。",
+      "example": "收费稽核能力（L1 收费管理）；数据治理能力（L1 数据管理能力）。",
+      "properties": [
+        { "name": "l1", "label": "L1 能力域", "datatype": "string", "required": true, "description": "L1 能力域，如收费管理、养护管理、数据管理能力" },
+        { "name": "l2", "label": "L2 子能力", "datatype": "string", "description": "L2 子能力" },
+        { "name": "owner", "label": "能力 Owner", "datatype": "string", "description": "能力 Owner 角色" }
+      ]
+    },
+    {
+      "key": "value_stream",
+      "name": "价值流",
+      "layer": "business",
+      "archimateRef": "Value Stream",
+      "references": ["ArchiMate 3.2 Value Stream", "TOGAF 10 Value Streams", "BIZBOK 价值流"],
+      "description": "为客户或干系人创造价值的端到端活动序列，由能力组合支撑，描述触发条件与结束条件。",
+      "identification": "有明确的触发事件与价值交付终点，跨越多个能力。",
+      "boundary": "与「业务流程」的区别：价值流关注价值交付的结果，流程关注活动执行的步骤；与「业务场景」的区别：价值流是端到端序列，场景是具体情境下的用例。",
+      "example": "高速公路运营服务价值流：监测 → 收费 → 养护 → 出行服务。",
+      "properties": [
+        { "name": "stages", "label": "阶段序列", "datatype": "string", "multiple": true, "required": true, "description": "阶段序列，按顺序列出" },
+        { "name": "trigger", "label": "触发条件", "datatype": "string", "description": "触发条件" },
+        { "name": "endCondition", "label": "结束条件", "datatype": "string", "description": "结束条件" }
+      ]
+    },
+    {
+      "key": "process",
+      "name": "业务流程",
+      "layer": "business",
+      "archimateRef": "Business Process",
+      "references": ["ArchiMate 3.2 Business Process", "BIZBOK 流程", "GB/T 23011 业务流程"],
+      "description": "实现能力的活动序列，使用业务对象与数据，由应用支撑；标注层级与自动化程度。",
+      "identification": "有起点、终点、角色与活动步骤的「怎么做」。",
+      "boundary": "与「价值流」的区别：流程关注活动步骤，价值流关注价值交付；与「能力」的区别：能力是「做什么」。",
+      "example": "稽核工单闭环处理流程；养护计划编制流程。",
+      "properties": [
+        { "name": "level", "label": "流程层级", "datatype": "enum", "enum": ["L1", "L2", "L3"], "enumLabels": { "L1": "L1（一级流程）", "L2": "L2（二级流程）", "L3": "L3（三级流程）" }, "description": "流程分解的层级" },
+        { "name": "automation", "label": "自动化程度", "datatype": "enum", "enum": ["manual", "assisted", "automated"], "enumLabels": { "manual": "人工", "assisted": "人机协同", "automated": "自动化" }, "description": "流程由人工还是系统执行" }
+      ]
+    },
+    {
+      "key": "scenario",
+      "name": "业务场景",
+      "layer": "business",
+      "archimateRef": "Business Service / Use Case",
+      "references": ["T/AIITRE 10001 业务场景", "GB/T 45341 场景化", "TOGAF 10 业务场景"],
+      "description": "特定角色在具体情境下使用能力解决问题的用例，说明输入与输出，是 AI 与数据应用的落点。",
+      "identification": "能说清「谁、在什么情况下、用什么输入、得到什么输出」。",
+      "boundary": "与「价值流」的区别：场景是单点用例；与「项目」的区别：场景是业务需求，项目是建设行动。",
+      "example": "收费稽核员在收到疑似逃费线索后，使用稽核能力自动复核并生成追缴工单。",
+      "properties": [
+        { "name": "roles", "label": "参与角色", "datatype": "string", "multiple": true, "description": "参与角色" },
+        { "name": "context", "label": "情境描述", "datatype": "string", "description": "情境描述" },
+        { "name": "inputs", "label": "输入", "datatype": "string", "multiple": true, "description": "输入" },
+        { "name": "outputs", "label": "输出", "datatype": "string", "multiple": true, "description": "输出" }
+      ]
+    },
+    {
+      "key": "business_object",
+      "name": "业务对象",
+      "layer": "business",
+      "archimateRef": "Business Object",
+      "references": ["ArchiMate 3.2 Business Object", "BIZBOK 业务对象", "TOGAF 10 数据架构"],
+      "description": "业务运作中产生和使用、具有业务含义的概念（如路段、交易、工单），被能力、场景、流程使用，并物化为数据。",
+      "identification": "业务人员能直接命名的「事物」，离开系统仍然存在。",
+      "boundary": "与「数据资产」的区别：业务对象是业务概念，数据资产是它在系统中的物化形态；与「能力」的区别：对象是被处理的「东西」，能力是处理它的「能力」。",
+      "example": "路段、桥隧、收费交易、养护工单、客户。",
+      "properties": [
+        { "name": "category", "label": "对象类别", "datatype": "enum", "enum": ["master", "transaction", "reference", "document"], "enumLabels": { "master": "主数据对象", "transaction": "交易对象", "reference": "参考对象", "document": "单据对象" }, "description": "对象在业务中的角色" },
+        { "name": "isMaster", "label": "是否主数据对象", "datatype": "boolean", "description": "是否主数据对象" }
+      ]
+    },
+    {
+      "key": "organization_unit",
+      "name": "组织单元",
+      "layer": "business",
+      "archimateRef": "Business Actor / Organization",
+      "references": ["ArchiMate 3.2 Business Actor", "TOGAF 10 组织架构", "GB/T 23011 组织"],
+      "description": "承担能力与项目责任的正式组织，如集团总部、板块公司、部门、CoE。",
+      "identification": "出现在组织架构图上、能被任命为 Owner 的单位。",
+      "boundary": "与「干系人」的区别：组织单元按职责划分，干系人按关注点划分。",
+      "example": "集团数据管理中心；收费管理中心；数据与场景 CoE。",
+      "properties": [
+        { "name": "level", "label": "组织层级", "datatype": "enum", "enum": ["group", "segment", "company", "department"], "enumLabels": { "group": "集团", "segment": "板块", "company": "公司", "department": "部门" }, "description": "组织单元的层级" },
+        { "name": "parentId", "label": "上级单元", "datatype": "ref", "refType": "organization_unit", "description": "上级单元 id" }
+      ]
+    },
+    {
+      "key": "policy",
+      "name": "治理机制",
+      "layer": "business",
+      "archimateRef": "Business Process / Control",
+      "references": ["ISO 37301 合规管理体系", "ISO/IEC 42001 AI 管理体系", "GB/T 36073-2018 DCMM 数据治理", "TOGAF 10 治理"],
+      "description": "保证能力、数据与应用合规运行的政策、机制与控制措施，由组织单元负责并执行；满足合规要求、缓解评估中的风险，并约束被治理对象。",
+      "identification": "描述「谁来、按什么规则、在什么时点检查或审批」的制度性安排。",
+      "boundary": "与「组织单元」的关系：机制由组织单元负责，组织单元是「谁」，机制是「按什么规则做」；与「合规要求」的区别：机制是满足要求的做法；与「原则」的区别：机制是可执行的流程与控制。",
+      "example": "数据分类分级与共享审批机制；生成式 AI 应用备案与人工复核机制。",
+      "properties": [
+        { "name": "kind", "label": "机制类型", "datatype": "enum", "enum": ["policy", "mechanism", "control"], "enumLabels": { "policy": "政策", "mechanism": "机制", "control": "控制措施" }, "required": true, "description": "治理机制的形式" },
+        { "name": "scope", "label": "适用范围", "datatype": "string", "description": "适用范围" },
+        { "name": "status", "label": "生效状态", "datatype": "enum", "enum": ["draft", "active", "retired"], "enumLabels": { "draft": "草案", "active": "生效", "retired": "废止" }, "description": "机制的生效状态" }
+      ]
+    },
+    {
+      "key": "data",
+      "name": "数据资产",
+      "layer": "solution",
+      "archimateRef": "Data Object",
+      "references": ["ArchiMate 3.2 Data Object", "GB/T 36073-2018 DCMM", "数据安全法 分类分级", "GB/T 43697-2024 数据分类分级规则"],
+      "description": "业务对象在系统中的物化形态，标注类别、来源系统、治理责任人、分类分级、是否个人信息与共享范围。",
+      "identification": "能定位到系统表、接口或数据集，并有治理责任人。",
+      "boundary": "与「业务对象」的区别：数据资产是物化形态，业务对象是业务概念；与「应用系统」的区别：数据资产是被处理的内容，应用系统是处理它的工具。",
+      "example": "路段主数据；通行费流水数据；桥隧监测数据；路况指数数据产品。",
+      "properties": [
+        { "name": "category", "label": "数据类别", "datatype": "enum", "enum": ["master", "business", "indicator", "product"], "enumLabels": { "master": "主数据", "business": "业务数据", "indicator": "指标数据", "product": "数据产品" }, "required": true, "description": "数据按用途的类别" },
+        { "name": "sourceSystem", "label": "来源系统", "datatype": "string", "description": "来源系统" },
+        { "name": "owner", "label": "治理责任人", "datatype": "string", "description": "治理责任人" },
+        { "name": "classification", "label": "分类分级", "datatype": "enum", "enum": ["general", "important", "core"], "enumLabels": { "general": "一般数据", "important": "重要数据", "core": "核心数据" }, "description": "数据分类分级结果" },
+        { "name": "isPersonal", "label": "是否个人信息", "datatype": "boolean", "description": "是否个人信息" },
+        { "name": "sharingScope", "label": "共享范围", "datatype": "enum", "enum": ["internal", "group", "external"], "enumLabels": { "internal": "部门内", "group": "集团内", "external": "对外" }, "description": "允许共享的范围" }
+      ]
+    },
+    {
+      "key": "application",
+      "name": "应用系统",
+      "layer": "solution",
+      "archimateRef": "Application Component",
+      "references": ["ArchiMate 3.2 Application Component", "ISO/IEC 42001 AI 管理体系", "GB/T 45654-2025 生成式 AI 服务要求", "生成式 AI 服务管理暂行办法 备案"],
+      "description": "支撑业务流程的系统、平台、模型与智能体，部署在技术之上；AI 类应用须标注风险等级、是否生成式、是否对外、备案状态与人工复核。",
+      "identification": "能被部署、调用或运维的软件资产，有版本或实例，直接支撑流程或使用数据。",
+      "boundary": "与「技术组件」的区别：应用系统是直接支撑业务的软件，技术组件是承载应用的基础设施与平台（云、中间件、网络、设备）；与「业务流程」的区别：应用是工具，流程是活动；与「数据资产」的区别：应用处理数据。",
+      "example": "联网收费系统；数据中台；养护大模型；稽核智能体。",
+      "properties": [
+        { "name": "kind", "label": "应用类型", "datatype": "enum", "enum": ["system", "platform", "model", "agent"], "enumLabels": { "system": "系统", "platform": "平台", "model": "模型", "agent": "智能体" }, "required": true, "description": "应用的形态" },
+        { "name": "aiRisk", "label": "AI 风险等级", "datatype": "enum", "enum": ["none", "low", "medium", "high"], "enumLabels": { "none": "非 AI", "low": "低", "medium": "中", "high": "高" }, "description": "按生成式 AI 服务相关办法评估的风险等级" },
+        { "name": "generative", "label": "是否生成式", "datatype": "boolean", "description": "是否生成式" },
+        { "name": "publicFacing", "label": "是否对外服务", "datatype": "boolean", "description": "是否对外服务" },
+        { "name": "registration", "label": "备案状态", "datatype": "enum", "enum": ["not-required", "pending", "registered"], "enumLabels": { "not-required": "无需备案", "pending": "备案中", "registered": "已备案" }, "description": "生成式 AI 服务备案进度" },
+        { "name": "humanReview", "label": "是否需要人工复核", "datatype": "boolean", "description": "是否需要人工复核" }
+      ]
+    },
+    {
+      "key": "technology",
+      "name": "技术组件",
+      "layer": "solution",
+      "archimateRef": "Technology",
+      "references": ["ArchiMate 3.2 Technology Layer（Node / Device / System Software）", "TOGAF 10 Technology Architecture", "GB/T 23011 技术架构"],
+      "description": "承载应用的基础设施与平台软件：算力与云资源、中间件、网络与感知设备，是 TOGAF 技术架构的对象。",
+      "identification": "不直接面向业务用户、由运维团队管理的技术资产，有部署环境或规格。",
+      "boundary": "与「应用系统」的区别：技术组件是运行环境与基础设施，应用系统是运行在其上的业务软件；与「数据资产」的区别：技术组件不承载业务含义。",
+      "example": "集团云资源池；视频 AI 算力与推理平台；路段专网；ETC 门架与感知设备。",
+      "properties": [
+        { "name": "category", "label": "技术类别", "datatype": "enum", "enum": ["infrastructure", "cloud", "middleware", "network", "device"], "enumLabels": { "infrastructure": "基础设施", "cloud": "云资源", "middleware": "中间件", "network": "网络", "device": "设备" }, "required": true, "description": "技术组件的类别" },
+        { "name": "owner", "label": "运维责任团队", "datatype": "string", "description": "运维责任团队" }
+      ]
+    },
+    {
+      "key": "initiative",
+      "name": "举措",
+      "layer": "change",
+      "archimateRef": "Work Package",
+      "references": ["ArchiMate 3.2 Work Package", "TOGAF 10 实施治理", "GB/T 45341 实施路径"],
+      "description": "为实现目标、贡献成效而设立的转型行动，分解为一个或多个项目，携带投资与逐年收益（ROI），转型阶段只是它的属性。",
+      "identification": "有负责人、有阶段、有投入产出口径的一组行动。",
+      "boundary": "与「项目」的区别：举措是业务口径的行动组合，项目是其下有预算与起止时间的执行单元；与「战略目标」的区别：举措是行动。",
+      "example": "收费稽核智能化举措（试点阶段）；数据治理与标准体系举措。",
+      "properties": [
+        { "name": "phase", "label": "转型阶段", "datatype": "enum", "enum": ["pilot", "rollout", "optimize"], "enumLabels": { "pilot": "试点", "rollout": "推广", "optimize": "优化" }, "required": true, "description": "举措所处的转型阶段" },
+        { "name": "priority", "label": "优先级", "datatype": "enum", "enum": ["high", "medium", "low"], "enumLabels": { "high": "高", "medium": "中", "low": "低" } },
+        { "name": "status", "label": "状态", "datatype": "enum", "enum": ["planned", "ongoing", "completed"], "enumLabels": { "planned": "计划中", "ongoing": "进行中", "completed": "已完成" }, "description": "举措的推进状态" },
+        { "name": "owner", "label": "负责人", "datatype": "string", "description": "负责人" },
+        { "name": "horizon", "label": "时间视野", "datatype": "enum", "enum": ["0-6m", "6-18m", "18m+"], "enumLabels": { "0-6m": "速赢（0–6 个月）", "6-18m": "中期（6–18 个月）", "18m+": "长期（18 个月以上）" }, "description": "举措见效的时间范围" },
+        { "name": "changeManagement", "label": "变革管理范围", "datatype": "string", "multiple": true, "description": "变革管理范围，如采用度跟踪、管理层复盘、领导力培训" }
+      ]
+    },
+    {
+      "key": "project",
+      "name": "项目",
+      "layer": "change",
+      "archimateRef": "Work Package / Project",
+      "references": ["TOGAF 10 实施治理 迁移规划", "PMBOK / GB/T 50326 项目管理"],
+      "description": "举措下的执行单元，有预算与起止时间，建设数据 / 应用 / 流程 / 治理机制并强化能力，交付交付物。",
+      "identification": "有立项编号、预算、起止日期与负责人的临时性组织。",
+      "boundary": "与「举措」的区别：项目是执行单元，必须归属于一个举措；与「交付物」的区别：交付物是项目产出。",
+      "example": "稽核规则与模型上线项目；数据资产目录建设一期项目。",
+      "properties": [
+        { "name": "budget", "label": "预算（万元）", "datatype": "number", "description": "预算（万元）" },
+        { "name": "startDate", "label": "开始日期", "datatype": "date", "description": "开始日期" },
+        { "name": "endDate", "label": "结束日期", "datatype": "date", "description": "结束日期" },
+        { "name": "phase", "label": "所属转型阶段", "datatype": "enum", "enum": ["pilot", "rollout", "optimize"], "enumLabels": { "pilot": "试点", "rollout": "推广", "optimize": "优化" } },
+        { "name": "status", "label": "状态", "datatype": "enum", "enum": ["planned", "ongoing", "completed"], "enumLabels": { "planned": "计划中", "ongoing": "进行中", "completed": "已完成" }, "description": "项目的推进状态" },
+        { "name": "owner", "label": "负责人", "datatype": "string", "description": "负责人" }
+      ]
+    },
+    {
+      "key": "indicator",
+      "name": "指标",
+      "layer": "measurement",
+      "archimateRef": "Metric / Outcome",
+      "references": ["ArchiMate 3.2 Outcome / Driver", "GB/T 45341 价值效益评价", "BMM Measure"],
+      "description": "度量成效或判断趋势的量化口径，含单位、口径、目标值与当前值，也可直接度量能力或举措。",
+      "identification": "可用公式或口径描述、能周期性取数的量。",
+      "boundary": "与「价值成效」的区别：指标是度量口径，成效是被度量的价值。",
+      "example": "通行费流失率（%）；稽核追缴率（%）；数据调用次数（次 / 月）。",
+      "properties": [
+        { "name": "kind", "label": "指标类型", "datatype": "enum", "enum": ["leading", "lagging"], "enumLabels": { "leading": "领先指标", "lagging": "滞后指标" }, "required": true, "description": "领先指标预示趋势，滞后指标记录结果" },
+        { "name": "unit", "label": "计量单位", "datatype": "string", "description": "计量单位，如 %、万元、次 / 月" },
+        { "name": "caliber", "label": "统计口径", "datatype": "string", "description": "统计口径" },
+        { "name": "baseline", "label": "基线值", "datatype": "string", "description": "转型前的基线值" },
+        { "name": "target", "label": "目标值", "datatype": "string", "description": "期望达到的目标值" },
+        { "name": "current", "label": "当前值", "datatype": "string", "description": "当前值" }
+      ]
+    },
+    {
+      "key": "engagement",
+      "name": "咨询项目",
+      "layer": "consulting",
+      "archimateRef": "Engagement / Service",
+      "references": ["T/AIITRE 10001 转型服务流程", "TOGAF 10 Architecture Engagement", "GB/T 45341 实施路径"],
+      "description": "咨询方为企业开展的一次转型服务，记录服务周期、项目类型与负责团队；它回应企业的驱动力、评估与战略目标，采用方法并产出交付物。",
+      "identification": "有起止周期、有客户方与咨询团队、有明确服务范围的一次委托（年度咨询、专项规划、驻场辅导）。",
+      "boundary": "与「项目」的区别：项目是客户方内部推进转型的建设行动（携带预算），咨询项目是咨询方提供的服务；与平台「互动诊断」的区别：互动诊断是一次会话，咨询项目是会话归属的服务。",
+      "example": "2026 年集团数智化转型顶层设计咨询；收费稽核专项诊断服务。",
+      "properties": [
+        { "name": "year", "label": "年份", "datatype": "number", "description": "项目起始年份，如 2026" },
+        { "name": "projectType", "label": "项目类型", "datatype": "string", "description": "项目类型，如 顶层设计 / 专项诊断 / 驻场辅导 / 后评估" },
+        { "name": "period", "label": "服务周期", "datatype": "string", "description": "服务周期，如 2026-03 ~ 2026-09" },
+        { "name": "team", "label": "负责团队", "datatype": "string", "description": "咨询方负责团队或负责人" }
+      ]
+    },
+    {
+      "key": "method",
+      "name": "方法",
+      "layer": "consulting",
+      "archimateRef": "Method",
+      "references": ["TOGAF 10 ADM", "BIZBOK 方法", "DCMM 评估方法"],
+      "description": "生成交付物或指导举措的方法论，说明「按什么步骤、用什么技巧」做事；方法在平台上由一个或多个技能落实，使智能体按标准方法复用专家经验。",
+      "identification": "可被反复执行、有输入输出定义的步骤与技巧。",
+      "boundary": "与「技能」的区别：方法是方法论层面的「做什么、按什么顺序」，技能是平台上智能体可执行的具体实现；与「治理机制」的区别：方法指导做事，机制约束做事。",
+      "example": "能力成熟度评估方法；差距分析方法；ROI 测算方法。",
+      "properties": []
+    },
+    {
+      "key": "skill",
+      "name": "技能",
+      "layer": "consulting",
+      "archimateRef": "Skill / Tool",
+      "references": ["平台 capabilities/skills 目录", "SKILL.md 技能定义"],
+      "description": "平台上智能体可执行的技能（提示词、步骤与工具的封装），是方法的落地实现；记录所属阶段、输入、输出交付物以及会写回本体哪些对象。",
+      "identification": "在平台技能目录中有 SKILL.md 定义、可被智能体按 id 调用的能力单元。",
+      "boundary": "与「方法」的区别：技能是可执行实现，方法是方法论；与「交付物」的区别：技能是生成动作，交付物是生成的成果。",
+      "example": "能力成熟度评估技能（输入访谈记录，输出评估报告，写回评估与业务能力）；ROI 测算技能（写回举措的 roi）。",
+      "properties": [
+        { "name": "phase", "label": "所属阶段", "datatype": "enum", "enum": ["strategy", "diagnosis", "design", "incubate", "implement", "evolve"], "enumLabels": { "strategy": "战略对齐", "diagnosis": "诊断", "design": "顶层设计", "incubate": "孵化试点", "implement": "实施", "evolve": "演进" }, "description": "技能在咨询流程中所属的阶段；跨阶段通用技能与平台内部工具不填" },
+        { "name": "domain", "label": "专业域", "datatype": "string", "description": "技能所属的专业域（平台能力注册表），跨域通用为空" },
+        { "name": "internal", "label": "平台内部工具", "datatype": "boolean", "description": "能力编写 / 评审等元工具：不参与项目交付" },
+        { "name": "inputs", "label": "输入", "datatype": "string", "multiple": true, "description": "技能运行所需的输入（资料、本体对象或前序交付物），每行一条" },
+        { "name": "outputs", "label": "输出交付物", "datatype": "string", "multiple": true, "description": "技能运行后生成的交付物（名称或章节），每行一条" },
+        { "name": "writes", "label": "写回的本体对象", "datatype": "string", "multiple": true, "description": "技能运行后写回本体的对象类型或对象，如 assessment、capability、initiative.roi，每行一条" },
+        { "name": "version", "label": "版本", "datatype": "string", "description": "技能定义的版本号" }
+      ]
+    },
+    {
+      "key": "deliverable",
+      "name": "交付物",
+      "layer": "consulting",
+      "archimateRef": "Deliverable",
+      "references": ["TOGAF 10 ADM 阶段产出", "T/AIITRE 10001 转型服务流程", "GB/T 45341 实施路径"],
+      "description": "咨询各阶段或项目产出的文档、报告、模型与系统，由咨询项目产出、由方法指导生成、由技能具体产出，并定义企业图谱中的对象。",
+      "identification": "可被验收、归档或复用的成果件。",
+      "boundary": "与「方法」的区别：交付物是成果，方法是生成成果的程序；与「项目」的区别：交付物是项目的产出。",
+      "example": "现状评估报告；目标能力架构蓝图；稽核规则上线报告。",
+      "properties": [
+        { "name": "stage", "label": "所属阶段", "datatype": "enum", "enum": ["strategy", "diagnosis", "design", "incubate", "implement", "evolve"], "enumLabels": { "strategy": "战略对齐", "diagnosis": "诊断", "design": "顶层设计", "incubate": "孵化试点", "implement": "实施", "evolve": "演进" }, "required": true, "description": "交付物产出的咨询阶段（与技能所属阶段同一套六阶段）" }
+      ]
+    }
+  ],
+  "relationTypes": [
+    { "key": "concerns", "name": "关注驱动力", "inverseName": "被干系人关注", "from": ["stakeholder"], "to": ["driver"], "description": "干系人 → 驱动力：这个干系人关心哪些变化" },
+    { "key": "triggers", "spine": true, "name": "触发评估", "inverseName": "由驱动力触发", "from": ["driver"], "to": ["assessment"], "description": "驱动力 → 评估：这个变化促使企业做了哪些评估" },
+    { "key": "based_on", "spine": true, "name": "基于评估", "inverseName": "支撑目标", "from": ["goal"], "to": ["assessment"], "description": "战略目标 → 评估：目标依据哪些评估提出", "cardinality": [{ "source": "from", "min": 1, "ruleId": "goal-based-on-assessment" }] },
+    { "key": "identifies_gap", "name": "指出能力差距", "inverseName": "被评估指出差距", "from": ["assessment"], "to": ["capability"], "description": "评估 → 业务能力：评估发现哪些能力存在差距" },
+    { "key": "intends", "name": "意图达成", "inverseName": "被目标指向", "from": ["goal"], "to": ["outcome"], "description": "战略目标 → 价值成效：这个目标希望兑现哪些成效（1:n）", "cardinality": [{ "source": "from", "min": 1, "ruleId": "goal-intends-outcome" }] },
+    { "key": "supports", "name": "支撑成效", "inverseName": "由能力支撑", "from": ["capability"], "to": ["outcome"], "description": "业务能力 → 价值成效：这项能力直接支撑哪些成效", "cardinality": [{ "source": "to", "min": 1, "ruleId": "outcome-supported-by-capability" }] },
+    { "key": "requires", "spine": true, "name": "要求能力", "inverseName": "被目标要求", "from": ["goal"], "to": ["capability"], "description": "战略目标 → 业务能力：达成目标需要哪些能力" },
+    { "key": "measured_by", "name": "由指标度量", "inverseName": "度量成效", "from": ["outcome"], "to": ["indicator"], "description": "价值成效 → 指标：用哪些指标判断成效是否达成", "cardinality": [{ "source": "from", "min": 1, "ruleId": "outcome-measured-by" }] },
+    { "key": "includes_capability", "spine": true, "name": "包含能力", "inverseName": "属于价值流", "from": ["value_stream"], "to": ["capability"], "description": "价值流 → 业务能力：价值流的各阶段由哪些能力支撑" },
+    { "key": "uses_capability", "name": "使用能力", "inverseName": "被场景使用", "from": ["scenario"], "to": ["capability"], "description": "业务场景 → 业务能力：场景调用哪些能力" },
+    { "key": "uses_object", "spine": true, "name": "使用业务对象", "inverseName": "被使用", "from": ["capability", "scenario", "process"], "to": ["business_object"], "description": "能力 / 场景 / 流程 → 业务对象：它们读取或产生哪些业务对象" },
+    { "key": "responsible_for", "name": "负责", "inverseName": "由组织单元负责", "from": ["organization_unit"], "to": ["capability", "project", "policy"], "description": "组织单元 → 能力 / 项目 / 治理机制：该单元对哪些能力、项目或治理机制负责" },
+    { "key": "realized_by", "spine": true, "name": "由流程实现", "inverseName": "实现能力", "from": ["capability"], "to": ["process"], "description": "业务能力 → 业务流程：能力由哪些流程实现" },
+    { "key": "materialized_as", "spine": true, "name": "物化为数据", "inverseName": "物化自业务对象", "from": ["business_object"], "to": ["data"], "description": "业务对象 → 数据：业务对象在系统中物化为哪些数据（1:n）", "cardinality": [{ "source": "from", "min": 1, "ruleId": "business-object-materialized" }] },
+    { "key": "uses_data", "spine": true, "name": "使用数据", "inverseName": "被使用", "from": ["process", "application"], "to": ["data"], "description": "流程 / 应用 → 数据：它们读取或产生哪些数据" },
+    { "key": "supports_process", "spine": true, "name": "支撑流程", "inverseName": "由应用支撑", "from": ["application"], "to": ["process"], "description": "应用 → 业务流程：应用支撑哪些流程" },
+    { "key": "deployed_on", "spine": true, "name": "部署于", "inverseName": "承载应用", "from": ["application"], "to": ["technology"], "description": "应用 → 技术：应用部署在哪些云资源、中间件、网络或设备之上" },
+    {
+      "key": "constrains",
+      "name": "约束",
+      "inverseName": "受约束",
+      "from": ["policy", "principle", "obligation"],
+      "to": ["capability", "data", "application", "technology", "project", "goal", "initiative"],
+      "pairs": [
+        { "from": "policy", "to": "capability" },
+        { "from": "policy", "to": "data" },
+        { "from": "policy", "to": "application" },
+        { "from": "policy", "to": "technology" },
+        { "from": "principle", "to": "goal" },
+        { "from": "principle", "to": "initiative" },
+        { "from": "obligation", "to": "capability" },
+        { "from": "obligation", "to": "data" },
+        { "from": "obligation", "to": "application" },
+        { "from": "obligation", "to": "technology" },
+        { "from": "obligation", "to": "project" }
+      ],
+      "description": "治理机制 → 能力 / 数据 / 应用 / 技术；原则 → 目标 / 举措；合规要求 → 能力 / 数据 / 应用 / 技术 / 项目：规范性对象对被治理对象的约束"
+    },
+    { "key": "decomposes", "spine": true, "name": "分解为项目", "inverseName": "归属于举措", "from": ["initiative"], "to": ["project"], "description": "举措 → 项目：举措分解为哪些项目（每个项目恰归属一个举措）", "cardinality": [{ "source": "to", "min": 1, "max": 1, "ruleId": "project-belongs-to-initiative" }] },
+    { "key": "builds", "spine": true, "name": "建设", "inverseName": "由项目建设", "from": ["project"], "to": ["data", "application", "technology", "process", "policy", "organization_unit"], "description": "项目 → 数据 / 应用 / 技术 / 流程 / 治理机制 / 组织单元：项目建设或交付哪些数据 / 应用 / 技术 / 流程 / 治理机制 / 组织单元", "cardinality": [{ "source": "from", "min": 1, "ruleId": "project-builds-solution" }] },
+    { "key": "strengthens", "name": "强化能力", "inverseName": "由项目强化", "from": ["project"], "to": ["capability"], "description": "项目 → 业务能力：项目提升哪些能力的成熟度", "cardinality": [{ "source": "from", "min": 1, "ruleId": "project-strengthens-capability" }] },
+    { "key": "contributes_to", "name": "贡献成效", "inverseName": "由举措贡献", "from": ["initiative"], "to": ["outcome"], "description": "举措 → 价值成效：举措直接贡献哪些成效（ROI 收益项的归因依据）" },
+    { "key": "measures", "name": "度量", "inverseName": "被指标度量", "from": ["indicator"], "to": ["capability", "initiative"], "description": "指标 → 能力 / 举措：指标直接度量哪些能力或举措" },
+    { "key": "delivers", "name": "交付", "inverseName": "由项目交付", "from": ["project"], "to": ["deliverable"], "description": "项目 → 交付物：项目交付哪些成果件" },
+    { "key": "guides", "name": "指导", "inverseName": "由方法指导", "from": ["method"], "to": ["deliverable", "initiative"], "description": "方法 → 交付物 / 举措：用哪些方法生成交付物或推进举措" },
+    { "key": "addresses", "name": "回应", "inverseName": "由咨询项目回应", "from": ["engagement"], "to": ["driver", "assessment", "goal"], "description": "咨询项目 → 驱动力 / 评估 / 战略目标：这个咨询项目回应哪些变化、依据哪些评估、服务哪些目标" },
+    { "key": "applies", "name": "采用", "inverseName": "被咨询项目采用", "from": ["engagement"], "to": ["method"], "description": "咨询项目 → 方法：项目按哪些方法开展" },
+    { "key": "produces", "name": "产出", "inverseName": "由咨询项目产出", "from": ["engagement"], "to": ["deliverable"], "description": "咨询项目 → 交付物：项目向客户交付哪些成果件" },
+    { "key": "proposes", "name": "规划", "inverseName": "由咨询项目规划", "from": ["engagement"], "to": ["project"], "description": "咨询项目 → 项目：咨询项目为客户规划 / 推荐了哪些转型项目（项目仍由举措分解，具体内容由交付物定义）" },
+    { "key": "implemented_by", "spine": true, "name": "实现为", "inverseName": "实现", "from": ["method"], "to": ["skill"], "description": "方法 → 技能：方法由平台上哪些技能（智能体可执行的步骤与工具）落实" },
+    { "key": "outputs", "spine": true, "name": "产出", "inverseName": "由技能产出", "from": ["skill"], "to": ["deliverable"], "description": "技能 → 交付物：技能执行后生成交付物的哪些部分" },
+    { "key": "specifies", "spine": true, "name": "定义", "inverseName": "由交付物定义", "from": ["deliverable"], "to": ["assessment", "capability", "data", "application", "technology", "initiative", "project", "indicator"], "description": "交付物 → 评估 / 业务能力 / 数据资产 / 应用系统 / 技术组件 / 举措 / 项目 / 指标：交付物写回或定义了企业图谱中的哪些对象" },
+    { "key": "satisfies", "name": "满足合规要求", "inverseName": "由治理机制满足", "from": ["policy"], "to": ["obligation"], "description": "治理机制 → 合规要求：该机制满足哪些合规要求（每项要求至少一个机制）", "cardinality": [{ "source": "to", "min": 1, "ruleId": "obligation-satisfied" }] },
+    { "key": "mitigates", "name": "缓解评估风险", "inverseName": "被治理机制缓解", "from": ["policy"], "to": ["assessment"], "description": "治理机制 → 评估：该机制缓解哪些评估指出的风险或差距" },
+    { "key": "affects", "name": "影响", "inverseName": "受评估影响", "from": ["assessment"], "to": ["outcome", "data", "application", "technology", "initiative"], "description": "评估 → 成效 / 数据 / 应用 / 技术 / 举措：评估结论影响哪些对象（差距侵蚀的成效、风险涉及的数据、应用与技术）" },
+    {
+      "key": "depends_on",
+      "name": "依赖于",
+      "inverseName": "被依赖",
+      "from": ["initiative", "capability", "deliverable"],
+      "to": ["initiative", "capability", "application", "deliverable"],
+      "pairs": [
+        { "from": "initiative", "to": "initiative" },
+        { "from": "capability", "to": "capability" },
+        { "from": "capability", "to": "application" },
+        { "from": "deliverable", "to": "deliverable" }
+      ],
+      "description": "举措 → 举措：执行顺序上的前置依赖；能力 → 能力 / 应用：能力运转依赖的其他能力或应用；交付物 → 交付物：同一咨询项目内后一阶段的交付物以前一阶段交付物为输入（不能成环）",
+      "cardinality": [{ "source": "none", "ruleId": "depends-on-acyclic" }]
+    }
+  ],
+  "maturityModels": [
+    {
+      "key": "digital-transformation",
+      "name": "数智化成熟度模型（平台主模型）",
+      "source": "平台模型：参考 GB/T 43439-2023、IOMM 等，按 AI 原生时代重构等级与维度",
+      "appliesTo": ["capability"],
+      "description": "面向数智化时代的主成熟度模型：以「数据成为生产要素、AI 嵌入核心业务、能力平台化复用、生态协同」为演进主线，按七个维度给业务能力打分（L1 起步级 → L5 生态智能级）。传统标准只作参照，不作为唯一依据；数据管理能力可另按 DCMM 辅助模型细化",
+      "levels": [
+        { "level": 1, "name": "起步级", "description": "信息化孤岛：系统各自为政、数据靠人工汇总，数智化只是零散工具尝试，没有整体战略与投入" },
+        { "level": 2, "name": "连接级", "description": "流程数字化：核心业务线上化、系统初步集成、主数据开始统一，用报表看经营" },
+        { "level": 3, "name": "数据驱动级", "description": "数据资产化：数据贯通并治理，指标体系驱动经营决策，流程自动化（RPA / 规则引擎）普及" },
+        { "level": 4, "name": "智能协同级", "description": "AI 嵌入业务：大模型与智能体进入核心流程、人机协同决策，能力平台化复用，数据要素可计量" },
+        { "level": 5, "name": "生态智能级", "description": "数智原生：智能体自主编排与持续优化，数据要素对外流通，与生态伙伴共创价值" }
+      ],
+      "dimensions": [
+        { "key": "strategy", "name": "数智战略与治理" },
+        { "key": "organization", "name": "组织与数智人才" },
+        { "key": "process", "name": "业务流程与场景" },
+        { "key": "data", "name": "数据要素与治理" },
+        { "key": "technology", "name": "技术平台与架构" },
+        { "key": "intelligence", "name": "AI 与智能应用" },
+        { "key": "value", "name": "价值实现与生态" }
+      ]
+    },
+    {
+      "key": "dcmm",
+      "name": "数据管理能力成熟度（参考 DCMM GB/T 36073-2018）",
+      "source": "GB/T 36073-2018，按数据要素化实践补充",
+      "appliesTo": ["capability"],
+      "description": "辅助模型：只用于细化「数据管理能力」一类能力的评估，等级沿用 DCMM 五级并补充数据资产化、数据服务与数据要素流通的要求；不作为数智化转型的整体口径",
+      "levels": [
+        { "level": 1, "name": "初始级", "description": "数据管理是项目级临时活动，没有正式流程，数据靠人工整理" },
+        { "level": 2, "name": "受管理级", "description": "核心数据有责任人与规范流程并重复执行，基础数据标准与质量规则已建立" },
+        { "level": 3, "name": "稳健级", "description": "数据治理贯穿组织，主数据与指标口径统一，数据以服务方式供给业务" },
+        { "level": 4, "name": "量化管理级", "description": "以质量、成本与价值指标度量并优化，数据资产可盘点、可计量" },
+        { "level": 5, "name": "优化级", "description": "数据作为生产要素对外流通与变现，支撑 AI 训练与推理，持续创新" }
+      ],
+      "dimensions": [
+        { "key": "data-strategy", "name": "数据战略" },
+        { "key": "data-governance", "name": "数据治理" },
+        { "key": "data-architecture", "name": "数据架构" },
+        { "key": "data-application", "name": "数据应用" },
+        { "key": "data-security", "name": "数据安全" },
+        { "key": "data-quality", "name": "数据质量" },
+        { "key": "data-standards", "name": "数据标准" },
+        { "key": "data-lifecycle", "name": "数据生存周期" }
+      ]
+    },
+    {
+      "key": "capability",
+      "name": "通用能力成熟度（不分维度）",
+      "source": "平台模型：等级语义与主模型一致",
+      "appliesTo": ["capability"],
+      "description": "不分维度的通用五级，等级语义与主模型一致（起步 → 连接 → 数据驱动 → 智能协同 → 生态智能），仅作个别能力的补充记录",
+      "levels": [
+        { "level": 1, "name": "起步级", "description": "靠人工与经验执行，工具零散，没有正式流程" },
+        { "level": 2, "name": "连接级", "description": "流程已定义并有系统支撑，结果可重复，局部线上化" },
+        { "level": 3, "name": "数据驱动级", "description": "流程标准化并在组织内推广，有明确 Owner，以指标与数据驱动改进" },
+        { "level": 4, "name": "智能协同级", "description": "AI 与自动化嵌入流程，人机协同，能力平台化可复用" },
+        { "level": 5, "name": "生态智能级", "description": "能力可对外输出，与生态伙伴协同并持续自适应优化" }
+      ]
+    }
+  ],
+  "rules": [
+    { "id": "goal-based-on-assessment", "category": "integrity", "severity": "error", "scope": "goal", "expression": "每个战略目标至少基于一个评估（based_on 出边 ≥ 1）", "description": "战略目标必须有评估依据，不能凭空提出", "enabled": true },
+    { "id": "goal-intends-outcome", "category": "structural", "severity": "error", "scope": "goal", "expression": "每个战略目标至少指向一个价值成效（intends 出边 ≥ 1）", "description": "目标必须说明要兑现哪些成效", "enabled": true },
+    { "id": "outcome-supported-by-capability", "category": "structural", "severity": "error", "scope": "outcome", "expression": "每个价值成效至少被一个业务能力支撑（supports 入边 ≥ 1）", "description": "成效必须能追溯到支撑它的能力", "enabled": true },
+    { "id": "outcome-measured-by", "category": "measurement", "severity": "error", "scope": "outcome", "expression": "每个价值成效至少由一个指标度量（measured_by 出边 ≥ 1）", "description": "成效必须可度量", "enabled": true },
+    { "id": "business-object-materialized", "category": "structural", "severity": "error", "scope": "business_object", "expression": "每个业务对象至少物化为一个数据（materialized_as 出边 ≥ 1）", "description": "业务对象必须有数据落地，否则无法被系统使用", "enabled": true },
+    { "id": "capability-maturity", "category": "integrity", "severity": "error", "scope": "capability", "expression": "capability.maturity 必填，且 maturity.model 的 appliesTo 含 capability", "description": "每项业务能力必须有成熟度评估（现状 / 目标）", "enabled": true },
+    { "id": "initiative-roi", "category": "financial", "severity": "error", "scope": "initiative", "expression": "initiative.roi：investment > 0，annualCost ≥ 0，horizonYears ∈ 1–30，benefits 非空且各项 annual > 0、attribution ∈ (0,1]、probability ∈ (0,1]", "description": "每个举措必须有完整的 ROI 模型（投入、年限、收益及归因）", "enabled": true },
+    { "id": "depends-on-acyclic", "category": "structural", "severity": "error", "scope": "depends_on", "expression": "depends_on 子图无环（findCycle 为空）", "description": "举措 / 能力 / 交付物依赖关系不能成环", "enabled": true },
+    { "id": "indicator-referenced", "category": "integrity", "severity": "error", "scope": "indicator", "expression": "每个指标至少被一个成效度量（measured_by 入边）或直接度量一个能力 / 举措（measures 出边）", "description": "孤立指标没有度量对象", "enabled": true },
+    { "id": "project-belongs-to-initiative", "category": "structural", "severity": "error", "scope": "project", "expression": "每个项目恰归属一个举措（decomposes 入边 = 1）", "description": "项目必须挂在举措下", "enabled": true },
+    { "id": "project-builds-solution", "category": "structural", "severity": "error", "scope": "project", "expression": "每个项目至少建设一个数据 / 应用 / 技术 / 流程 / 治理机制 / 组织单元（builds 出边 ≥ 1）", "description": "项目必须有可交付的数据 / 应用 / 技术 / 流程 / 治理机制 / 组织单元", "enabled": true },
+    { "id": "project-strengthens-capability", "category": "structural", "severity": "error", "scope": "project", "expression": "每个项目至少强化一个业务能力（strengthens 出边 ≥ 1）", "description": "项目必须说明提升哪些能力", "enabled": true },
+    { "id": "obligation-satisfied", "category": "compliance", "severity": "error", "scope": "obligation", "expression": "每项合规要求至少被一个治理机制满足（satisfies 入边 ≥ 1）", "description": "合规要求必须有对应的治理机制", "enabled": true }
+  ]
+}

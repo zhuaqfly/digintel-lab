@@ -1,0 +1,119 @@
+# StageDefinition · 六个元阶段定义（平台内置配置，随版本发布）
+# 位置约定：capabilities/project-types/stages/stage-definitions.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.4
+# process_agent 取值：通用过程活动用过程 Agent 逻辑名（mobilize-agent | investigate-agent | assess-agent | design-agent | deliver-agent）；专业活动直接写专业域 Agent id（diagnosis-agent 等，须在其 AGENT.md available_skills 中声明所绑定的 Skill）
+# checker 取值（门禁检查器）：human-confirm | evidence-completeness | assessment-consistency | coverage-matrix | deliverable-lint | fact-coverage
+
+version: 1.0.0
+status: active
+
+stages:
+
+  - key: mobilize
+    name: 启动与对齐
+    purpose: 统一目标与预期，建立项目治理机制
+    optional_by_default: false
+    allowed_predecessors: []
+    default_activities:
+      - { key: project-kickoff,     name: 项目启动会, process_agent: mobilize-agent,    skill_hints: [kickoff-agenda] }
+      - { key: stakeholder-mapping, name: 干系人地图, process_agent: mobilize-agent,    skill_hints: [stakeholder-analysis] }
+      - { key: interview-planning,  name: 访谈计划,   process_agent: mobilize-agent,    skill_hints: [interview-outline] }
+    default_gates:
+      - { rule: 项目计划与沟通机制已确认, severity: block, checker: human-confirm }
+    default_deliverables: [项目计划, 干系人地图, 访谈提纲]
+    entry_criteria: 项目已立项，团队已组建
+    exit_criteria: 计划、沟通机制与干系人共识已确认
+    handoff_schema:
+      stakeholder_map: object
+      interview_plan: object
+
+  - key: investigate
+    name: 调研与诊断
+    purpose: 摸清现状、量化差距、形成事实基础
+    optional_by_default: false
+    allowed_predecessors: [mobilize]
+    default_activities:
+      - { key: stakeholder-interview,   name: 干系人访谈, process_agent: investigate-agent, skill_hints: [interview-notes] }
+      - { key: document-review,         name: 资料研读,   process_agent: investigate-agent, skill_hints: [document-analysis] }
+      - { key: current-state-analysis,  name: 现状分析,   process_agent: diagnosis-agent, skill_hints: [current-state-analysis] }
+      - { key: gap-analysis,            name: 差距分析,   process_agent: diagnosis-agent,     skill_hints: [gap-analysis] }
+    default_gates:
+      - { rule: 每项评分均附带证据, severity: block, checker: evidence-completeness }
+    default_deliverables: [访谈纪要, 现状与差距分析]
+    entry_criteria: 访谈计划已确认，核心资料已获取
+    exit_criteria: 现状、评分与差距已确认
+    handoff_schema:
+      assessment: object
+      gap_list: array
+
+  - key: design
+    name: 方案设计
+    purpose: 形成目标方案、架构与路线
+    optional_by_default: false
+    allowed_predecessors: [investigate]
+    default_activities:
+      - { key: vision-and-objectives, name: 愿景与目标, process_agent: top-level-design-agent, skill_hints: [objective-design] }
+      - { key: solution-design,       name: 方案设计,   process_agent: design-agent, skill_hints: [] }
+      - { key: prioritization,        name: 优先级排序, process_agent: scenario-planning-agent, skill_hints: [prioritization-matrix] }
+      - { key: roadmap-design,        name: 路线图设计, process_agent: top-level-design-agent, skill_hints: [roadmap-design] }
+    default_gates:
+      - { rule: 方案覆盖全部差距项, severity: block, checker: coverage-matrix }
+    default_deliverables: [方案文档, 路线图]
+    entry_criteria: 差距清单已确认
+    exit_criteria: 方案通过评审
+    handoff_schema:
+      blueprint: object
+      roadmap: object
+
+  - key: validate
+    name: 验证与确认
+    purpose: 通过评审 / POC / 管理层确认验证方案可行性
+    optional_by_default: true
+    allowed_predecessors: [design]
+    default_activities:
+      - { key: review-workshop, name: 评审工作坊,   process_agent: deliver-agent,     skill_hints: [] }
+      - { key: poc-validation,  name: POC 验证,     process_agent: scenario-planning-agent, skill_hints: [poc-design] }
+      - { key: management-confirmation, name: 管理层确认, process_agent: deliver-agent, skill_hints: [] }
+    default_gates:
+      - { rule: 管理层确认, severity: block, checker: human-confirm }
+    default_deliverables: [评审纪要, POC 报告]
+    entry_criteria: 方案草稿完成
+    exit_criteria: 评审意见已闭环，方案已确认
+    handoff_schema:
+      approved_blueprint: object
+      review_feedback: array
+
+  - key: deliver
+    name: 落地与交付
+    purpose: 交付成果并推动落地
+    optional_by_default: true
+    # investigate：评估型项目（assessment）调研后直接出具评估报告，无需 design
+    allowed_predecessors: [design, validate, investigate]
+    default_activities:
+      - { key: implementation-guidance,   name: 实施指导,   process_agent: deliver-agent, skill_hints: [] }
+      - { key: pilot-review,              name: 试点复盘,   process_agent: deliver-agent, skill_hints: [retrospective] }
+      - { key: deliverable-finalization,  name: 交付物定稿, process_agent: deliver-agent, skill_hints: [report-generation, ppt-generation] }
+      - { key: handover-workshop,         name: 移交工作坊, process_agent: deliver-agent, skill_hints: [ppt-generation] }
+    default_gates:
+      - { rule: 交付物通过质量检查, severity: block, checker: deliverable-lint }
+    default_deliverables: [最终交付物, 培训材料, 复盘报告]
+    entry_criteria: 方案已确认
+    exit_criteria: 交付物签收
+    handoff_schema:
+      lessons_learned: array
+
+  - key: operate
+    name: 运营与演进
+    purpose: 持续运营、价值度量与迭代
+    optional_by_default: true
+    allowed_predecessors: [deliver]
+    default_activities:
+      - { key: operation-support,  name: 运营支持, process_agent: deliver-agent,  skill_hints: [] }
+      - { key: value-measurement,  name: 价值度量, process_agent: diagnosis-agent,    skill_hints: [value-metrics] }
+    default_gates:
+      - { rule: 价值度量报告已确认, severity: warn, checker: human-confirm }
+    default_deliverables: [运营报告, 价值度量报告]
+    entry_criteria: 已进入运营期
+    exit_criteria: 结项或续约
+    handoff_schema:
+      value_report: object

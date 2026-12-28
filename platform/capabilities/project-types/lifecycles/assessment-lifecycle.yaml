@@ -1,0 +1,52 @@
+# LifecycleTemplate · 生命周期模板：评估诊断型
+# 可被多个 engagement_model = assessment 的 ProjectType 复用
+# 位置约定：capabilities/project-types/lifecycles/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.3
+
+id: assessment-lifecycle
+name: 评估诊断型生命周期
+version: 1.0.0
+
+entry_criteria: >
+  评估范围与对象已确认，资料清单已发出，关键干系人访谈已排期。
+exit_criteria: >
+  评估结论与等级已确认，评估报告已定稿并经客户确认。
+
+parallel_groups: []
+
+stages:
+
+  - stage_key: mobilize                          # M 启动与对齐
+    required: true
+    default_activities:
+      - project-kickoff
+      - interview-planning
+    gates:
+      - { rule: 评估范围与资料清单已确认, severity: block, checker: human-confirm }
+    expected_deliverables: [评估计划, 资料清单]
+    handoff_outputs: [interview_plan]
+
+  - stage_key: investigate                       # I 调研与诊断
+    required: true
+    default_activities:
+      - document-review
+      - stakeholder-interview
+      - gap-analysis
+    gates:
+      - { rule: 每项评分均附带证据, severity: block, checker: evidence-completeness }
+      - { rule: 评分在不同对话与草稿间保持一致, severity: block, checker: assessment-consistency }
+    expected_deliverables: [评估记录, 差距分析]
+    handoff_outputs: [assessment, gap_list]
+
+  - stage_key: deliver                           # L 落地与交付
+    required: true
+    default_activities:
+      - deliverable-finalization
+      - handover-workshop
+    gates:
+      - { rule: 评估报告通过质量中心检查, severity: block, checker: deliverable-lint }
+      - { rule: 客户签收,                     severity: block, checker: human-confirm }
+    expected_deliverables: [评估报告, 汇报材料]
+    handoff_outputs: [lessons_learned]
+
+status: active

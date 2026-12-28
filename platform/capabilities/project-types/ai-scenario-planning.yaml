@@ -1,0 +1,70 @@
+# ProjectType · 项目类型定义
+# 「AI 场景规划」 = AI 应用（主题） × 规划咨询型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: ai-scenario-planning
+name: AI 场景规划
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: ai-application                          # 主主题（唯一）
+secondary_domain_ids:                               # 次要主题：转型战略提供方向，数据治理提供数据基础
+  - transformation-strategy
+  - data-governance
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: planning
+
+# ── 生命周期模板 ──────────────────────────────────────
+lifecycle_template_id:
+  id: planning-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围（供项目裁剪时参考）────────────────────────
+typical_scope: >
+  面向已明确数智化转型方向的企业，围绕 AI 应用开展场景规划：AI 就绪度与数据基础评估、
+  业务场景全景梳理、场景价值与可行性优先级排序、重点场景 POC 方案设计、AI 实施路线图。
+  通常不含模型开发与规模化落地（对应 implementation 类型）。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: AI 场景规划顾问, count: 2, responsibilities: [场景梳理, 优先级排序, POC 设计] }
+  - { role: 数据架构师,     count: 1, responsibilities: [数据基础评估, 数据方案] }
+  - { role: 质量评审专家,   count: 1, responsibilities: [评审, 质量门禁] }
+
+# ── 类型专属活动 ───────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  ai-readiness-check:    { name: AI 就绪度诊断,      process_agent: scenario-planning-agent, skill_hints: [readiness-diagnosis] }
+  ai-data-foundation:    { name: 数据基础评估,        process_agent: data-governance-agent,   skill_hints: [data-asset-audit] }
+  scenario-landscape:    { name: AI 场景全景梳理,     process_agent: scenario-planning-agent, skill_hints: [scenario-landscape] }
+  scenario-prioritization: { name: 场景优先级排序,    process_agent: scenario-planning-agent, skill_hints: [priority-matrix] }
+  poc-design:            { name: 重点场景 POC 设计,   process_agent: scenario-planning-agent,            skill_hints: [poc-design] }
+  ai-roadmap:            { name: AI 实施路线图,        process_agent: top-level-design-agent, skill_hints: [roadmap] }
+
+# ── 阶段覆盖 ──────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - ai-readiness-check
+      - ai-data-foundation
+      - current-state-analysis
+      - gap-analysis
+  design:
+    default_activities:
+      - vision-and-objectives
+      - scenario-landscape
+      - scenario-prioritization
+      - poc-design
+      - ai-roadmap
+    expected_deliverables:
+      - AI 场景规划报告
+      - 场景优先级清单
+      - 重点场景 POC 方案
+      - AI 实施路线图
+
+status: active
+version: 1.0.0

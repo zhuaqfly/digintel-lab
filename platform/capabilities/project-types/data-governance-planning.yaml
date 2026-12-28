@@ -1,0 +1,72 @@
+# ProjectType · 项目类型定义
+# 「数据治理体系规划」 = 数据治理（主题） × 规划咨询型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: data-governance-planning
+name: 数据治理体系规划
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: data-governance                      # 主主题（唯一）
+secondary_domain_ids:                           # 次要主题：常与转型顶层规划联动
+  - transformation-strategy
+
+# ── 形态 ──────────────────────────────────────────────
+# planning | assessment | implementation | accompany | presales | training
+engagement_model: planning
+
+# ── 生命周期模板（绑定具体版本，升级需显式操作）──────────────
+lifecycle_template_id:
+  id: planning-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围（供项目裁剪时参考）────────────────────────
+typical_scope: >
+  面向大型企业或集团的数据治理体系规划项目：现状调研与能力评估、治理愿景与目标、
+  治理组织与制度、数据架构与标准、质量与安全管理、平台工具建议、实施路线图。
+  通常不含系统实施与长期驻场运营（分别对应 implementation / accompany 类型）。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,     count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 数据治理顾问, count: 2, responsibilities: [调研, 评估, 方案设计] }
+  - { role: 数据架构师,   count: 1, responsibilities: [数据架构, 标准设计] }
+  - { role: 质量评审专家, count: 1, responsibilities: [评审, 质量门禁] }
+
+# ── 交付物与评测 ───────────────────────────────────────
+deliverable_pack_ids:
+  - dg-planning-pack                             # 交付物模板包，见 capabilities/templates/
+eval_suite_id: dg-planning-e2e                   # 类型级端到端评测集，见 capabilities/evals/
+
+# ── 类型专属活动（领域活动，供 stage_overrides 引用；通用活动直接引用 StageDefinition.default_activities）──
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  data-asset-audit:         { name: 数据资产盘点,  process_agent: data-governance-agent, skill_hints: [data-asset-audit] }
+  dcmm-assessment:          { name: DCMM 能力评估, process_agent: data-governance-agent, skill_hints: [dcmm-assessment] }
+  governance-system-design: { name: 治理体系设计,  process_agent: data-governance-agent,      skill_hints: [data-governance] }
+  data-architecture-design: { name: 数据架构设计,  process_agent: data-governance-agent, skill_hints: [data-governance] }
+  data-standard-design:     { name: 数据标准设计,  process_agent: data-governance-agent, skill_hints: [data-governance] }
+
+# ── 阶段覆盖（可选）：覆盖模板中对应阶段的 default_activities / gates / expected_deliverables ──
+stage_overrides:
+  investigate:
+    default_activities:                          # 仅保留数据治理规划所需的调研活动
+      - stakeholder-interview
+      - document-review
+      - data-asset-audit
+      - dcmm-assessment
+      - gap-analysis
+  design:
+    default_activities:
+      - governance-system-design
+      - data-architecture-design
+      - data-standard-design
+      - roadmap-design
+    expected_deliverables:
+      - 数据治理体系设计方案
+      - 数据架构
+      - 数据标准清单
+      - 实施路线图
+
+status: active
+version: 1.0.0

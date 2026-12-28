@@ -1,0 +1,71 @@
+# ProjectType · 项目类型定义
+# 「转型长期顾问」 = 转型战略（主题） × 持续运营型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: transformation-advisor
+name: 转型长期顾问
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: transformation-strategy             # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：AI 场景、数据治理、业务流程
+  - ai-application
+  - data-governance
+  - business-process
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: accompany
+
+# ── 生命周期模板（实施交付型 M → I → D → L，持续运营型复用：每季度循环 I → D → L）──────────────────
+lifecycle_template_id:
+  id: implementation-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向已发布转型蓝图、进入持续推进阶段的企业：以季度为周期开展转型复盘与价值度量，
+  滚动调整路线图与举措优先级，参加高管顾问会议提供专家意见，协调跨部门推进。
+  通常不含驻场开发与具体系统交付。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 首席顾问,       count: 1, responsibilities: [高管顾问会议, 路线图调整] }
+  - { role: 转型推进顾问,   count: 1, responsibilities: [季度复盘, 价值度量, 举措跟踪] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  quarterly-review:     { name: 季度转型复盘,       process_agent: assess-agent,   skill_hints: [annual-review] }
+  value-tracking:       { name: 转型价值度量,       process_agent: diagnosis-agent,   skill_hints: [value-measurement] }
+  roadmap-adjustment:   { name: 路线图滚动调整,     process_agent: top-level-design-agent,   skill_hints: [roadmap] }
+  executive-advisory:   { name: 高管顾问会议,       process_agent: deliver-agent,  skill_hints: [] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - quarterly-review
+      - value-tracking
+      - gap-analysis
+    expected_deliverables:
+      - 季度复盘报告
+      - 转型价值度量结果
+  design:
+    default_activities:
+      - roadmap-adjustment
+      - roadmap-design
+    expected_deliverables:
+      - 路线图调整建议
+      - 下季度举措清单
+  deliver:
+    default_activities:
+      - executive-advisory
+      - deliverable-finalization
+    expected_deliverables:
+      - 高管顾问会议纪要
+      - 季度顾问简报
+
+status: active
+version: 1.0.0

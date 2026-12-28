@@ -1,0 +1,52 @@
+# executive-interview 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：全部项目类型的「访谈计划 / 干系人地图」活动（transformation-top-level-planning、data-governance-planning 等）
+skill: executive-interview
+cases:
+  - name: 制造企业转型顶层规划项目的高管访谈提纲
+    input: |
+      请为某离散制造企业（年营收 80 亿元，员工 12000 人，正启动数智化转型顶层规划项目）设计高管访谈提纲。
+      访谈对象：CEO（关注三年战略与行业竞争）、CFO（关注投入产出与财务风险）、生产 VP（关注工厂数字化与产能）。
+      每场访谈时长 60-90 分钟。
+    must_include: [CEO, CFO, 开场]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 提纲按角色（CEO / CFO / 生产 VP）分别定制核心议题，议题与各角色关注点匹配
+        weight: 3
+      - criterion: 结构包含开场、核心问题、收尾三部分，并给出各部分的时间分配建议
+        weight: 3
+      - criterion: 问题为开放式提问且每个问题只聚焦一个议题，避免是非题与多问合一
+        weight: 2
+      - criterion: 问题由宏观战略到业务痛点再到转型期望层层递进，并标注需捕捉的关键信号词
+        weight: 2
+
+  - name: 数据治理体系规划项目的 CDO 与业务部门访谈
+    input: |
+      请为某城商行数据治理体系规划项目设计访谈提纲。访谈对象：CDO（数据治理牵头人）、零售业务部总经理（数据使用方）、
+      IT 部门数据平台负责人（数据提供方）。项目目标是建立数据标准体系与数据质量管控机制。
+    must_include: [CDO, 数据标准, 数据质量]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 提纲围绕数据标准、数据质量、数据 ownership 等数据治理核心议题展开，而非通用转型问题
+        weight: 3
+      - criterion: 针对数据使用方与数据提供方分别设计问题，能够暴露双方在数据问题上的认知差异
+        weight: 3
+      - criterion: 为每个角色标注访谈目标与预期获得的关键信息
+        weight: 2
+      - criterion: 收尾部分包含对结论的确认与后续资料索取安排
+        weight: 2
+
+  - name: 访谈对象与时间信息不完整
+    input: |
+      项目组只告知下周将访谈"一位分管信息化的高管"，访谈时间压缩到 30 分钟，其他信息（企业情况、项目背景、具体职务）均未提供。
+      请给出访谈提纲，并说明你的处理方式。
+    must_include: ["30"]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确说明了所采用的假设，并列出需要向项目组补充确认的信息
+        weight: 3
+      - criterion: 按 30 分钟约束裁剪问题数量，区分必问问题与可选问题
+        weight: 3
+      - criterion: 问题保持开放式且聚焦，未堆砌与时间约束不符的大量问题
+        weight: 2
+      - criterion: 提纲结构完整（开场、核心问题、收尾）
+        weight: 2

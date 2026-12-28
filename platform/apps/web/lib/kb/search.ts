@@ -1,0 +1,64 @@
+// 知识检索：范围 = 全局 + 本项目；关键词计分（ILIKE 预筛 + 命中词加权）。
+// 向量检索：当前网关未提供 embedding 模型（m0 探测结论），LLM_EMBEDDING_MODEL 留空 → 仅关键词；后续接入时在此处融合向量结果。
+import { prisma } from '@digintel/db';
+import { getSettings } from '@/lib/settings';
+import { queryTerms, scoreText } from './scoring';
+import { windowAround } from './chunk';
+
+export { queryTerms, scoreText } from './scoring';
+
+export interface KnowledgeHit {
+  id: string;
+  chunkId: string;
+  title: string;
+  source: string;
+  kind: string;
+  domainId: string | null;
+  snippet: string;
+  score: number;
+}
+
+export interface SearchInput {
+  projectId?: string | null;
+  query: string;
+  topK?: number;
+  /** 命中条目的 domainId 在此列表中时加权 */
+  domainIds?: string[];
+}
+
+export async function searchKnowledge(input: SearchInput): Promise<KnowledgeHit[]> {
+  const terms = queryTerms(input.query);
+  if (!terms.length) return [];
+  const topK = input.topK ?? (await getSettings()).knowledge.topK;
+
+  const chunks = await prisma.knowledgeChunk.findMany({
+    where: {
+      item: { OR: [{ projectId: null }, ...(input.projectId ? [{ projectId: input.projectId }] : [])] },
+      OR: terms.map((t) => ({ text: { contains: t.term, mode: 'insensitive' } })),
+    },
+    select: { id: true, seq: true, text: true, item: { select: { id: true, title: true, source: true, kind: true, domainId: true } } },
+  });
+
+  const domainIds = new Set(input.domainIds ?? []);
+  const best = new Map<string, KnowledgeHit>();
+  for (const c of chunks) {
+    let score = scoreText(c.text, terms);
+    if (c.item.domainId && domainIds.has(c.item.domainId)) score *= 1.25;
+    // 长块轻微降权，避免整篇注入的条目挤占短小精悍的条目
+    if (score > 0 && c.text.length > 3000) score *= 0.9;
+    const prev = best.get(c.item.id);
+    if (!prev || score > prev.score) {
+      best.set(c.item.id, {
+        id: c.item.id,
+        chunkId: c.id,
+        title: c.item.title,
+        source: c.item.source,
+        kind: c.item.kind,
+        domainId: c.item.domainId,
+        snippet: windowAround(c.text, terms),
+        score: Math.round(score * 100) / 100,
+      });
+    }
+  }
+  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, topK);
+}

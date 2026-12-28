@@ -1,0 +1,30 @@
+# CapabilityDomain · 专业域定义（最小定义）
+# 位置约定：capabilities/project-types/domains/<id>.yaml
+
+id: business-process
+name: 业务流程与运营
+name_en: Business Process & Operations
+
+description: >
+  覆盖业务流程优化、端到端价值流梳理、试点上线与复盘、规模化推广与运营持续改进。
+
+reference_frameworks:
+  - Lean / 六西格玛
+  - AAR 复盘法
+
+agent_ids: []
+
+skill_ids:
+  - process-reengineering     # 业务流程重组与优化设计（To-Be / SOP / KPI / 治理）
+  - pilot-review              # 试点复盘
+
+knowledge_tags:
+  - 流程优化
+  - 试点复盘
+  - 运营改进
+
+icon: workflow
+sort_order: 50
+
+status: active
+version: 1.0.0

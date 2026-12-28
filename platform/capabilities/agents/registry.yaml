@@ -1,0 +1,45 @@
+# Agent 注册表：声明 agents/<id>/ 目录的 kind（process | domain）与归属
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.7（Agent）
+# process = 通用过程 Agent（跨项目类型复用）；domain = 专业域 Agent（归属 CapabilityDomain）
+
+version: 1
+
+agents:
+  consulting-workflow:
+    name: 咨询总编排
+    kind: process
+    description: 项目启动、访谈组织、阶段推进与交付物定稿的通用过程 Agent
+  delivery-agent:
+    name: 交付专家
+    kind: process
+    description: 评审工作坊、交付物定稿与移交的通用过程 Agent
+  diagnosis-agent:
+    name: 诊断评估专家
+    kind: domain
+    domain_id: transformation-strategy
+    description: 成熟度评估、AI 就绪度诊断与差距分析
+  top-level-design-agent:
+    name: 顶层设计专家
+    kind: domain
+    domain_id: transformation-strategy
+    description: 业务架构、技术架构与实施路线图设计
+  scenario-planning-agent:
+    name: AI 场景规划专家
+    kind: domain
+    domain_id: ai-application
+    description: 场景全景梳理、优先级排序与 POC 方案设计
+  data-governance-agent:
+    name: 数据治理专家
+    kind: domain
+    domain_id: data-governance
+    description: 数据治理体系、数据架构、数据标准与数据质量管理
+  org-change-agent:
+    name: 组织变革专家
+    kind: domain
+    domain_id: org-change
+    description: 组织架构调整、人才引进与培训赋能体系
+  ea-architect-agent:
+    name: 企业架构专家
+    kind: domain
+    domain_id: it-planning
+    description: IT 规划与企业架构蓝图、应用组合梳理与优化、架构治理

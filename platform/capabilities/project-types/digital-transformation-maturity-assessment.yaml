@@ -1,0 +1,65 @@
+# ProjectType · 项目类型定义
+# 「数字化转型成熟度评估」 = 转型战略（主题） × 评估诊断型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: digital-transformation-maturity-assessment
+name: 数字化转型成熟度评估
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: transformation-strategy             # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：AI 就绪度、数据基础
+  - ai-application
+  - data-governance
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: assessment
+
+# ── 生命周期模板 ─────────────────────────────────────
+lifecycle_template_id:
+  id: assessment-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向启动或推进数字化转型的企业：基于平台数智化成熟度模型（参考 GB/T 43439、IOMM 等，按 AI 原生时代重构）开展七维度成熟度评估与
+  AI 就绪度诊断，对标行业标杆，输出差距清单、优先改进项与转型建议。
+  通常不含蓝图规划与系统实施（由后续规划 / 实施项目承接）。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 评估组长,       count: 1, responsibilities: [计划, 评分校准, 报告] }
+  - { role: 转型战略顾问,   count: 2, responsibilities: [访谈, 评分, 差距分析] }
+  - { role: 评估分析顾问,   count: 1, responsibilities: [标杆对标, 优先级排序] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  maturity-assessment:   { name: 数智化成熟度评估,     process_agent: diagnosis-agent,      skill_hints: [maturity-assessment] }
+  readiness-diagnosis:   { name: AI 就绪度诊断,        process_agent: diagnosis-agent,      skill_hints: [readiness-diagnosis] }
+  maturity-report:       { name: 成熟度评估报告编制,   process_agent: deliver-agent,     skill_hints: [project-doc-analyst, ppt-generation, docx-report-generation, xlsx-report-generation] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - document-review
+      - stakeholder-interview
+      - maturity-assessment
+      - readiness-diagnosis
+      - gap-analysis
+    expected_deliverables:
+      - 成熟度评分表
+      - AI 就绪度诊断结果
+      - 差距与优先改进项清单
+  deliver:
+    default_activities:
+      - maturity-report
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - 数字化转型成熟度评估报告
+      - 汇报材料
+
+status: active
+version: 1.0.0

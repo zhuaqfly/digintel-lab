@@ -1,0 +1,33 @@
+# CapabilityDomain · 专业域定义（最小定义）
+# 位置约定：capabilities/project-types/domains/<id>.yaml
+
+id: ai-application
+name: AI 应用与场景规划
+name_en: AI Application & Scenario Planning
+
+description: >
+  覆盖 AI / 数智化场景识别、价值-难度优先级排序、POC 方案设计与验证，
+  以及 AI 就绪度评估与规模化推广路径。
+
+reference_frameworks:
+  - AI 就绪度四维模型
+  - 价值-难度优先级矩阵
+
+agent_ids:
+  - scenario-planning-agent
+
+skill_ids:
+  - scenario-landscape        # 场景全景梳理
+  - priority-matrix           # 场景优先级排序
+  - poc-design                # POC 方案设计与验证
+
+knowledge_tags:
+  - AI 场景
+  - POC
+  - 优先级矩阵
+
+icon: sparkles
+sort_order: 30
+
+status: active
+version: 1.0.0

@@ -1,0 +1,591 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── 用户与认证 ──────────────────────────────────────────────────────────────
+
+model User {
+  id              String   @id @default(uuid(7))
+  email           String   @unique
+  passwordHash    String
+  name            String
+  /// 所属租户；管理员可跨租户
+  tenantId        String?
+  tenant          Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  isAdmin         Boolean  @default(false)
+  /// 停用后不可登录（M4）
+  disabled        Boolean  @default(false)
+  lastLoginAt     DateTime?
+  createdAt       DateTime @default(now())
+  createdProjects Project[]    @relation("ProjectCreator")
+  memberships     ProjectMember[]
+  tasks           Task[]       @relation("TaskAssignee")
+  artifacts       Artifact[]
+  reviews         Artifact[]    @relation("ArtifactReviewer")
+  comments        ArtifactComment[]
+  messages        Message[]
+  usage           UsageRecord[]
+  auditLogs       AuditLog[]
+  orchestrationRuns OrchestrationRun[] @relation("OrchestrationCreator")
+  releases        CapabilityRelease[] @relation("ReleasePublisher")
+  appSettings     AppSetting[] @relation("SettingUpdater")
+}
+
+// ── 租户 ────────────────────────────────────────────────────────────────────
+
+/// 租户：单库行级隔离，User / Project 携带 tenantId；管理员不受租户限制
+model Tenant {
+  id        String   @id @default(uuid(7))
+  name      String
+  /// active | suspended
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  projects  Project[]
+
+  @@index([status])
+}
+
+// ── 项目与阶段快照 ──────────────────────────────────────────────────────────
+
+model Project {
+  id              String        @id @default(uuid(7))
+  name            String
+  typeId          String
+  typeName        String
+  lifecycleVersion String
+  status          ProjectStatus @default(active)
+  currentStageKey String?
+  /// 所属租户（创建时从创建者继承）
+  tenantId        String?
+  tenant          Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  /// 客户画像（industry / revenue / employees / systems / dataStatus / painPoints ...）
+  clientProfile   Json          @default("{}")
+  /// 关联的企业转型图（本体试点）：项目提示词注入该企业的图片段，评估维度按 DCMM
+  enterpriseId    String?
+  enterprise      Enterprise?   @relation(fields: [enterpriseId], references: [id], onDelete: SetNull)
+  /// 对应本体中的咨询项目节点（engagement）：关联企业时自动创建，随项目改名 / 换企业同步；也可绑定已有节点
+  engagementNodeId String?
+  engagementNode   OntologyNode? @relation(fields: [engagementNodeId], references: [id], onDelete: SetNull)
+  /// stageKey → 阶段交接结论（文本）
+  handoffs        Json          @default("{}")
+  createdById     String
+  createdBy       User          @relation("ProjectCreator", fields: [createdById], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  stages          ProjectStage[]
+  members         ProjectMember[]
+  tasks           Task[]
+  conversations   Conversation[]
+  artifacts       Artifact[]
+  documents       Document[]
+  knowledgeItems  KnowledgeItem[]
+  assessments     Assessment[]
+  qualityRuns     QualityRun[]
+  usage           UsageRecord[]
+  auditLogs       AuditLog[]
+  orchestrationRuns OrchestrationRun[]
+}
+
+enum ProjectStatus {
+  draft
+  active
+  closed
+}
+
+/// 项目创建时按生命周期模板生成的阶段快照：模板后续升级不影响在途项目
+model ProjectStage {
+  id                   String      @id @default(uuid(7))
+  projectId            String
+  project              Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageKey             String
+  position             Int
+  required             Boolean
+  status               StageStatus @default(pending)
+  /// resolveActivities 结果快照：ActivityDef[]
+  activities           Json
+  /// Gate[] 快照
+  gates                Json
+  expectedDeliverables String[]
+  tailoringReason      String?
+  startedAt            DateTime?
+  doneAt               DateTime?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  tasks                Task[]
+  conversations        Conversation[]
+  artifacts            Artifact[]
+
+  @@unique([projectId, stageKey])
+}
+
+enum StageStatus {
+  pending
+  active
+  done
+  skipped
+}
+
+model Task {
+  id         String           @id @default(uuid(7))
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId    String?
+  stage      ProjectStage?    @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  title      String
+  assigneeId String?
+  assignee   User?            @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  dueAt      DateTime?
+  status     TaskStatus       @default(todo)
+  artifactId String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([projectId])
+}
+
+enum TaskStatus {
+  todo
+  doing
+  done
+}
+
+// ── 对话与用量 ──────────────────────────────────────────────────────────────
+
+model Conversation {
+  id        String         @id @default(uuid(7))
+  projectId String
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId   String?
+  stage     ProjectStage?  @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  title     String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  messages  Message[]
+  usage     UsageRecord[]
+
+  @@index([projectId])
+}
+
+model Message {
+  id             String       @id @default(uuid(7))
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  /// user | assistant
+  role           String
+  content        String
+  meta           Json?
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
+
+model UsageRecord {
+  id               String       @id @default(uuid(7))
+  projectId        String?
+  project          Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId   String?
+  conversation     Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  provider         String
+  model            String
+  promptTokens     Int
+  completionTokens Int
+  cost             Float?
+  latencyMs        Int
+  /** 用途：chat 对话 / eval 评测 / orchestration 编排 / extract 提取；旧记录为空（按 conversationId 回退推断） */
+  purpose          String?
+  /** 评测用途下消耗的 Skill（其他用途为空） */
+  skillId          String?
+  createdAt        DateTime     @default(now())
+
+  @@index([userId])
+  @@index([purpose])
+  @@index([skillId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid(7))
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  action    String
+  target    String
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+/// 运行时系统配置（/admin/settings，覆盖 .env；按组存储，value 为该组的 JSON 对象）
+model AppSetting {
+  key        String    @id
+  value      Json
+  updatedAt  DateTime  @default(now())
+  updatedById String?
+  updatedBy  User?     @relation("SettingUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+// ── 交付物与资料 ────────────────────────────────────────────────────────────
+
+model Artifact {
+  id          String        @id @default(uuid(7))
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId     String?
+  stage       ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  title       String
+  /// markdown | docx
+  kind        String
+  /// DeliverableIR（JSON）
+  ir          Json?
+  /// markdown 正文
+  content     String
+  version     Int           @default(1)
+  /// draft | in_review | approved | rejected
+  status      String        @default("draft")
+  submittedAt DateTime?
+  reviewedById String?
+  reviewer    User?         @relation("ArtifactReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt  DateTime?
+  reviewComment String?
+  /// 质量检查结果：QualityIssue[]（JSON）
+  quality     Json?
+  /// 客户在门户确认收到（仅 approved 交付物）
+  clientConfirmedAt DateTime?
+  /// 绑定的本体交付物节点 id（deliverable）：这份 Artifact 是该交付物类型的一个实例
+  deliverableId String?
+  clientConfirmedById String?
+  createdById String
+  createdBy   User          @relation(fields: [createdById], references: [id])
+  createdAt   DateTime      @default(now())
+  comments    ArtifactComment[]
+  qualityRuns QualityRun[]
+
+  @@index([projectId])
+}
+
+/// 交付物评审批注（顾问与经理之间的意见线程）
+model ArtifactComment {
+  id         String   @id @default(uuid(7))
+  artifactId String
+  artifact   Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([artifactId])
+}
+
+/// 评估结论：项目 × 维度 唯一；修正已确认结论须填写 revisionReason
+model Assessment {
+  id             String     @id @default(uuid(7))
+  projectId      String
+  project        Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageKey       String?
+  dimension      String
+  /// 1–5 分
+  score          Float
+  /// 等级标签（如 L1–L5 / 初始级 / 规范级 …）
+  level          String
+  note           String?
+  /// draft | confirmed
+  status         String     @default("draft")
+  revisionReason String?
+  /// 该差距影响的企业成效名称（企业图谱 outcome 节点名，模型提取；同步时连 affects 边）
+  outcomes       String[]   @default([])
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  evidence       Evidence[]
+
+  @@unique([projectId, dimension])
+}
+
+/// 评估证据：对话消息 / 项目资料 / 人工录入
+model Evidence {
+  id           String      @id @default(uuid(7))
+  assessmentId String
+  assessment   Assessment  @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  /// message | document | manual
+  kind         String
+  /// 消息 id / 资料 id / 空
+  ref          String
+  snippet      String
+  createdAt    DateTime    @default(now())
+
+  @@index([assessmentId])
+}
+
+/// 质量检查记录（交付物生成时 / 阶段门禁 / 手动触发）
+model QualityRun {
+  id         String    @id @default(uuid(7))
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  artifactId String?
+  artifact   Artifact? @relation(fields: [artifactId], references: [id], onDelete: SetNull)
+  stageKey   String?
+  /// QualityIssue[]（JSON）
+  issues     Json
+  createdAt  DateTime  @default(now())
+
+  @@index([projectId])
+}
+
+/// Skill 评测运行记录
+model EvalRun {
+  id        String   @id @default(uuid(7))
+  skillId   String
+  /// 评测时 Skill 在目录中的版本（能力发布门禁比对用）
+  skillVersion String?
+  model     String
+  passed    Int
+  failed    Int
+  avgScore  Float
+  /// CaseResult[]（JSON）
+  results   Json
+  createdAt DateTime @default(now())
+
+  @@index([skillId])
+}
+
+model ProjectMember {
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// owner | manager | consultant | viewer | client（客户对接人，仅门户权限）
+  role      String
+  createdAt DateTime @default(now())
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+// ── 多 Agent 编排（Plan → Execute → Observe → Reflect）──────────────────────
+
+/// 一次编排运行：按项目 / 阶段生成计划并逐步执行；状态 planning | running | paused | completed | failed | cancelled | interrupted
+model OrchestrationRun {
+  id          String    @id @default(uuid(7))
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User      @relation("OrchestrationCreator", fields: [createdById], references: [id])
+  stageKey    String?
+  goal        String
+  status      String    @default("planning")
+  /// 下一个待执行步骤的 position
+  currentStep Int       @default(0)
+  error       String?
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  steps       OrchestrationStep[]
+
+  @@index([projectId])
+}
+
+/// 编排步骤：一个 Agent（可选叠加一个 Skill）的执行单元
+model OrchestrationStep {
+  id         String    @id @default(uuid(7))
+  runId      String
+  run        OrchestrationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  position   Int
+  agentId    String
+  skillId    String?
+  title      String
+  objective  String
+  /// 前置步骤 position
+  dependsOn  Int[]
+  /// pending | running | done | failed | skipped
+  status     String    @default("pending")
+  output     String?
+  /// observe 结果 / 重试原因 / 是否人工接管（JSON）
+  reflection Json?
+  attempts   Int       @default(0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  @@unique([runId, position])
+}
+
+// ── 能力市场（发布 / 灰度 / 回滚）──────────────────────────────────────────
+
+/// Skill / Agent 的发布记录：发布时快照正文，灰度与回滚基于快照覆盖目录内容
+model CapabilityRelease {
+  id           String    @id @default(uuid(7))
+  /// skill | agent
+  kind         String
+  capabilityId String
+  version      String
+  /// draft | gray | active | rolled_back | retired
+  status       String    @default("draft")
+  /// 灰度比例 0–100（status = gray 时生效）
+  grayPercent  Int       @default(0)
+  /// { name, description, body }
+  snapshot     Json
+  notes        String?
+  /// 通过发布门禁所依据的评测运行
+  evalRunId    String?
+  releasedById String
+  releasedBy   User      @relation("ReleasePublisher", fields: [releasedById], references: [id])
+  createdAt    DateTime  @default(now())
+  activatedAt  DateTime?
+
+  @@unique([kind, capabilityId, version])
+  @@index([kind, capabilityId, status])
+}
+
+model Document {
+  id          String   @id @default(uuid(7))
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  mime        String
+  size        Int
+  storagePath String
+  /// none | pending | done | failed
+  parseStatus String   @default("none")
+  /// 解析失败原因（parseStatus = failed 时）
+  parseError String?
+  createdAt   DateTime @default(now())
+
+  @@index([projectId])
+}
+
+// ── 知识库（方法论 / 案例 / 标杆 / 行业 / 项目资料）──────────────────────────
+
+/// 知识条目：projectId 为空表示全局知识；source 唯一，用于按 contentHash 增量更新
+model KnowledgeItem {
+  id          String   @id @default(uuid(7))
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// methodology | case | benchmark | industry | document
+  kind        String
+  title       String
+  /// skill:<id> / document:<id> / file:<相对路径>
+  source      String
+  domainId    String?
+  tags        String[]
+  content     String
+  contentHash String
+  createdAt   DateTime @default(now())
+  chunks      KnowledgeChunk[]
+
+  @@unique([source])
+  @@index([projectId])
+}
+
+/// 知识分块（检索命中单位）
+model KnowledgeChunk {
+  id     String        @id @default(uuid(7))
+  itemId String
+  item   KnowledgeItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  seq    Int
+  text   String
+
+  @@index([itemId])
+}
+
+// ── 转型本体：参考本体 + 企业转型图 ──────────────────────────────────────────
+
+/// 本体模式版本：节点类型 / 关系类型 / 成熟度模型（DCMM）/ 规则，definition 为 OntologySchema JSON
+model OntologySchema {
+  id           String        @id @default(uuid(7))
+  ontologyId   String
+  version      String
+  /// active | retired
+  status       String        @default("active")
+  definition   Json
+  createdAt    DateTime      @default(now())
+  enterprises  Enterprise[]
+
+  @@unique([ontologyId, version])
+}
+
+/// 企业：企业转型图 = 参考本体节点（enterpriseId 为空）+ 企业自有节点与边
+model Enterprise {
+  id              String               @id
+  name            String
+  industry        String
+  /// 公开事实、转型起点判断、规模等（JSON）
+  profile         Json                 @default("{}")
+  schemaVersionId String
+  schema          OntologySchema       @relation(fields: [schemaVersionId], references: [id])
+  nodes           OntologyNode[]
+  engagements     OntologyEngagement[]
+  projects        Project[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+/// 本体节点：id 全局唯一（参考本体 ref.* / 企业 <enterpriseId>.*）
+model OntologyNode {
+  id          String        @id
+  enterpriseId String?
+  enterprise  Enterprise?   @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  /// driver | stakeholder | assessment | principle | obligation | goal | outcome | indicator | capability | value_stream | scenario | business_object | data | application | process | organization_unit | policy | initiative | project | engagement | method | skill | deliverable（见 seed/ontology/schema.json）
+  type        String
+  name        String
+  summary     String?
+  /// draft | confirmed | retired
+  status      String        @default("confirmed")
+  sortOrder   Int           @default(0)
+  /// 类型专属属性（attrs JSON）
+  attrs       Json?
+  maturity    Json?
+  roi         Json?
+  refs        String[]      @default([])
+  /// 附件元数据清单 [{ id, name, mime, size, path, createdAt }]，文件存于 var/uploads/ontology/<id>/
+  attachments Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  edgesFrom   OntologyEdge[] @relation("EdgeFrom")
+  edgesTo     OntologyEdge[] @relation("EdgeTo")
+  /// 以此节点为咨询项目节点的平台项目
+  projects    Project[]
+
+  @@index([enterpriseId])
+  @@index([type])
+}
+
+model OntologyEdge {
+  id        String        @id @default(uuid(7))
+  fromId    String
+  from      OntologyNode  @relation("EdgeFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        OntologyNode  @relation("EdgeTo", fields: [toId], references: [id], onDelete: Cascade)
+  type      String
+  createdAt DateTime      @default(now())
+
+  @@unique([fromId, type, toId])
+  @@index([toId, type])
+}
+
+/// 一次诊断 / 规划 / 复盘互动：diagnosis 为诊断范围内节点 id，planning 为规划产出的举措 id；nodeId 为归属的咨询项目节点（互动是会话，咨询项目是会话归属的服务）
+model OntologyEngagement {
+  id          String    @id @default(uuid(7))
+  enterpriseId String
+  enterprise  Enterprise @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  name        String
+  year        Int
+  summary     String?
+  nodeId      String?
+  diagnosis   String[]
+  planning    String[]
+  createdAt   DateTime  @default(now())
+
+  @@unique([enterpriseId, name])
+}

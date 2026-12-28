@@ -1,0 +1,2666 @@
+{
+  "nodes": [
+    {
+      "id": "ref.intent.cost-efficiency",
+      "type": "goal",
+      "name": "降本增效",
+      "summary": "运营与养护成本可控，人效提升",
+      "status": "confirmed",
+      "sortOrder": 1,
+      "attrs": {
+        "sponsor": "集团经营层"
+      }
+    },
+    {
+      "id": "ref.intent.investment-return",
+      "type": "goal",
+      "name": "投资效益",
+      "summary": "建设投资不超概算，存量资产收益最大化",
+      "status": "confirmed",
+      "sortOrder": 2,
+      "attrs": {
+        "sponsor": "投资发展 / 财务"
+      }
+    },
+    {
+      "id": "ref.intent.safety-resilience",
+      "type": "goal",
+      "name": "安全韧性",
+      "summary": "路网安全、应急快速响应、极少二次事故",
+      "status": "confirmed",
+      "sortOrder": 3,
+      "attrs": {
+        "sponsor": "运营集团"
+      }
+    },
+    {
+      "id": "ref.intent.service-experience",
+      "type": "goal",
+      "name": "服务体验",
+      "summary": "公众出行服务精准、服务区经营提升",
+      "status": "confirmed",
+      "sortOrder": 4,
+      "attrs": {
+        "sponsor": "运营集团"
+      }
+    },
+    {
+      "id": "ref.intent.business-innovation",
+      "type": "goal",
+      "name": "业务创新",
+      "summary": "路衍经济与数据要素经营",
+      "status": "confirmed",
+      "sortOrder": 5,
+      "attrs": {
+        "sponsor": "战略 / 科技板块"
+      }
+    },
+    {
+      "id": "ref.intent.compliance",
+      "type": "goal",
+      "name": "合规与监管",
+      "summary": "国企监管、审计、数据安全合规",
+      "status": "confirmed",
+      "sortOrder": 6,
+      "attrs": {
+        "sponsor": "集团总部"
+      }
+    },
+    {
+      "id": "ref.outcome.toll-integrity",
+      "type": "outcome",
+      "name": "通行费应收尽收",
+      "status": "confirmed",
+      "sortOrder": 1,
+      "attrs": {
+        "valueCategory": "operations",
+        "benefitCategory": "revenue"
+      }
+    },
+    {
+      "id": "ref.outcome.maintenance-cost",
+      "type": "outcome",
+      "name": "养护成本与路况最优",
+      "status": "confirmed",
+      "sortOrder": 2,
+      "attrs": {
+        "valueCategory": "operations",
+        "benefitCategory": "cost"
+      }
+    },
+    {
+      "id": "ref.outcome.capex-control",
+      "type": "outcome",
+      "name": "建设投资受控",
+      "status": "confirmed",
+      "sortOrder": 3,
+      "attrs": {
+        "valueCategory": "operations",
+        "benefitCategory": "capital"
+      }
+    },
+    {
+      "id": "ref.outcome.safety",
+      "type": "outcome",
+      "name": "安全与应急",
+      "status": "confirmed",
+      "sortOrder": 4,
+      "attrs": {
+        "valueCategory": "operations",
+        "benefitCategory": "risk"
+      }
+    },
+    {
+      "id": "ref.outcome.op-efficiency",
+      "type": "outcome",
+      "name": "运营效率与绿色低碳",
+      "status": "confirmed",
+      "sortOrder": 5,
+      "attrs": {
+        "valueCategory": "operations",
+        "benefitCategory": "efficiency"
+      }
+    },
+    {
+      "id": "ref.outcome.traveler-experience",
+      "type": "outcome",
+      "name": "公众出行服务",
+      "status": "confirmed",
+      "sortOrder": 6,
+      "attrs": {
+        "valueCategory": "product",
+        "benefitCategory": "efficiency"
+      }
+    },
+    {
+      "id": "ref.outcome.derived-revenue",
+      "type": "outcome",
+      "name": "多元业务与数据经营",
+      "status": "confirmed",
+      "sortOrder": 7,
+      "attrs": {
+        "valueCategory": "business-model",
+        "benefitCategory": "revenue"
+      }
+    },
+    {
+      "id": "ref.outcome.group-control",
+      "type": "outcome",
+      "name": "集团经营管控",
+      "status": "confirmed",
+      "sortOrder": 8,
+      "attrs": {
+        "valueCategory": "operations",
+        "benefitCategory": "capital"
+      }
+    },
+    {
+      "id": "ref.ind.toll-leak-rate",
+      "type": "indicator",
+      "name": "通行费流失率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≤ 0.3%"
+      }
+    },
+    {
+      "id": "ref.ind.audit-recovery",
+      "type": "indicator",
+      "name": "稽核追缴金额",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "万元 / 年",
+        "baseline": "待核验",
+        "target": "+30%"
+      }
+    },
+    {
+      "id": "ref.ind.audit-hit-rate",
+      "type": "indicator",
+      "name": "稽核命中率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≥ 60%"
+      }
+    },
+    {
+      "id": "ref.ind.maintenance-cost-per-km",
+      "type": "indicator",
+      "name": "每公里养护成本",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "万元 / 公里",
+        "baseline": "待核验",
+        "target": "−10%"
+      }
+    },
+    {
+      "id": "ref.ind.preventive-ratio",
+      "type": "indicator",
+      "name": "预防性养护占比",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≥ 40%"
+      }
+    },
+    {
+      "id": "ref.ind.decision-time",
+      "type": "indicator",
+      "name": "养护决策周期",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "天",
+        "baseline": "待核验",
+        "target": "−50%"
+      }
+    },
+    {
+      "id": "ref.ind.invest-deviation",
+      "type": "indicator",
+      "name": "投资偏差率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≤ 3%"
+      }
+    },
+    {
+      "id": "ref.ind.change-ratio",
+      "type": "indicator",
+      "name": "工程变更率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "−30%"
+      }
+    },
+    {
+      "id": "ref.ind.settlement-duration",
+      "type": "indicator",
+      "name": "结算周期",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "月",
+        "baseline": "待核验",
+        "target": "≤ 3"
+      }
+    },
+    {
+      "id": "ref.ind.accident-rate",
+      "type": "indicator",
+      "name": "事故率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "起 / 亿车公里",
+        "baseline": "待核验",
+        "target": "−20%"
+      }
+    },
+    {
+      "id": "ref.ind.emergency-response",
+      "type": "indicator",
+      "name": "应急响应时间",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "分钟",
+        "baseline": "待核验",
+        "target": "≤ 15"
+      }
+    },
+    {
+      "id": "ref.ind.hazard-closure",
+      "type": "indicator",
+      "name": "隐患闭环率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "100%"
+      }
+    },
+    {
+      "id": "ref.ind.process-cycle",
+      "type": "indicator",
+      "name": "核心流程周期",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "天",
+        "baseline": "待核验",
+        "target": "−40%"
+      }
+    },
+    {
+      "id": "ref.ind.manual-report",
+      "type": "indicator",
+      "name": "人工报表工时",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "小时 / 月",
+        "baseline": "待核验",
+        "target": "−60%"
+      }
+    },
+    {
+      "id": "ref.ind.satisfaction",
+      "type": "indicator",
+      "name": "出行满意度",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "分",
+        "baseline": "待核验",
+        "target": "≥ 95"
+      }
+    },
+    {
+      "id": "ref.ind.travel-time",
+      "type": "indicator",
+      "name": "平均通行时间",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "分钟",
+        "baseline": "待核验",
+        "target": "−10%"
+      }
+    },
+    {
+      "id": "ref.ind.data-revenue",
+      "type": "indicator",
+      "name": "数据产品收入",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "万元 / 年",
+        "baseline": "0",
+        "target": "≥ 500"
+      }
+    },
+    {
+      "id": "ref.ind.asset-usage",
+      "type": "indicator",
+      "name": "数据资产使用率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≥ 60%"
+      }
+    },
+    {
+      "id": "ref.ind.consolidation",
+      "type": "indicator",
+      "name": "并表周期",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "天",
+        "baseline": "待核验",
+        "target": "≤ 5"
+      }
+    },
+    {
+      "id": "ref.ind.owner-coverage",
+      "type": "indicator",
+      "name": "能力 Owner 覆盖率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "lagging",
+        "unit": "%",
+        "baseline": "0",
+        "target": "100%"
+      }
+    },
+    {
+      "id": "ref.ind.lead-dcmm",
+      "type": "indicator",
+      "name": "数据管理能力 DCMM 等级",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "leading",
+        "unit": "级",
+        "baseline": "2",
+        "target": "3（标准 / 质量 4）"
+      }
+    },
+    {
+      "id": "ref.ind.lead-quality",
+      "type": "indicator",
+      "name": "核心主题域数据质量合格率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "leading",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≥ 95%"
+      }
+    },
+    {
+      "id": "ref.ind.lead-standards",
+      "type": "indicator",
+      "name": "数据标准覆盖率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "leading",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≥ 90%"
+      }
+    },
+    {
+      "id": "ref.ind.lead-scenes",
+      "type": "indicator",
+      "name": "上线场景数（模板化）",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "leading",
+        "unit": "个",
+        "baseline": "2",
+        "target": "5 大场景 × 运营公司"
+      }
+    },
+    {
+      "id": "ref.ind.lead-adoption",
+      "type": "indicator",
+      "name": "场景采用度",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "leading",
+        "unit": "%",
+        "baseline": "待核验",
+        "target": "≥ 80%"
+      }
+    },
+    {
+      "id": "ref.ind.lead-roi",
+      "type": "indicator",
+      "name": "场景 ROI 达成率",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "leading",
+        "unit": "%",
+        "baseline": "—",
+        "target": "≥ 80%"
+      }
+    },
+    {
+      "id": "ref.en.data-strategy",
+      "type": "capability",
+      "name": "数据战略",
+      "summary": "主题域规划与数据资产愿景",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据战略"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-strategy",
+        "current": 2,
+        "target": 3
+      }
+    },
+    {
+      "id": "ref.en.data-governance",
+      "type": "capability",
+      "name": "数据治理",
+      "summary": "认责、考核与治理组织",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据治理"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-governance",
+        "current": 2,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.en.data-architecture",
+      "type": "capability",
+      "name": "数据架构",
+      "summary": "主题域模型与跨期贯通",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据架构"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-architecture",
+        "current": 2,
+        "target": 3
+      }
+    },
+    {
+      "id": "ref.en.data-application",
+      "type": "capability",
+      "name": "数据应用",
+      "summary": "面向场景的数据服务与指标",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据应用"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-application",
+        "current": 2,
+        "target": 3
+      }
+    },
+    {
+      "id": "ref.en.data-security",
+      "type": "capability",
+      "name": "数据安全",
+      "summary": "分类分级与共享合规",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据安全"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-security",
+        "current": 2,
+        "target": 3
+      }
+    },
+    {
+      "id": "ref.en.data-quality",
+      "type": "capability",
+      "name": "数据质量",
+      "summary": "质量规则、稽核与整改闭环",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据质量"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-quality",
+        "current": 2,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.en.data-standards",
+      "type": "capability",
+      "name": "数据标准",
+      "summary": "基础 / 指标标准与主数据",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据标准"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-standards",
+        "current": 2,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.en.data-lifecycle",
+      "type": "capability",
+      "name": "数据生存周期",
+      "summary": "采集、存储、归档与销毁",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据管理能力",
+        "l2": "数据生存周期"
+      },
+      "maturity": {
+        "model": "dcmm",
+        "dimension": "data-lifecycle",
+        "current": 2,
+        "target": 3
+      }
+    },
+    {
+      "id": "ref.en.tech-architecture",
+      "type": "policy",
+      "name": "技术架构与集成标准",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "policy",
+        "scope": "技术架构与集成",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.en.tech-ai-platform",
+      "type": "application",
+      "name": "AI 与模型运营平台",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "platform",
+        "aiRisk": "medium",
+        "generative": true,
+        "publicFacing": false,
+        "registration": "pending",
+        "humanReview": true
+      }
+    },
+    {
+      "id": "ref.en.cloud-infra",
+      "type": "technology",
+      "name": "云资源与集成基础设施",
+      "status": "confirmed",
+      "attrs": {
+        "category": "cloud",
+        "owner": "基础设施运维团队"
+      }
+    },
+    {
+      "id": "ref.en.proc-investment",
+      "type": "process",
+      "name": "投资决策与后评价流程",
+      "status": "confirmed",
+      "attrs": {
+        "level": "L1",
+        "automation": "assisted"
+      }
+    },
+    {
+      "id": "ref.en.proc-data-ops",
+      "type": "process",
+      "name": "数据运营流程",
+      "status": "confirmed",
+      "attrs": {
+        "level": "L1",
+        "automation": "assisted"
+      }
+    },
+    {
+      "id": "ref.en.org-data-owner",
+      "type": "policy",
+      "name": "数据认责与 Owner 机制",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.en.org-digital-talent",
+      "type": "policy",
+      "name": "数字人才培养机制",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.en.gov-roi",
+      "type": "policy",
+      "name": "场景 ROI 核算与立项治理",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.en.gov-data-assets",
+      "type": "policy",
+      "name": "数据资产治理规则",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.en.cul-adoption",
+      "type": "policy",
+      "name": "用数据说话的决策文化",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.en.cul-review",
+      "type": "policy",
+      "name": "复盘与持续改进",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.skill.executive-interview",
+      "type": "skill",
+      "name": "高层访谈提纲设计",
+      "summary": "设计高层访谈提纲，引导CEO/CDO/业务VP等高管完成战略对齐访谈，识别转型动机、战略诉求与核心痛点",
+      "status": "confirmed",
+      "sortOrder": 1,
+      "attrs": {
+        "phase": "strategy",
+        "domain": "转型战略与顶层规划",
+        "inputs": [
+          "企业基本信息（必需）",
+          "转型背景",
+          "访谈对象"
+        ],
+        "outputs": [
+          "高层访谈提纲（markdown）",
+          "访谈纪要框架（markdown）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.interview-summary",
+      "type": "skill",
+      "name": "高层访谈纪要整理",
+      "summary": "将高管访谈原始笔记整理为结构化的访谈纪要，提炼核心观点、情绪信号、共识分歧",
+      "status": "confirmed",
+      "sortOrder": 2,
+      "attrs": {
+        "phase": "strategy",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.project-charter",
+      "type": "skill",
+      "name": "转型项目立项与章程",
+      "summary": "编制数智化转型项目立项书与项目章程，明确项目范围、治理结构、资源投入、里程碑、风险与成功标准",
+      "status": "confirmed",
+      "sortOrder": 3,
+      "attrs": {
+        "phase": "strategy",
+        "domain": "转型战略与顶层规划",
+        "inputs": [
+          "高层访谈结论（必需）",
+          "转型战略屋（必需）",
+          "企业基本信息（必需）"
+        ],
+        "outputs": [
+          "转型立项书（markdown）",
+          "项目章程（markdown）",
+          "项目启动会材料框架（markdown）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.strategy-alignment",
+      "type": "skill",
+      "name": "转型战略对齐与战略屋",
+      "summary": "梳理企业数智化转型愿景、战略目标与转型路径，对齐高层共识，输出转型战略屋（Strategy House）",
+      "status": "confirmed",
+      "sortOrder": 4,
+      "attrs": {
+        "phase": "strategy",
+        "domain": "转型战略与顶层规划",
+        "inputs": [
+          "企业基本信息（必需）",
+          "高层访谈结论（必需）",
+          "行业对标信息"
+        ],
+        "outputs": [
+          "转型战略屋（Strategy House）（markdown/structured）",
+          "转型共识差距分析（markdown）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.data-asset-audit",
+      "type": "skill",
+      "name": "数据资产盘点",
+      "summary": "全面盘点企业数据资产,评估数据质量、数据流向、数据价值,输出数据资产目录与治理建议",
+      "status": "confirmed",
+      "sortOrder": 5,
+      "attrs": {
+        "phase": "diagnosis",
+        "domain": "数据治理与数据管理",
+        "inputs": [
+          "企业业务架构（必需）",
+          "系统清单（必需）",
+          "数据库/数据平台清单（必需）",
+          "数据管理制度"
+        ],
+        "outputs": [
+          "数据资产盘点报告（markdown）",
+          "数据资产目录（json）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.dcmm-assessment",
+      "type": "skill",
+      "name": "DCMM 数据管理能力成熟度评估",
+      "summary": "依据 GB/T 36073-2025 DCMM 2.0（兼容 2018 版口径）对企业数据管理能力进行系统评估,9 大能力域（含新增数据资产域）逐项定级、5 级成熟度判定、证据清单与差距分析,输出评估报告与贯标改进路线",
+      "status": "confirmed",
+      "sortOrder": 6,
+      "attrs": {
+        "phase": "diagnosis",
+        "domain": "数据治理与数据管理",
+        "inputs": [
+          "企业基本信息（必需）",
+          "数据管理制度与文档（必需）",
+          "系统与数据平台清单（必需）",
+          "访谈与调研记录",
+          "目标等级与评估范围"
+        ],
+        "outputs": [
+          "DCMM 评估报告（markdown）",
+          "能力项评分表（json）",
+          "证据清单（markdown）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.gap-analysis",
+      "type": "skill",
+      "name": "差距分析",
+      "summary": "对比企业数智化现状与目标,识别差距并按影响优先级排序,输出差距清单与闭合建议",
+      "status": "confirmed",
+      "sortOrder": 7,
+      "attrs": {
+        "phase": "diagnosis",
+        "domain": "转型战略与顶层规划",
+        "inputs": [
+          "成熟度评估结果（必需）",
+          "企业战略目标（必需）",
+          "行业标杆信息",
+          "已知痛点"
+        ],
+        "outputs": [
+          "差距分析报告（markdown）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.maturity-assessment",
+      "type": "skill",
+      "name": "成熟度评估",
+      "summary": "对企业数字化/智能化成熟度进行系统评估,输出顶级咨询公司水准的L1-L5分级评分、深度诊断与分阶段改进方案",
+      "status": "confirmed",
+      "sortOrder": 8,
+      "attrs": {
+        "phase": "diagnosis",
+        "domain": "转型战略与顶层规划",
+        "inputs": [
+          "企业基本信息（必需）",
+          "现有系统清单（必需）",
+          "数据资产现状",
+          "组织数字化情况"
+        ],
+        "outputs": [
+          "成熟度评估报告（markdown）",
+          "结构化幻灯片JSON（json）"
+        ],
+        "version": "2.1.0"
+      }
+    },
+    {
+      "id": "ref.skill.readiness-diagnosis",
+      "type": "skill",
+      "name": "AI就绪度诊断",
+      "summary": "评估企业引入AI能力的准备度,从数据、技术、组织、场景四个维度诊断AI落地条件",
+      "status": "confirmed",
+      "sortOrder": 9,
+      "attrs": {
+        "phase": "diagnosis",
+        "domain": "转型战略与顶层规划",
+        "inputs": [
+          "企业基本信息（必需）",
+          "成熟度评估结果",
+          "数据基础设施现状（必需）",
+          "IT基础设施现状",
+          "组织与人才现状"
+        ],
+        "outputs": [
+          "AI就绪度诊断报告（markdown）",
+          "就绪度评分数据（json）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.application-portfolio",
+      "type": "skill",
+      "name": "应用组合优化",
+      "summary": "应用系统组合梳理与优化,盘点现有应用系统、映射业务能力、评估技术债,输出保留/整合/替换/退役决策与优化路线图",
+      "status": "confirmed",
+      "sortOrder": 10,
+      "attrs": {
+        "phase": "design",
+        "domain": "IT 规划与企业架构",
+        "inputs": [
+          "应用系统现状清单（必需）",
+          "企业战略与业务目标（必需）",
+          "业务能力地图"
+        ],
+        "outputs": [
+          "应用组合优化报告（markdown）",
+          "应用组合优化清单（json）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.business-architecture",
+      "type": "skill",
+      "name": "业务架构设计",
+      "summary": "基于诊断结论设计数智化转型业务架构，输出业务能力地图、价值流和业务场景矩阵",
+      "status": "confirmed",
+      "sortOrder": 11,
+      "attrs": {
+        "phase": "design",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.ea-blueprint",
+      "type": "skill",
+      "name": "企业架构蓝图设计",
+      "summary": "企业架构蓝图设计,基于TOGAF方法输出业务/应用/数据/技术四层目标架构、架构原则、现状到目标的演进路径与实施路线图",
+      "status": "confirmed",
+      "sortOrder": 12,
+      "attrs": {
+        "phase": "design",
+        "domain": "IT 规划与企业架构",
+        "inputs": [
+          "企业战略与业务目标（必需）",
+          "架构现状评估（必需）",
+          "架构约束与原则"
+        ],
+        "outputs": [
+          "企业架构蓝图（markdown）",
+          "目标应用清单（json）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.ea-governance",
+      "type": "skill",
+      "name": "企业架构治理设计",
+      "summary": "设计企业架构（EA）治理机制,架构评审委员会与职责、架构原则到评审检查项、合规评审与豁免流程、架构资产库与决策记录、架构度量与改进,输出可落地且与项目 / 采购流程衔接的架构治理方案",
+      "status": "confirmed",
+      "sortOrder": 13,
+      "attrs": {
+        "phase": "design",
+        "domain": "IT 规划与企业架构",
+        "inputs": [
+          "企业架构蓝图与架构原则（必需）",
+          "组织与决策机制现状（必需）",
+          "项目与系统现状（必需）",
+          "架构团队与工具",
+          "治理目标与约束"
+        ],
+        "outputs": [
+          "架构治理方案（markdown）",
+          "架构评审检查单（json）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.process-reengineering",
+      "type": "skill",
+      "name": "业务流程重组与优化设计",
+      "summary": "面向业务流程优化与重组项目,从 As-Is 现状模型与问题清单出发,运用 ESIA / ECRS 等手法开展 To-Be 流程设计,配套组织职责、制度与 SOP 编制、流程 KPI 体系与流程 Owner 治理机制,输出可直接发布执行的流程文件包与试点推广方案",
+      "status": "confirmed",
+      "sortOrder": 14,
+      "attrs": {
+        "phase": "design",
+        "domain": "业务流程与运营",
+        "inputs": [
+          "流程清单与现状模型（必需）",
+          "诊断与差距分析结果（必需）",
+          "战略与变革目标（必需）",
+          "制度与系统现状",
+          "试点范围"
+        ],
+        "outputs": [
+          "流程重组设计方案（markdown）",
+          "流程文件包清单（json）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.roadmap",
+      "type": "skill",
+      "name": "实施路线图规划",
+      "summary": "编制三年分阶段实施路线图，含Phase1筑基、Phase2规模推广、Phase3创新引领",
+      "status": "confirmed",
+      "sortOrder": 15,
+      "attrs": {
+        "phase": "design",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.tech-architecture",
+      "type": "skill",
+      "name": "技术架构设计",
+      "summary": "设计数智化转型技术架构，含云基础设施、技术中台、数据平台、AI平台、集成架构、安全架构",
+      "status": "confirmed",
+      "sortOrder": 16,
+      "attrs": {
+        "phase": "design",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.poc-design",
+      "type": "skill",
+      "name": "POC方案设计与验证",
+      "summary": "为Top3场景设计POC验证方案，含目标/范围/技术方案/团队/周期/验收标准",
+      "status": "confirmed",
+      "sortOrder": 17,
+      "attrs": {
+        "phase": "incubate",
+        "domain": "AI 应用与场景规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.priority-matrix",
+      "type": "skill",
+      "name": "场景优先级排序",
+      "summary": "按价值潜力和实施难度对场景进行优先级排序，构建2×2矩阵",
+      "status": "confirmed",
+      "sortOrder": 18,
+      "attrs": {
+        "phase": "incubate",
+        "domain": "AI 应用与场景规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.scenario-landscape",
+      "type": "skill",
+      "name": "场景全景梳理",
+      "summary": "系统识别数智化/AI应用场景，按业务域分类形成全景清单",
+      "status": "confirmed",
+      "sortOrder": 19,
+      "attrs": {
+        "phase": "incubate",
+        "domain": "AI 应用与场景规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.data-governance",
+      "type": "skill",
+      "name": "数据治理体系建设",
+      "summary": "基于DAMA-DMBOK框架设计数据治理体系：组织、标准、质量、安全、工具、路线",
+      "status": "confirmed",
+      "sortOrder": 20,
+      "attrs": {
+        "phase": "implement",
+        "domain": "数据治理与数据管理",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.org-change",
+      "type": "skill",
+      "name": "组织变革与人才",
+      "summary": "设计数智化转型组织变革方案，含目标架构、岗位JD、人才策略、变革路径、阻力管理",
+      "status": "confirmed",
+      "sortOrder": 21,
+      "attrs": {
+        "phase": "implement",
+        "domain": "组织变革与人才",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.pilot-review",
+      "type": "skill",
+      "name": "试点复盘",
+      "summary": "开展试点项目AAR复盘，评估成果、总结经验、制定推广计划",
+      "status": "confirmed",
+      "sortOrder": 22,
+      "attrs": {
+        "phase": "implement",
+        "domain": "业务流程与运营",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.training",
+      "type": "skill",
+      "name": "培训赋能体系",
+      "summary": "设计分层分类培训体系，含课程体系、培训计划、效果评估",
+      "status": "confirmed",
+      "sortOrder": 23,
+      "attrs": {
+        "phase": "implement",
+        "domain": "组织变革与人才",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.annual-review",
+      "type": "skill",
+      "name": "年度复盘",
+      "summary": "开展年度转型复盘，评估目标达成、总结经验、规划下年度",
+      "status": "confirmed",
+      "sortOrder": 24,
+      "attrs": {
+        "phase": "evolve",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.scaling",
+      "type": "skill",
+      "name": "规模化推广",
+      "summary": "设计成功场景规模化推广方案和持续进化路线",
+      "status": "confirmed",
+      "sortOrder": 25,
+      "attrs": {
+        "phase": "evolve",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.value-measurement",
+      "type": "skill",
+      "name": "价值度量体系",
+      "summary": "设计数智化转型价值度量体系，定义KPI、ROI模型、价值看板",
+      "status": "confirmed",
+      "sortOrder": 26,
+      "attrs": {
+        "phase": "evolve",
+        "domain": "转型战略与顶层规划",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.docx-report-generation",
+      "type": "skill",
+      "name": "咨询报告Word文档生成",
+      "summary": "将咨询报告 markdown 转化为正式 Word（.docx）交付物。平台内按 DeliverableIR 结构撰写报告并导出带标题层级、列表、表格与参考资料的 Word； 外部编码 Agent 可调用 anthropics/skills 的 docx 工具技能（docx-js 工程要点、OOXML 校验、修订 / 批注 / 合并 run 脚本）排版或精修。\n",
+      "status": "confirmed",
+      "sortOrder": 27,
+      "attrs": {
+        "inputs": [
+          "咨询报告内容（必需）",
+          "报告元信息"
+        ],
+        "outputs": [
+          "Word报告（docx）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.ppt-generation",
+      "type": "skill",
+      "name": "咨询汇报PPT生成",
+      "summary": "将数智化咨询报告转化为专业 PPT 演示文稿。平台内按 DeckIR 页型规划「内容大纲 + 页面规划表」并导出可编辑 PPTX； 外部编码 Agent 可调用 anthropics/skills 的 pptx 工具技能（pptxgenjs 结构化 deck + OOXML 校验 / 缩略图 QA）精修， dashi-ppt-skill 网页编辑器为备选路径。\n",
+      "status": "confirmed",
+      "sortOrder": 28,
+      "attrs": {
+        "inputs": [
+          "咨询报告内容（必需）",
+          "PPT需求"
+        ],
+        "outputs": [
+          "PPT内容大纲与页面规划表（markdown）",
+          "PPT演示文稿（pptx）"
+        ],
+        "version": "2.0.0"
+      }
+    },
+    {
+      "id": "ref.skill.project-doc-analyst",
+      "type": "skill",
+      "name": "项目文档分析与生成",
+      "summary": "专家级项目分析与文档生成 Agent。深度阅读整个代码仓库，输出面向人类和 AI 的 \"工程语义资产\"文档套件，涵盖架构设计、技术细节、设计原因、工程思想、 实现思路、技术取舍、复杂专题和架构图。 触发词：分析项目, 生成文档, 项目文档, 代码分析, 分析仓库, 生成项目文档, 分析这个项目, 帮我分析项目, 项目架构分析, 代码仓库分析, 生成技术文档, 项目总览, 架构图, 调用链图, 数据流图, architecture analysis, documentation generator. NOT for: writing single files of code, general Q&A about code snippets, live debugging.\n",
+      "status": "confirmed",
+      "sortOrder": 29,
+      "attrs": {
+        "version": "2.0.1"
+      }
+    },
+    {
+      "id": "ref.skill.skill-creator",
+      "type": "skill",
+      "name": "skill-creator",
+      "summary": "从想法到 Skill 文件的全流程创建器。通过多轮对话帮助用户设计、打磨并生成高质量的 Agent Prompt， 最终输出可直接使用的多平台 Skill 文件（OpenClaw、Claude Code、Cursor、Cline 等）。 Full-cycle Skill creator from idea to file. Helps users design, iterate, and generate production-ready Agent Prompts through multi-turn conversation, then outputs multi-platform Skill files (OpenClaw, Claude Code, Cursor, Cline, etc.). 触发词：生成 skill, 创建 skill, 设计 skill, 新建 skill, skill prompt, agent prompt, system prompt, 生成 agent prompt, 设计 skill prompt, 写个 skill prompt, skill-creator, create skill, design skill, prompt to skill, skill creator, skill builder. NOT for: reviewing existing skills (use skill-review-pro), writing code directly, general chat.\n",
+      "status": "confirmed",
+      "sortOrder": 30,
+      "attrs": {
+        "internal": true,
+        "version": "2.0.1"
+      }
+    },
+    {
+      "id": "ref.skill.skill-reviewer",
+      "type": "skill",
+      "name": "skill-reviewer",
+      "summary": "AI Skill 质量评审系统。通过静态审查对 Skill 进行评分（100分制）， 输出专业的评审报告和改进建议。模块化架构：主控编排 + 类型策略 + 评分模型 + 修复执行。 AI Skill QA System. Evaluates Skills via static analysis, with 100-point scoring, modular architecture with type-aware policies. 触发词：评审 skill, 测评 skill, skill 评分, skill 质量检查, 审查 skill, 改进 skill, 完善技能, 验证修复意见, 稳定性测试, benchmark, review skill, evaluate skill, improve skill, validate fix, skill quality.\n",
+      "status": "confirmed",
+      "sortOrder": 31,
+      "attrs": {
+        "internal": true,
+        "version": "2.0.1"
+      }
+    },
+    {
+      "id": "ref.skill.xlsx-report-generation",
+      "type": "skill",
+      "name": "评估表与数据表Excel生成",
+      "summary": "将评估结论、差距清单、路线图等结构化数据生成为 Excel（.xlsx）工作簿。平台内按「表格 → 工作表」规则撰写 markdown 表格或输出评估结论并导出； 外部编码 Agent 可调用 anthropics/skills 的 xlsx 工具技能（openpyxl 工程要点、公式重算 recalc.py、OOXML 校验）制作带公式与格式的评估表。\n",
+      "status": "confirmed",
+      "sortOrder": 32,
+      "attrs": {
+        "inputs": [
+          "结构化数据（必需）",
+          "工作簿需求"
+        ],
+        "outputs": [
+          "Excel工作簿（xlsx）"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "ref.view.dcmm-report",
+      "type": "deliverable",
+      "name": "DCMM 评估报告（8 域 × 等级 × 证据）",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "diagnosis"
+      }
+    },
+    {
+      "id": "ref.view.capability-heatmap",
+      "type": "deliverable",
+      "name": "能力热力图",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "diagnosis"
+      }
+    },
+    {
+      "id": "ref.view.problem-priority",
+      "type": "deliverable",
+      "name": "评估优先级矩阵（成效影响 × 实施难度）",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "diagnosis"
+      }
+    },
+    {
+      "id": "ref.view.data-asset-map",
+      "type": "deliverable",
+      "name": "数据资产地图与系统主题域映射",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "diagnosis"
+      }
+    },
+    {
+      "id": "ref.view.target-blueprint",
+      "type": "deliverable",
+      "name": "目标能力蓝图",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "design"
+      }
+    },
+    {
+      "id": "ref.view.enabler-blueprint",
+      "type": "deliverable",
+      "name": "解决方案蓝图（应用 / 数据 / 流程 / 组织 / 治理）",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "design"
+      }
+    },
+    {
+      "id": "ref.view.scenario-roi-roadmap",
+      "type": "deliverable",
+      "name": "场景组合与 ROI 测算、三年路线图",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "design"
+      }
+    },
+    {
+      "id": "ref.view.scene-design",
+      "type": "deliverable",
+      "name": "场景方案 / 数据治理方案 / 流程与组织设计 / 培训方案",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "implement"
+      }
+    },
+    {
+      "id": "ref.view.kpi-dashboard",
+      "type": "deliverable",
+      "name": "指标看板、DCMM 再评估、转型图季度复盘",
+      "status": "confirmed",
+      "attrs": {
+        "stage": "evolve"
+      }
+    },
+    {
+      "id": "ref.method.dcmm-assessment",
+      "type": "method",
+      "name": "DCMM 评估方法",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.method.gap-analysis",
+      "type": "method",
+      "name": "差距分析",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.method.priority-matrix",
+      "type": "method",
+      "name": "优先级矩阵",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.method.value-measurement",
+      "type": "method",
+      "name": "价值度量",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.method.roadmap",
+      "type": "method",
+      "name": "路线图规划",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.method.data-asset-audit",
+      "type": "method",
+      "name": "数据资产盘点",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.method.readiness-diagnosis",
+      "type": "method",
+      "name": "就绪度诊断",
+      "status": "confirmed",
+      "attrs": {}
+    },
+    {
+      "id": "ref.driver.regulation",
+      "type": "driver",
+      "name": "数据与 AI 监管要求趋严",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "external",
+        "direction": "threat",
+        "source": "数据安全法 / 生成式 AI 服务管理暂行办法"
+      }
+    },
+    {
+      "id": "ref.driver.market",
+      "type": "driver",
+      "name": "行业数字化竞争与降本增效压力",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "external",
+        "direction": "opportunity",
+        "source": "交通强国建设纲要 / 数字交通发展规划"
+      }
+    },
+    {
+      "id": "ref.stakeholder.regulator",
+      "type": "stakeholder",
+      "name": "行业与数据监管机构",
+      "status": "confirmed",
+      "attrs": {
+        "category": "regulator",
+        "concerns": [
+          "数据安全与生成式 AI 合规"
+        ],
+        "influence": "high"
+      }
+    },
+    {
+      "id": "ref.stakeholder.executive",
+      "type": "stakeholder",
+      "name": "集团经营层",
+      "status": "confirmed",
+      "attrs": {
+        "category": "internal",
+        "concerns": [
+          "投资回报",
+          "降本增效"
+        ],
+        "influence": "high"
+      }
+    },
+    {
+      "id": "ref.principle.value-first",
+      "type": "principle",
+      "name": "价值牵引：技术投入必须锚定业务 KPI",
+      "status": "confirmed",
+      "attrs": {
+        "statement": "任何举措立项前须明确所贡献的成效、度量指标与 ROI 模型",
+        "source": "TOGAF 10 实施治理"
+      }
+    },
+    {
+      "id": "ref.principle.data-asset",
+      "type": "principle",
+      "name": "数据即资产",
+      "status": "confirmed",
+      "attrs": {
+        "statement": "数据按资产管理：有 Owner、有标准、有质量度量、可入表",
+        "source": "GB/T 36073-2018 DCMM"
+      }
+    },
+    {
+      "id": "ref.principle.compliance-by-design",
+      "type": "principle",
+      "name": "合规内嵌",
+      "status": "confirmed",
+      "attrs": {
+        "statement": "分类分级、个人信息保护与生成式 AI 备案要求内嵌到应用设计",
+        "source": "GB/T 45654-2025"
+      }
+    },
+    {
+      "id": "ref.obl.data-security-law",
+      "type": "obligation",
+      "name": "《数据安全法》",
+      "status": "confirmed",
+      "attrs": {
+        "issuer": "全国人大常委会",
+        "effectiveDate": "2021-09-01",
+        "scope": "全部数据活动"
+      }
+    },
+    {
+      "id": "ref.obl.pipl",
+      "type": "obligation",
+      "name": "《个人信息保护法》",
+      "status": "confirmed",
+      "attrs": {
+        "issuer": "全国人大常委会",
+        "effectiveDate": "2021-11-01",
+        "scope": "个人信息处理"
+      }
+    },
+    {
+      "id": "ref.obl.genai",
+      "type": "obligation",
+      "name": "《生成式人工智能服务管理暂行办法》",
+      "status": "confirmed",
+      "attrs": {
+        "issuer": "国家网信办等七部门",
+        "effectiveDate": "2023-08-15",
+        "scope": "生成式 AI 服务"
+      }
+    },
+    {
+      "id": "ref.obl.dcmm",
+      "type": "obligation",
+      "name": "GB/T 36073-2018 数据管理能力成熟度评估模型",
+      "status": "confirmed",
+      "attrs": {
+        "issuer": "国家标准委",
+        "effectiveDate": "2018-03-15",
+        "scope": "数据管理"
+      }
+    },
+    {
+      "id": "ref.policy.classification",
+      "type": "policy",
+      "name": "数据分类分级与共享审批机制",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.policy.genai-review",
+      "type": "policy",
+      "name": "生成式 AI 备案与人工复核机制",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "mechanism",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.policy.dcmm",
+      "type": "policy",
+      "name": "数据管理能力成熟度评估与改进制度",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "policy",
+        "status": "active"
+      }
+    },
+    {
+      "id": "ref.a.digital-maturity",
+      "type": "assessment",
+      "name": "数字化能力现状评估",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "current-state",
+        "severity": "medium",
+        "symptom": "能力成熟度与数据管理水平不清"
+      }
+    },
+    {
+      "id": "ref.a.value-gap",
+      "type": "assessment",
+      "name": "价值量化差距评估",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "gap",
+        "severity": "high",
+        "symptom": "技术投入与业务 KPI 关系不清"
+      }
+    },
+    {
+      "id": "ref.a.data-compliance",
+      "type": "assessment",
+      "name": "数据合规评估",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "compliance",
+        "severity": "high",
+        "symptom": "分类分级与共享审批缺失"
+      }
+    },
+    {
+      "id": "ref.a.ai-opportunity",
+      "type": "assessment",
+      "name": "AI 应用机会评估",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "opportunity",
+        "severity": "medium",
+        "symptom": "场景可复制性未评估"
+      }
+    },
+    {
+      "id": "ref.cap.value-measurement",
+      "type": "capability",
+      "name": "价值度量与 ROI 核算能力",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据与智能",
+        "l2": "价值管理"
+      },
+      "maturity": {
+        "model": "capability",
+        "current": 2,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.cap.data-ops",
+      "type": "capability",
+      "name": "数据运营能力",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "数据与智能",
+        "l2": "数据运营"
+      },
+      "maturity": {
+        "model": "capability",
+        "current": 2,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.cap.investment-mgmt",
+      "type": "capability",
+      "name": "投资管理能力",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "投资决策与管理",
+        "l2": "投资管理"
+      },
+      "maturity": {
+        "model": "capability",
+        "current": 2,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.cap.toll-audit",
+      "type": "capability",
+      "name": "收费与稽核能力",
+      "status": "confirmed",
+      "attrs": {
+        "l1": "路网运营管理",
+        "l2": "收费稽核"
+      },
+      "maturity": {
+        "model": "capability",
+        "current": 3,
+        "target": 4
+      }
+    },
+    {
+      "id": "ref.vs.operations",
+      "type": "value_stream",
+      "name": "路网运营价值流",
+      "status": "confirmed",
+      "attrs": {
+        "stages": [
+          "监测",
+          "研判",
+          "处置",
+          "复盘"
+        ],
+        "trigger": "路网事件或计划任务",
+        "endCondition": "事件闭环并形成复盘"
+      }
+    },
+    {
+      "id": "ref.vs.investment",
+      "type": "value_stream",
+      "name": "投资建设价值流",
+      "status": "confirmed",
+      "attrs": {
+        "stages": [
+          "可研",
+          "建设",
+          "移交",
+          "后评价"
+        ],
+        "trigger": "投资机会",
+        "endCondition": "后评价结论反哺决策模型"
+      }
+    },
+    {
+      "id": "ref.scene.audit",
+      "type": "scenario",
+      "name": "智能稽核场景",
+      "status": "confirmed",
+      "attrs": {
+        "roles": [
+          "稽核员",
+          "收费管理中心"
+        ],
+        "inputs": [
+          "通行流水",
+          "车辆画像"
+        ],
+        "outputs": [
+          "稽核工单",
+          "追缴清单"
+        ]
+      }
+    },
+    {
+      "id": "ref.scene.maintenance",
+      "type": "scenario",
+      "name": "预防性养护决策场景",
+      "status": "confirmed",
+      "attrs": {
+        "roles": [
+          "养护工程师",
+          "养护部"
+        ],
+        "inputs": [
+          "检测数据",
+          "费用数据"
+        ],
+        "outputs": [
+          "养护计划"
+        ]
+      }
+    },
+    {
+      "id": "ref.bo.section",
+      "type": "business_object",
+      "name": "路段与站点",
+      "status": "confirmed",
+      "attrs": {
+        "category": "master",
+        "isMaster": true
+      }
+    },
+    {
+      "id": "ref.bo.transaction",
+      "type": "business_object",
+      "name": "通行交易",
+      "status": "confirmed",
+      "attrs": {
+        "category": "transaction"
+      }
+    },
+    {
+      "id": "ref.bo.asset",
+      "type": "business_object",
+      "name": "资产台账",
+      "status": "confirmed",
+      "attrs": {
+        "category": "master",
+        "isMaster": true
+      }
+    },
+    {
+      "id": "ref.data.section",
+      "type": "data",
+      "name": "路段站点主数据",
+      "status": "confirmed",
+      "attrs": {
+        "category": "master",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "ref.data.transaction",
+      "type": "data",
+      "name": "通行交易流水数据",
+      "status": "confirmed",
+      "attrs": {
+        "category": "business",
+        "isPersonal": true,
+        "classification": "important",
+        "sharingScope": "internal"
+      }
+    },
+    {
+      "id": "ref.data.asset",
+      "type": "data",
+      "name": "资产台账数据",
+      "status": "confirmed",
+      "attrs": {
+        "category": "master",
+        "classification": "general",
+        "sharingScope": "group"
+      }
+    },
+    {
+      "id": "ref.app.toll",
+      "type": "application",
+      "name": "联网收费系统",
+      "status": "confirmed",
+      "attrs": {
+        "kind": "system",
+        "aiRisk": "none"
+      }
+    },
+    {
+      "id": "ref.org.group",
+      "type": "organization_unit",
+      "name": "集团总部",
+      "status": "confirmed",
+      "attrs": {
+        "level": "group"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "ref.intent.cost-efficiency",
+      "to": "ref.outcome.maintenance-cost",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.cost-efficiency",
+      "to": "ref.outcome.op-efficiency",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.investment-return",
+      "to": "ref.outcome.capex-control",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.investment-return",
+      "to": "ref.outcome.toll-integrity",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.safety-resilience",
+      "to": "ref.outcome.safety",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.service-experience",
+      "to": "ref.outcome.traveler-experience",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.service-experience",
+      "to": "ref.outcome.derived-revenue",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.business-innovation",
+      "to": "ref.outcome.derived-revenue",
+      "type": "intends"
+    },
+    {
+      "from": "ref.intent.compliance",
+      "to": "ref.outcome.group-control",
+      "type": "intends"
+    },
+    {
+      "from": "ref.outcome.toll-integrity",
+      "to": "ref.ind.toll-leak-rate",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.toll-integrity",
+      "to": "ref.ind.audit-recovery",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.toll-integrity",
+      "to": "ref.ind.audit-hit-rate",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.maintenance-cost",
+      "to": "ref.ind.maintenance-cost-per-km",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.maintenance-cost",
+      "to": "ref.ind.preventive-ratio",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.maintenance-cost",
+      "to": "ref.ind.decision-time",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.capex-control",
+      "to": "ref.ind.invest-deviation",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.capex-control",
+      "to": "ref.ind.change-ratio",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.capex-control",
+      "to": "ref.ind.settlement-duration",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.safety",
+      "to": "ref.ind.accident-rate",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.safety",
+      "to": "ref.ind.emergency-response",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.safety",
+      "to": "ref.ind.hazard-closure",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.op-efficiency",
+      "to": "ref.ind.process-cycle",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.op-efficiency",
+      "to": "ref.ind.manual-report",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.traveler-experience",
+      "to": "ref.ind.satisfaction",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.traveler-experience",
+      "to": "ref.ind.travel-time",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.derived-revenue",
+      "to": "ref.ind.data-revenue",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.derived-revenue",
+      "to": "ref.ind.asset-usage",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.group-control",
+      "to": "ref.ind.consolidation",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.outcome.group-control",
+      "to": "ref.ind.owner-coverage",
+      "type": "measured_by"
+    },
+    {
+      "from": "ref.method.dcmm-assessment",
+      "to": "ref.view.dcmm-report",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.readiness-diagnosis",
+      "to": "ref.view.capability-heatmap",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.priority-matrix",
+      "to": "ref.view.problem-priority",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.gap-analysis",
+      "to": "ref.view.problem-priority",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.data-asset-audit",
+      "to": "ref.view.data-asset-map",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.gap-analysis",
+      "to": "ref.view.target-blueprint",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.value-measurement",
+      "to": "ref.view.scenario-roi-roadmap",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.roadmap",
+      "to": "ref.view.scenario-roi-roadmap",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.value-measurement",
+      "to": "ref.view.kpi-dashboard",
+      "type": "guides"
+    },
+    {
+      "from": "ref.method.dcmm-assessment",
+      "to": "ref.skill.maturity-assessment",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.dcmm-assessment",
+      "to": "ref.skill.dcmm-assessment",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.gap-analysis",
+      "to": "ref.skill.gap-analysis",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.priority-matrix",
+      "to": "ref.skill.priority-matrix",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.value-measurement",
+      "to": "ref.skill.value-measurement",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.roadmap",
+      "to": "ref.skill.roadmap",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.data-asset-audit",
+      "to": "ref.skill.data-asset-audit",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.method.readiness-diagnosis",
+      "to": "ref.skill.readiness-diagnosis",
+      "type": "implemented_by"
+    },
+    {
+      "from": "ref.stakeholder.regulator",
+      "to": "ref.driver.regulation",
+      "type": "concerns"
+    },
+    {
+      "from": "ref.stakeholder.executive",
+      "to": "ref.driver.market",
+      "type": "concerns"
+    },
+    {
+      "from": "ref.driver.regulation",
+      "to": "ref.a.data-compliance",
+      "type": "triggers"
+    },
+    {
+      "from": "ref.driver.market",
+      "to": "ref.a.digital-maturity",
+      "type": "triggers"
+    },
+    {
+      "from": "ref.driver.market",
+      "to": "ref.a.value-gap",
+      "type": "triggers"
+    },
+    {
+      "from": "ref.driver.market",
+      "to": "ref.a.ai-opportunity",
+      "type": "triggers"
+    },
+    {
+      "from": "ref.a.value-gap",
+      "to": "ref.cap.value-measurement",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "ref.a.digital-maturity",
+      "to": "ref.cap.data-ops",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "ref.a.data-compliance",
+      "to": "ref.en.data-security",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "ref.a.ai-opportunity",
+      "to": "ref.cap.data-ops",
+      "type": "identifies_gap"
+    },
+    {
+      "from": "ref.intent.cost-efficiency",
+      "to": "ref.a.digital-maturity",
+      "type": "based_on"
+    },
+    {
+      "from": "ref.intent.investment-return",
+      "to": "ref.a.value-gap",
+      "type": "based_on"
+    },
+    {
+      "from": "ref.intent.safety-resilience",
+      "to": "ref.a.digital-maturity",
+      "type": "based_on"
+    },
+    {
+      "from": "ref.intent.service-experience",
+      "to": "ref.a.ai-opportunity",
+      "type": "based_on"
+    },
+    {
+      "from": "ref.intent.business-innovation",
+      "to": "ref.a.ai-opportunity",
+      "type": "based_on"
+    },
+    {
+      "from": "ref.intent.compliance",
+      "to": "ref.a.data-compliance",
+      "type": "based_on"
+    },
+    {
+      "from": "ref.intent.cost-efficiency",
+      "to": "ref.cap.data-ops",
+      "type": "requires"
+    },
+    {
+      "from": "ref.intent.investment-return",
+      "to": "ref.cap.value-measurement",
+      "type": "requires"
+    },
+    {
+      "from": "ref.intent.investment-return",
+      "to": "ref.cap.investment-mgmt",
+      "type": "requires"
+    },
+    {
+      "from": "ref.intent.compliance",
+      "to": "ref.en.data-security",
+      "type": "requires"
+    },
+    {
+      "from": "ref.principle.value-first",
+      "to": "ref.intent.investment-return",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.principle.data-asset",
+      "to": "ref.intent.cost-efficiency",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.principle.compliance-by-design",
+      "to": "ref.intent.compliance",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.policy.classification",
+      "to": "ref.obl.data-security-law",
+      "type": "satisfies"
+    },
+    {
+      "from": "ref.policy.classification",
+      "to": "ref.obl.pipl",
+      "type": "satisfies"
+    },
+    {
+      "from": "ref.policy.genai-review",
+      "to": "ref.obl.genai",
+      "type": "satisfies"
+    },
+    {
+      "from": "ref.policy.dcmm",
+      "to": "ref.obl.dcmm",
+      "type": "satisfies"
+    },
+    {
+      "from": "ref.policy.classification",
+      "to": "ref.data.transaction",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.policy.genai-review",
+      "to": "ref.cap.data-ops",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.obl.data-security-law",
+      "to": "ref.data.transaction",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.obl.genai",
+      "to": "ref.en.tech-ai-platform",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.obl.dcmm",
+      "to": "ref.en.data-governance",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.cap.data-ops",
+      "to": "ref.outcome.op-efficiency",
+      "type": "supports"
+    },
+    {
+      "from": "ref.cap.investment-mgmt",
+      "to": "ref.outcome.capex-control",
+      "type": "supports"
+    },
+    {
+      "from": "ref.cap.toll-audit",
+      "to": "ref.outcome.toll-integrity",
+      "type": "supports"
+    },
+    {
+      "from": "ref.cap.value-measurement",
+      "to": "ref.outcome.group-control",
+      "type": "supports"
+    },
+    {
+      "from": "ref.cap.data-ops",
+      "to": "ref.en.proc-data-ops",
+      "type": "realized_by"
+    },
+    {
+      "from": "ref.cap.investment-mgmt",
+      "to": "ref.en.proc-investment",
+      "type": "realized_by"
+    },
+    {
+      "from": "ref.cap.toll-audit",
+      "to": "ref.app.toll",
+      "type": "depends_on"
+    },
+    {
+      "from": "ref.cap.data-ops",
+      "to": "ref.en.tech-ai-platform",
+      "type": "depends_on"
+    },
+    {
+      "from": "ref.cap.data-ops",
+      "to": "ref.en.data-strategy",
+      "type": "depends_on"
+    },
+    {
+      "from": "ref.vs.operations",
+      "to": "ref.cap.toll-audit",
+      "type": "includes_capability"
+    },
+    {
+      "from": "ref.vs.investment",
+      "to": "ref.cap.investment-mgmt",
+      "type": "includes_capability"
+    },
+    {
+      "from": "ref.scene.audit",
+      "to": "ref.cap.toll-audit",
+      "type": "uses_capability"
+    },
+    {
+      "from": "ref.scene.maintenance",
+      "to": "ref.cap.data-ops",
+      "type": "uses_capability"
+    },
+    {
+      "from": "ref.cap.toll-audit",
+      "to": "ref.bo.transaction",
+      "type": "uses_object"
+    },
+    {
+      "from": "ref.scene.audit",
+      "to": "ref.bo.transaction",
+      "type": "uses_object"
+    },
+    {
+      "from": "ref.en.proc-data-ops",
+      "to": "ref.bo.transaction",
+      "type": "uses_object"
+    },
+    {
+      "from": "ref.cap.investment-mgmt",
+      "to": "ref.bo.asset",
+      "type": "uses_object"
+    },
+    {
+      "from": "ref.bo.section",
+      "to": "ref.data.section",
+      "type": "materialized_as"
+    },
+    {
+      "from": "ref.bo.transaction",
+      "to": "ref.data.transaction",
+      "type": "materialized_as"
+    },
+    {
+      "from": "ref.bo.asset",
+      "to": "ref.data.asset",
+      "type": "materialized_as"
+    },
+    {
+      "from": "ref.en.proc-data-ops",
+      "to": "ref.data.transaction",
+      "type": "uses_data"
+    },
+    {
+      "from": "ref.en.proc-investment",
+      "to": "ref.data.asset",
+      "type": "uses_data"
+    },
+    {
+      "from": "ref.app.toll",
+      "to": "ref.en.proc-data-ops",
+      "type": "supports_process"
+    },
+    {
+      "from": "ref.app.toll",
+      "to": "ref.data.transaction",
+      "type": "uses_data"
+    },
+    {
+      "from": "ref.en.tech-ai-platform",
+      "to": "ref.data.transaction",
+      "type": "uses_data"
+    },
+    {
+      "from": "ref.org.group",
+      "to": "ref.cap.data-ops",
+      "type": "responsible_for"
+    },
+    {
+      "from": "ref.org.group",
+      "to": "ref.cap.investment-mgmt",
+      "type": "responsible_for"
+    },
+    {
+      "from": "ref.ind.lead-roi",
+      "to": "ref.cap.value-measurement",
+      "type": "measures"
+    },
+    {
+      "from": "ref.ind.lead-dcmm",
+      "to": "ref.en.data-governance",
+      "type": "measures"
+    },
+    {
+      "from": "ref.ind.lead-dcmm",
+      "to": "ref.cap.data-ops",
+      "type": "measures"
+    },
+    {
+      "from": "ref.en.tech-architecture",
+      "to": "ref.en.tech-ai-platform",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.en.tech-architecture",
+      "to": "ref.app.toll",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.en.tech-architecture",
+      "to": "ref.en.cloud-infra",
+      "type": "constrains"
+    },
+    {
+      "from": "ref.org.group",
+      "to": "ref.en.tech-architecture",
+      "type": "responsible_for"
+    },
+    {
+      "from": "ref.en.tech-ai-platform",
+      "to": "ref.en.cloud-infra",
+      "type": "deployed_on"
+    },
+    {
+      "from": "ref.app.toll",
+      "to": "ref.en.cloud-infra",
+      "type": "deployed_on"
+    },
+    {
+      "from": "ref.view.dcmm-report",
+      "to": "ref.a.digital-maturity",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.dcmm-report",
+      "to": "ref.ind.lead-dcmm",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.dcmm-report",
+      "to": "ref.ind.lead-quality",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.dcmm-report",
+      "to": "ref.ind.lead-standards",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-strategy",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-governance",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-architecture",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-application",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-security",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-quality",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-standards",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.en.data-lifecycle",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.capability-heatmap",
+      "to": "ref.ind.owner-coverage",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.problem-priority",
+      "to": "ref.a.value-gap",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.problem-priority",
+      "to": "ref.a.data-compliance",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.problem-priority",
+      "to": "ref.a.ai-opportunity",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.data-asset-map",
+      "to": "ref.data.section",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.data-asset-map",
+      "to": "ref.data.transaction",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.data-asset-map",
+      "to": "ref.data.asset",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.data-asset-map",
+      "to": "ref.en.data-architecture",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.data-asset-map",
+      "to": "ref.ind.asset-usage",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-strategy",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-governance",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-architecture",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-application",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-security",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-quality",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-standards",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.en.data-lifecycle",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.cap.value-measurement",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.cap.data-ops",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.cap.investment-mgmt",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.cap.toll-audit",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.target-blueprint",
+      "to": "ref.ind.owner-coverage",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.en.tech-ai-platform",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.app.toll",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.en.cloud-infra",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.data.section",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.data.transaction",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.data.asset",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.enabler-blueprint",
+      "to": "ref.en.data-architecture",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scenario-roi-roadmap",
+      "to": "ref.ind.lead-roi",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scenario-roi-roadmap",
+      "to": "ref.ind.lead-scenes",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scenario-roi-roadmap",
+      "to": "ref.ind.data-revenue",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scenario-roi-roadmap",
+      "to": "ref.en.tech-ai-platform",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scene-design",
+      "to": "ref.en.tech-ai-platform",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scene-design",
+      "to": "ref.app.toll",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scene-design",
+      "to": "ref.data.transaction",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scene-design",
+      "to": "ref.data.section",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.scene-design",
+      "to": "ref.en.data-governance",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.ind.lead-dcmm",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.ind.lead-quality",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.ind.lead-standards",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.ind.lead-scenes",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.ind.lead-adoption",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.ind.lead-roi",
+      "type": "specifies"
+    },
+    {
+      "from": "ref.view.kpi-dashboard",
+      "to": "ref.a.digital-maturity",
+      "type": "specifies"
+    }
+  ]
+}

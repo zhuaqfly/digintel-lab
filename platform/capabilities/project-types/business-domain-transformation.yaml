@@ -1,0 +1,80 @@
+# ProjectType · 项目类型定义
+# 「业务领域变革实施」 = 转型战略与顶层规划（主题） × 实施落地型（形态）
+# 顶层规划完成后，按业务领域（供应链 / 营销 / 研发等）拆分推进变革；速赢项目在顶层规划阶段定义，本类型不再识别速赢
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: business-domain-transformation
+name: 业务领域变革实施
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: transformation-strategy              # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：流程变革、数据基础、企业架构
+  - business-process
+  - data-governance
+  - it-planning
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: implementation
+
+# ── 生命周期模板（实施交付型 M → I → D → L）──────────────────
+lifecycle_template_id:
+  id: implementation-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向已完成数智化转型顶层规划的企业：依据顶层蓝图选定一个业务领域（如供应链、营销、研发），
+  完成领域现状与差距诊断、变革机会识别、领域变革蓝图与实施方案设计、变革落地验证与试点推广。
+  通常不含集团级平台建设。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 变革管理顾问,   count: 1, responsibilities: [变革蓝图, 实施方案] }
+  - { role: 业务架构师,     count: 1, responsibilities: [领域蓝图, 流程设计] }
+  - { role: 业务分析顾问,   count: 1, responsibilities: [现状诊断, 落地验证] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  domain-current-state-diagnosis:  { name: 领域现状诊断,     process_agent: diagnosis-agent, skill_hints: [gap-analysis] }
+  change-opportunity-identification: { name: 变革机会识别,   process_agent: top-level-design-agent, skill_hints: [business-architecture] }
+  domain-blueprint-design:         { name: 领域变革蓝图设计, process_agent: top-level-design-agent,       skill_hints: [business-architecture] }
+  change-solution-design:          { name: 变革方案设计,     process_agent: top-level-design-agent,       skill_hints: [roadmap] }
+  change-validation:               { name: 变革落地验证,     process_agent: delivery-agent,     skill_hints: [pilot-review] }
+  rollout-planning:                { name: 试点推广计划,     process_agent: delivery-agent,     skill_hints: [scaling] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - domain-current-state-diagnosis
+      - change-opportunity-identification
+      - gap-analysis
+    expected_deliverables:
+      - 领域现状评估
+      - 变革机会清单
+  design:
+    default_activities:
+      - domain-blueprint-design
+      - change-solution-design
+      - roadmap-design
+    expected_deliverables:
+      - 领域变革蓝图
+      - 变革实施方案
+  deliver:
+    default_activities:
+      - change-validation
+      - rollout-planning
+      - pilot-review
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - 变革落地验证报告
+      - 试点推广计划
+
+status: active
+version: 1.0.0

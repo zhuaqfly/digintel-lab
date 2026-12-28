@@ -1,0 +1,51 @@
+# pilot-review 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：业务领域变革实施 / 业务流程优化与重组 / 转型长期顾问的「试点复盘 / 变革落地验证」活动
+skill: pilot-review
+cases:
+  - name: 业务领域变革试点 AAR 复盘
+    input: |
+      请对某企业供应链领域变革的试点项目开展复盘。试点范围：1 个仓库的智能补货试点，周期 3 个月。
+      目标：库存周转天数从 45 天降到 35 天，缺货率从 8% 降到 3%。实际结果：库存周转天数 38 天，缺货率 5%。
+      过程情况：试点前两个月数据接入延迟，第三个月才稳定；仓库员工对系统建议采纳率从 30% 上升到 65%。
+    must_include: [KPI]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 复盘遵循 AAR 四步框架（回顾目标、评估结果、分析原因、总结经验）
+        weight: 3
+      - criterion: KPI 达成情况以目标与实际对比呈现，数据与输入一致，未夸大成果
+        weight: 3
+      - criterion: 根因分析深入到数据接入与用户采纳两类问题，而非停留在现象
+        weight: 2
+      - criterion: 输出经验沉淀、风险更新、推广建议与带责任人的 Action Items
+        weight: 2
+
+  - name: 业务流程优化项目的试点复盘
+    input: |
+      请对"订单审批流程优化"试点进行复盘。目标：审批周期从 5 天缩短到 1 天，人工干预率低于 10%。
+      实际：平均周期 2 天，人工干预率 22%。原因：信用规则覆盖了 70% 的订单，其余仍需人工；部分审批人未按新流程操作。
+    must_include: [KPI]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 目标与实际对比清晰，对未达标项如实说明
+        weight: 3
+      - criterion: 根因分析区分规则覆盖不足与执行不到位两类原因，并对应改进措施
+        weight: 3
+      - criterion: 推广建议基于试点证据，给出推广前需完成的条件
+        weight: 2
+      - criterion: 复盘包含可跟踪的 Action Items
+        weight: 2
+
+  - name: 试点未达预期时的复盘
+    input: |
+      某 AI 质检试点 8 周后漏检率仅从 5% 降到 4.8%，远未达到 2% 的目标，项目组士气低落。请开展复盘并给出推广建议。
+    must_include: [推广]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 复盘客观呈现未达标事实，未粉饰结果
+        weight: 3
+      - criterion: 根因分析给出可能原因（样本、设备、方案选择等）与验证方法
+        weight: 3
+      - criterion: 推广建议谨慎，给出继续 / 调整 / 暂停的明确判断与条件
+        weight: 2
+      - criterion: 总结的教训对后续试点有实际参考价值
+        weight: 2

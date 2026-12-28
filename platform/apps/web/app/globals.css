@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #1d4ed8;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+@layer base {
+  /* 表头文字都很短，默认不折行；单元格按列需要加 whitespace-nowrap（长文本列保持可折行） */
+  th {
+    white-space: nowrap;
+  }
+}
+
+/* 组件类放在 components 层：工具类（w-auto / px-2 / text-xs 等）可按需覆盖默认尺寸 */
+@layer components {
+  /* 按钮：统一形状与尺寸，仅按语义区分颜色 */
+  .btn {
+    @apply inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  /* 表格行内的小号按钮 */
+  .btn-sm {
+    @apply px-2 py-1 text-xs;
+  }
+  /* 主操作：新建 / 保存 / 查询 / 推荐发布 */
+  .btn-primary {
+    @apply bg-blue-700 text-white hover:bg-blue-800;
+  }
+  /* 推进到全量：直接全量 / 灰度转全量 */
+  .btn-success {
+    @apply bg-emerald-600 text-white hover:bg-emerald-700;
+  }
+  /* 次要操作：刷新 / 取消 / 查看 / 测试 */
+  .btn-ghost {
+    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+  }
+  /* 回退类操作：回滚 */
+  .btn-warning {
+    @apply border border-amber-300 bg-white text-amber-700 hover:bg-amber-50;
+  }
+  /* 破坏性操作：停用 / 驳回 / 跳过 */
+  .btn-danger {
+    @apply border border-red-300 bg-white text-red-600 hover:bg-red-50;
+  }
+
+  /* 表单控件：默认占满所在列（表单栅格内使用） */
+  .input {
+    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+  }
+  .select {
+    @apply w-full appearance-none rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 1rem;
+  }
+  /* 工具栏搜索框：固定宽度，不随容器拉伸 */
+  .search {
+    @apply w-64 max-w-full rounded-md border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 0.5rem center;
+    background-size: 1rem;
+  }
+  /* 工具栏：搜索 / 筛选控件靠左，主操作按钮用 ml-auto 靠右 */
+  .toolbar {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  /* 分段筛选：一组互斥选项，选中项设置 aria-pressed="true" */
+  .segmented {
+    @apply inline-flex flex-wrap items-center rounded-md bg-slate-100 p-0.5 text-xs;
+  }
+  .segmented > button,
+  .segmented > a {
+    @apply rounded px-2.5 py-1 font-medium text-slate-600 transition hover:text-slate-900;
+  }
+  .segmented > button[aria-pressed="true"],
+  .segmented > a[aria-pressed="true"] {
+    @apply bg-white text-slate-900 shadow-sm;
+  }
+  .card {
+    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium text-slate-600;
+  }
+  /* 徽标 / chip：短标签，内部不折行（多个 chip 由容器的 flex-wrap 换行） */
+  .badge {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium;
+  }
+
+  /* 页头：标题 + 一行说明占满整行（不设最大宽度），操作靠右 */
+  .page-title {
+    @apply text-xl font-semibold text-slate-900;
+  }
+  .page-subtitle {
+    @apply mt-0.5 text-sm text-slate-500;
+  }
+  /* 页签内的数量角标：跟在文字后面，选中态用品牌色 */
+  .tab-count {
+    @apply ml-1.5 rounded-full bg-slate-200 px-1.5 text-[10px] font-medium text-slate-500;
+  }
+  .segmented > *[aria-pressed="true"] .tab-count {
+    @apply bg-blue-100 text-blue-700;
+  }
+  /* 数据表格：放在 .card 内（p-2），表头浅灰、行分隔线、悬停高亮 */
+  .table {
+    @apply w-full text-xs;
+  }
+  .table th {
+    @apply px-2 py-1.5 text-left font-medium text-slate-500;
+  }
+  .table td {
+    @apply px-2 py-1.5 align-top text-slate-700;
+  }
+  .table tbody tr {
+    @apply border-t border-slate-100;
+  }
+  .table tbody tr:hover {
+    @apply bg-slate-50;
+  }
+}
+
+/* 咨询旅程轴：轴线上的流动短划（周期 34px，位移一个周期实现无缝循环） */
+.journey-flow {
+  background-image: repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 255, 255, 0.85) 14px 34px);
+  animation: journey-flow 1.6s linear infinite;
+}
+@keyframes journey-flow {
+  to {
+    background-position: 34px 0;
+  }
+}
+/* 纵向旅程（窄视口）的流动短划 */
+.journey-flow-v {
+  background-image: repeating-linear-gradient(180deg, transparent 0 14px, rgba(255, 255, 255, 0.85) 14px 34px);
+  animation: journey-flow-v 1.6s linear infinite;
+}
+@keyframes journey-flow-v {
+  to {
+    background-position: 0 34px;
+  }
+}
+/* 本体模型图 / 企业图谱：转型主线上的流动短划，沿路径方向（起点 → 终点）移动以标示流向；周期 14px（3 短划 + 11 间隔） */
+.flow-dash {
+  stroke-dasharray: 3 11;
+  animation: flow-dash 1.2s linear infinite;
+}
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-flow,
+  .journey-flow-v,
+  .flow-dash {
+    animation: none;
+  }
+}
+
+/* 对话区 Markdown 排版 */
+.prose-chat p {
+  @apply my-2 leading-relaxed;
+}
+.prose-chat h1 {
+  @apply mt-4 mb-2 text-lg font-semibold;
+}
+.prose-chat h2 {
+  @apply mt-4 mb-2 text-base font-semibold;
+}
+.prose-chat h3 {
+  @apply mt-3 mb-1 text-sm font-semibold;
+}
+.prose-chat ul {
+  @apply my-2 list-disc pl-5;
+}
+.prose-chat ol {
+  @apply my-2 list-decimal pl-5;
+}
+.prose-chat li {
+  @apply my-0.5;
+}
+.prose-chat table {
+  @apply my-2 w-full border-collapse text-xs;
+}
+.prose-chat th,
+.prose-chat td {
+  @apply border border-slate-300 px-2 py-1 text-left;
+}
+.prose-chat th {
+  @apply bg-slate-100;
+}
+.prose-chat code {
+  @apply rounded bg-slate-100 px-1 py-0.5 text-xs;
+}
+.prose-chat pre {
+  @apply my-2 overflow-x-auto rounded bg-slate-900 p-3 text-xs text-slate-100;
+}
+.prose-chat pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.prose-chat blockquote {
+  @apply my-2 border-l-4 border-slate-300 pl-3 text-slate-600;
+}

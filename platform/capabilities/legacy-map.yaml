@@ -1,0 +1,73 @@
+# 旧内容目录 → 新类型体系的映射（过渡期配置）
+# 旧 skills/<group>/<slug>/SKILL.md 以目录分组与 frontmatter.domain 标注归属；
+# 新体系以元阶段 key（StageDefinition.key）与专业域 id（CapabilityDomain.id）表达。
+# 当 SKILL.md frontmatter 显式提供 stages / domain 时优先使用，否则按本表推导。
+
+version: 1
+
+# 旧目录分组 → 元阶段（_shared 表示全阶段通用）
+stage_groups:
+  0-strategy: [mobilize]
+  1-diagnosis: [investigate]
+  2-design: [design]
+  3-incubate: [design, validate]
+  4-implement: [deliver]
+  5-evolve: [operate]
+  _shared: []
+
+# 旧 frontmatter.domain → 专业域（shared 表示跨域通用，不归属任何域）
+domains:
+  strategy: transformation-strategy
+  diagnosis: transformation-strategy
+  governance: data-governance
+  scenario: ai-application
+  process: business-process
+  organization: org-change
+  shared: null
+
+# 无 frontmatter.domain 时按目录分组的默认归属
+group_domains:
+  0-strategy: transformation-strategy
+  1-diagnosis: transformation-strategy
+  2-design: transformation-strategy
+  3-incubate: ai-application
+  4-implement: business-process
+  5-evolve: transformation-strategy
+  _shared: null
+
+# 个别 Skill 的显式归属（覆盖以上两条规则），键为 <group>/<slug>
+skill_domains:
+  1-diagnosis/data-asset-audit: data-governance
+  4-implement/data-governance: data-governance
+  4-implement/org-change: org-change
+  4-implement/training: org-change
+
+# 通用活动 skill_hints（方法论能力名）→ 真实 Skill 目录 <group>/<slug>
+skill_aliases:
+  kickoff-agenda: 0-strategy/project-charter
+  stakeholder-analysis: 0-strategy/executive-interview
+  interview-outline: 0-strategy/executive-interview
+  interview-notes: 0-strategy/interview-summary
+  document-analysis: _shared/project-doc-analyst
+  current-state-analysis: 1-diagnosis/maturity-assessment
+  gap-analysis: 1-diagnosis/gap-analysis
+  objective-design: 0-strategy/strategy-alignment
+  prioritization-matrix: 3-incubate/priority-matrix
+  roadmap-design: 2-design/roadmap
+  poc-design: 3-incubate/poc-design
+  retrospective: 4-implement/pilot-review
+  report-generation: _shared/project-doc-analyst
+  value-metrics: 5-evolve/value-measurement
+  business-architecture: 2-design/business-architecture
+  tech-architecture: 2-design/tech-architecture
+  scenario-landscape: 3-incubate/scenario-landscape
+  org-change: 4-implement/org-change
+  training: 4-implement/training
+
+# StageDefinition.process_agent（通用过程 Agent 逻辑名）→ agents/ 下的真实 Agent 目录
+process_agents:
+  mobilize-agent: consulting-workflow
+  investigate-agent: consulting-workflow
+  assess-agent: consulting-workflow
+  design-agent: consulting-workflow
+  deliver-agent: delivery-agent

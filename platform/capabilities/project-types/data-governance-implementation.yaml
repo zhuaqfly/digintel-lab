@@ -1,0 +1,79 @@
+# ProjectType · 项目类型定义
+# 「数据治理落地实施」 = 数据治理（主题） × 实施落地型（形态）
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: data-governance-implementation
+name: 数据治理落地实施
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: data-governance                     # 主主题（唯一）
+secondary_domain_ids:                          # 次要主题：IT 规划（数据平台架构）
+  - it-planning
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: implementation
+
+# ── 生命周期模板（实施交付型 M → I → D → L）──────────────────
+lifecycle_template_id:
+  id: implementation-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围 ─────────────────────────────────────
+typical_scope: >
+  面向已完成数据治理规划的企业：建立数据治理组织与制度，编制数据标准与数据质量规则，
+  落地元数据与主数据管理，选取业务域开展治理试点并复盘推广。通常不含数据平台开发实施
+  （由技术合作伙伴承接）。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 数据治理顾问,   count: 2, responsibilities: [组织制度, 数据标准, 质量规则] }
+  - { role: 数据架构师,     count: 1, responsibilities: [元数据, 主数据, 平台架构] }
+
+# ── 类型专属活动 ─────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  data-asset-audit:        { name: 数据资产盘点,           process_agent: data-governance-agent, skill_hints: [data-asset-audit] }
+  governance-org-setup:    { name: 数据治理组织与制度建立, process_agent: data-governance-agent,    skill_hints: [data-governance] }
+  data-standard-development: { name: 数据标准编制,        process_agent: design-agent,    skill_hints: [] }
+  data-quality-rules:      { name: 数据质量规则设计,       process_agent: data-governance-agent, skill_hints: [data-governance] }
+  metadata-master-data:    { name: 元数据与主数据管理落地, process_agent: data-governance-agent, skill_hints: [data-governance] }
+  governance-pilot:        { name: 治理试点运行与复盘,     process_agent: delivery-agent,  skill_hints: [pilot-review] }
+
+# ── 阶段覆盖 ─────────────────────────────────────────
+stage_overrides:
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - data-asset-audit
+      - gap-analysis
+    expected_deliverables:
+      - 数据资产盘点表
+      - 治理现状与差距清单
+  design:
+    default_activities:
+      - governance-org-setup
+      - data-standard-development
+      - data-quality-rules
+      - roadmap-design
+    expected_deliverables:
+      - 数据治理组织与制度
+      - 数据标准
+      - 数据质量规则
+      - 治理推广计划
+  deliver:
+    default_activities:
+      - metadata-master-data
+      - governance-pilot
+      - implementation-guidance
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - 元数据与主数据管理成果
+      - 试点运行报告
+      - 复盘报告
+
+status: active
+version: 1.0.0

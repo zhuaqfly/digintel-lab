@@ -1,0 +1,50 @@
+# scaling 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 适用项目：AI 试点落地 / 业务领域变革实施 / 转型长期顾问等的「规模化推广 / 试点推广计划」活动
+skill: scaling
+cases:
+  - name: 试点成功后的规模化推广方案
+    input: |
+      某制造企业"设备预测性维护"AI 试点在 1 个车间取得成功（非计划停机减少 30%），计划推广到其他 9 个车间。
+      约束：每个车间需安装传感器（约 6 周安装周期），AI 团队只有 4 人，明年预算 1500 万元。请设计规模化推广方案。
+    must_include: [推广, PDCA]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 推广路径与节奏分阶段（如按车间批次），考虑传感器安装周期与团队容量
+        weight: 3
+      - criterion: 识别推广前提条件（标准化方案、设备数据接口、车间配合），并给出准备清单
+        weight: 3
+      - criterion: 包含能力升级（团队、流程、平台）与持续进化机制（PDCA）
+        weight: 2
+      - criterion: 预算与 1500 万元约束对应，并设置推广效果度量指标
+        weight: 2
+
+  - name: 业务领域变革成果的跨部门推广
+    input: |
+      某企业采购领域变革试点（集中采购与供应商协同平台）在 1 个事业部成功，采购周期缩短 40%。现计划推广到其余 5 个事业部，
+      各事业部采购流程差异较大，部分事业部有抵触情绪。请设计推广方案。
+    must_include: [推广]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 推广方案考虑各事业部流程差异，包含标准化与本地化平衡策略
+        weight: 3
+      - criterion: 针对抵触情绪设计变革管理与沟通机制
+        weight: 3
+      - criterion: 推广节奏分批次、有里程碑与评估点
+        weight: 2
+      - criterion: 设置推广后的持续运营与优化机制
+        weight: 2
+
+  - name: 资源受限时的推广策略
+    input: |
+      某 AI 场景试点成功，但企业预算被削减 50%，核心开发人员 2 人离职。请给出推广策略建议。
+    must_include: [推广]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 推广策略与资源约束匹配（如缩小范围、分批、借助外部力量），而非照搬原计划
+        weight: 3
+      - criterion: 明确取舍与风险，说明对推广目标的影响
+        weight: 3
+      - criterion: 包含团队能力重建或知识沉淀的措施
+        weight: 2
+      - criterion: 给出阶段性评估与调整机制
+        weight: 2

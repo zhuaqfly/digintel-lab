@@ -1,0 +1,44 @@
+# gap-analysis 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+skill: gap-analysis
+cases:
+  - name: 对比行业标杆的差距识别
+    input: 企业已完成成熟度评估（综合 L2，数据维度 L1）。行业标杆企业已实现数据中台与全渠道会员运营。请识别差距并排序。
+    must_include: [现状|当前|基础, 建议|举措|动作|路径]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 差距按类型分类（阻塞型 / 短板型 / 增强型 / 前瞻型）
+        weight: 3
+      - criterion: 差距按影响与紧迫性排出了优先级
+        weight: 3
+      - criterion: 每项差距都给出了闭合建议
+        weight: 2
+      - criterion: 对闭合所需的资源做了估算
+        weight: 2
+
+  - name: 战略目标导向的差距分析
+    input: 企业战略目标是三年内实现数据驱动的经营决策（关键决策 80% 基于数据）。目前报表仍以手工 Excel 汇总为主。请分析差距。
+    must_include: [现状|当前|基础, 建议|举措|动作|路径]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 将战略目标拆解为可衡量的能力要求
+        weight: 3
+      - criterion: 每项差距都能对应到目标能力要求
+        weight: 3
+      - criterion: 差距描述可量化、可验证
+        weight: 2
+      - criterion: 指出了差距之间的依赖关系
+        weight: 2
+
+  - name: 缺少标杆信息时的差距分析
+    input: 企业希望向行业领先水平看齐，但没有可参考的标杆数据。目前客户服务响应时间平均 48 小时。请分析差距。
+    must_include: [建议]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 明确说明了所采用的假设或参考基线
+        weight: 3
+      - criterion: 在无标杆时使用内部基线或通用行业标准替代
+        weight: 3
+      - criterion: 说明了结论的局限性
+        weight: 2
+      - criterion: 给出了获取标杆信息的建议
+        weight: 2

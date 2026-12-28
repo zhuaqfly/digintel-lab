@@ -1,0 +1,56 @@
+# CapabilityDomain · 专业域定义
+# 位置约定：capabilities/project-types/domains/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.1
+# 约束：agent_ids / skill_ids 必须指向 agents/、skills/ 下真实存在的目录（npm run registry:check 校验）
+
+id: transformation-strategy
+name: 转型战略与顶层规划
+name_en: Transformation Strategy & Top-level Planning
+
+description: >
+  覆盖数智化转型战略、顶层设计、三年规划、业务 / 应用 / 数据 / 技术架构蓝图与实施路线图，
+  以及基于 GB/T 43439、IOMM 等模型的成熟度评估。
+
+reference_frameworks:
+  - GB/T 43439
+  - IOMM
+  - 麦肯锡 / 罗兰贝格转型方法论
+
+# 归属该域的专业域 Agent（Agent.kind = domain）
+agent_ids:
+  - diagnosis-agent
+  - top-level-design-agent
+
+# 归属该域的 Skill（与 skills/ 目录保持一致）
+skill_ids:
+  - executive-interview        # 高层访谈提纲设计
+  - interview-summary          # 高层访谈纪要整理
+  - strategy-alignment         # 战略对齐与愿景梳理（战略屋）
+  - project-charter            # 转型立项与章程
+  - maturity-assessment        # 七维度 L1-L5 成熟度评估
+  - readiness-diagnosis        # AI 就绪度四维诊断
+  - gap-analysis               # 差距分析（P0-P3）
+  - business-architecture       # 业务架构与能力地图
+  - tech-architecture          # 技术架构与选型
+  - roadmap                    # 三年实施路线图
+  - annual-review              # 年度复盘
+  - scaling                    # 规模化推广
+  - value-measurement          # 价值度量
+  - project-doc-analyst        # 评估报告编制（活动引用，交付类）
+  - ppt-generation             # 评估报告编制（活动引用，交付类）
+  - docx-report-generation     # 评估报告 Word 交付（活动引用，交付类）
+  - xlsx-report-generation     # 评估表 / 差距清单 Excel 交付（活动引用，交付类）
+
+# 知识库检索标签：按域过滤方法论 / 案例 / 标杆
+knowledge_tags:
+  - 数字化转型
+  - 顶层规划
+  - 成熟度
+  - 架构蓝图
+  - 路线图
+
+icon: compass
+sort_order: 10
+
+status: active
+version: 1.0.0

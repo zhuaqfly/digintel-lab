@@ -1,0 +1,99 @@
+# ProjectType · 项目类型定义
+# 「业务流程优化与重组」 = 业务流程（主题） × 规划咨询型（形态）：目标流程设计属方案设计，试点运行作为交付环节
+# 位置约定：capabilities/project-types/<id>.yaml
+# 对应规范：docs/PLATFORM_BLUEPRINT.md §6.1.2
+
+id: business-process-restructuring
+name: 业务流程优化与重组
+
+# ── 主题 ──────────────────────────────────────────────
+domain_id: business-process                         # 主主题（唯一）
+secondary_domain_ids:                               # 次要主题：流程重组需与转型战略对齐
+  - transformation-strategy
+
+# ── 形态 ──────────────────────────────────────────────
+engagement_model: planning
+
+# ── 生命周期模板（规划咨询型 M → I → D → V → L）──────────────────
+lifecycle_template_id:
+  id: planning-lifecycle
+  version: "1.0.0"
+
+# ── 典型合同范围（供项目裁剪时参考）────────────────────────
+typical_scope: >
+  面向需要系统性优化核心业务流程的企业：启动与干系人对齐、流程盘点与现状建模、
+  目标流程设计、制度与 SOP 编制、流程 KPI 与治理机制设计、试点运行与推广、
+  流程文件移交与培训。通常不含 IT 系统开发（由实施合作伙伴承接）。
+
+# ── 默认角色配置 ───────────────────────────────────────
+default_roles:
+  - { role: 项目经理,       count: 1, responsibilities: [计划, 风险, 客户沟通] }
+  - { role: 流程优化顾问,   count: 2, responsibilities: [流程盘点, 现状建模, 目标流程设计] }
+  - { role: 流程治理专家,   count: 1, responsibilities: [制度与 SOP, 流程 KPI, 治理机制] }
+  - { role: 质量评审专家,   count: 1, responsibilities: [评审, 质量门禁] }
+
+# ── 类型专属活动 ───────────────────────────────────────
+# skill_hints 必须属于主 / 次要主题域的 skill_ids（加载器 SKILL_REF 校验）；无对应 Skill 时留空
+activities:
+  process-inventory:   { name: 流程盘点,         process_agent: ea-architect-agent,  skill_hints: [business-architecture] }
+  process-as-is:       { name: 现状流程建模,     process_agent: ea-architect-agent,  skill_hints: [business-architecture] }
+  process-to-be:       { name: 目标流程设计,     process_agent: ea-architect-agent,          skill_hints: [process-reengineering] }
+  process-sop:         { name: 制度与 SOP 编制,  process_agent: ea-architect-agent,  skill_hints: [process-reengineering] }
+  process-kpi:         { name: 流程 KPI 设计,    process_agent: ea-architect-agent,  skill_hints: [process-reengineering] }
+  process-governance:  { name: 流程治理机制设计, process_agent: ea-architect-agent,  skill_hints: [process-reengineering] }
+  process-automation:  { name: 流程自动化评估,   process_agent: ea-architect-agent,          skill_hints: [tech-architecture] }
+  process-pilot:       { name: 试点运行与复盘,   process_agent: delivery-agent,     skill_hints: [pilot-review] }
+
+# ── 阶段覆盖 ──────────────────────────────────────────
+stage_overrides:
+  mobilize:
+    expected_deliverables:
+      - 项目计划
+      - 干系人地图
+      - 流程优化范围说明
+  investigate:
+    default_activities:
+      - stakeholder-interview
+      - document-review
+      - process-inventory
+      - process-as-is
+      - gap-analysis
+    expected_deliverables:
+      - 访谈纪要
+      - 流程清单
+      - 现状流程模型
+      - 流程问题与差距清单
+  design:
+    default_activities:
+      - process-to-be
+      - process-sop
+      - process-kpi
+      - process-governance
+      - roadmap-design
+    expected_deliverables:
+      - 目标流程设计方案
+      - 流程文件与 SOP
+      - 流程 KPI 体系
+      - 流程治理机制
+      - 推广实施计划
+  validate:
+    default_activities:
+      - review-workshop
+      - management-confirmation
+    expected_deliverables:
+      - 评审纪要
+      - 管理层确认意见
+  deliver:
+    default_activities:
+      - implementation-guidance
+      - process-pilot
+      - deliverable-finalization
+      - handover-workshop
+    expected_deliverables:
+      - 试点运行报告
+      - 流程文件包（终稿）
+      - 培训材料
+      - 复盘报告
+
+status: active
+version: 1.0.0

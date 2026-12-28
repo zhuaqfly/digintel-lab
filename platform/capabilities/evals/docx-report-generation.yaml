@@ -1,0 +1,31 @@
+# docx-report-generation 评测用例：确定性断言 + 模型 rubric 评审（1–5 分，加权均分 ≥ 3 且断言全过 = 通过）
+# 评测以文本形式输出「报告结构 + 章节 markdown 片段」，不实际生成 docx；工具层脚本仅在外部编码 Agent 环境使用
+skill: docx-report-generation
+cases:
+  - name: 成熟度评估报告转Word结构
+    input: |
+      请把以下评估结论组织为一份 Word 版《数据管理能力成熟度评估报告》的章节结构与"评估结论"章的 markdown 片段。
+      评估结论：综合等级 L2（受管理级，2.6 分）；九域能力项定级中数据标准、数据质量为 L1，数据架构、数据安全、数据资产为 L3；主要差距为缺少企业级数据标准与质量考核；建议分两阶段改进。
+    must_include: [参考资料, 数据来源, 表, 评分依据|评分规则|评估依据]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 标题层级与章节层级一致（# 报告题 / ## 章 / ### 节），不跳级
+        weight: 2
+      - criterion: 每章先给结论再展开要点，单条要点简短，未把数据埋在长段落中
+        weight: 2
+      - criterion: 数据用 markdown 表格承载，表前有编号说明、表后有解读与来源，引用进入参考资料
+        weight: 2
+      - criterion: 区分平台内导出与外部 docx-js 路径，并说明各自适用条件
+        weight: 1
+  - name: 外部路径编辑既有Word的修订与校验
+    input: |
+      客户提供了一份已有的《诊断报告.docx》，要求补充"差距分析"章节并保留修订痕迹供客户审阅，同时检查文件是否能正常打开。请给出操作步骤。
+    must_include: [validate, 修订, merge_runs]
+    must_exclude: [TODO, 待补充]
+    rubric:
+      - criterion: 流程为解包 → merge_runs 合并碎片 → 修改 document.xml → 重打包 → validate，并用 --original 核对修订标记
+        weight: 3
+      - criterion: 新增 / 删除内容分别使用 w:ins / w:del（删除文本用 w:delText），修订带作者
+        weight: 2
+      - criterion: 提示可用 accept_changes.py 生成接受修订后的干净稿，或用 soffice 转图逐页预览
+        weight: 1
