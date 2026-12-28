@@ -906,7 +906,21 @@ export function Workspace({ projectId }: { projectId: string }) {
                 {documents.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-2 text-xs">
                     <a href={`/api/documents/${d.id}`} className="truncate text-blue-700 underline" title={d.parseError ?? (d.redactCount ? '知识库已脱敏，原文仅管理员可下载' : d.name)}>{d.name}</a>
-                    <span className="flex shrink-0 items-center gap-1 text-slate-400"><ParseBadge status={d.parseStatus ?? 'none'} />{(d.redactCount ?? 0) > 0 ? <span className="badge bg-violet-50 text-violet-700">已脱敏 {d.redactCount}</span> : null}{(d.size / 1024).toFixed(0)} KB</span>
+                    <span className="flex shrink-0 items-center gap-1 text-slate-400">
+                      <ParseBadge status={d.parseStatus ?? 'none'} />
+                      {(d.redactCount ?? 0) > 0 ? <span className="badge bg-violet-50 text-violet-700">已脱敏 {d.redactCount}</span> : null}
+                      {(d.size / 1024).toFixed(0)} KB
+                      {d.parseStatus === 'failed' && can.contribute ? (
+                        <button type="button" className="btn btn-ghost btn-sm" title="重新解析并入库（按当前脱敏设置）" onClick={() => void api<{ document: Doc }>(`/api/documents/${d.id}/reindex`, { method: 'POST' }).then((r) => setDocuments((cur) => cur.map((x) => (x.id === r.document.id ? r.document : x)))).catch((e) => setError(e.message))}>
+                          重试解析
+                        </button>
+                      ) : null}
+                      {can.manage ? (
+                        <button type="button" className="btn btn-danger btn-sm" title="删除资料及其知识库索引" onClick={() => { if (confirm(`删除资料「${d.name}」？知识库中的对应内容会一并移除。`)) void api(`/api/documents/${d.id}`, { method: 'DELETE' }).then(() => loadSide()).catch((e) => setError(e.message)); }}>
+                          删除
+                        </button>
+                      ) : null}
+                    </span>
                   </li>
                 ))}
               </ul>
