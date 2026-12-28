@@ -7,11 +7,11 @@ import { getRegistry } from '@/lib/registry';
 
 export const dynamic = 'force-dynamic';
 
-export const KNOWLEDGE_KINDS = ['methodology', 'case', 'benchmark', 'industry', 'document'] as const;
+const KINDS = ['methodology', 'case', 'benchmark', 'industry', 'document'] as const;
 
 const ListSchema = z.object({
   q: z.string().trim().max(200).optional(),
-  kind: z.enum(KNOWLEDGE_KINDS).optional(),
+  kind: z.enum(KINDS).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });
