@@ -48,6 +48,7 @@ export default function SettingsPage() {
   const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [apiKeyClear, setApiKeyClear] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reindexing, setReindexing] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -265,6 +266,24 @@ export default function SettingsPage() {
             </label>
             <div className="label">额外脱敏正则（每行一条，匹配内容整体替换为 [已脱敏]）</div>
             <textarea className="input min-h-20 font-mono" value={redactText} onChange={(e) => setRedactText(e.target.value)} placeholder={'PRJ-\\d{4}-\\d{4}'} />
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={reindexing}
+                title="按当前（已保存的）脱敏设置重新解析并入库全部项目资料；规则变更或存量资料未脱敏时使用"
+                onClick={() => {
+                  setReindexing(true);
+                  api<{ total: number; redacted: number; failed: number }>('/api/admin/knowledge/reindex', { method: 'POST' })
+                    .then((r) => setMessage({ kind: 'ok', text: `已重建 ${r.total} 份资料的知识索引：含敏感信息 ${r.redacted} 份（原文仅管理员可下载），解析失败 ${r.failed} 份` }))
+                    .catch((e) => setMessage({ kind: 'err', text: e instanceof Error ? e.message : '重建失败' }))
+                    .finally(() => setReindexing(false));
+                }}
+              >
+                {reindexing ? '重建中…' : '按当前设置重新脱敏全部资料'}
+              </button>
+              <span className="text-[11px] text-slate-500">修改脱敏规则后需先保存，再执行此操作；仅重建知识库文本，不影响原文件</span>
+            </div>
           </div>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: { ...kb, redactPatterns: redactText.split('\n').map((s) => s.trim()).filter(Boolean) } }])}>
             保存

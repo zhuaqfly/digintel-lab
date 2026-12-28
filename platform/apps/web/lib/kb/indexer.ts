@@ -126,6 +126,19 @@ export async function indexDocument(doc: Document): Promise<Document> {
   return prisma.document.update({ where: { id: doc.id }, data: { parseStatus: status, parseError: error, redactCount } });
 }
 
+/** 按当前脱敏设置重建全部项目资料的知识索引（规则变更后使用）；逐份串行避免大文件并发占内存，返回统计 */
+export async function reindexAllDocuments(): Promise<{ total: number; redacted: number; failed: number }> {
+  const docs = await prisma.document.findMany({ orderBy: { createdAt: 'asc' } });
+  let redacted = 0;
+  let failed = 0;
+  for (const doc of docs) {
+    const r = await indexDocument(doc);
+    if (r.parseStatus === 'failed') failed += 1;
+    if (r.redactCount > 0) redacted += 1;
+  }
+  return { total: docs.length, redacted, failed };
+}
+
 /** 每个 SKILL.md → kind=methodology；tags = 所属域 knowledge_tags + frontmatter tags */
 export async function indexMethodology(catalog: ContentCatalog, registry: Registry): Promise<number> {
   let n = 0;

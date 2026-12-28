@@ -16,7 +16,7 @@ interface AuditItem {
   createdAt: string;
 }
 
-const ACTION_PREFIXES = ['user.', 'tenant.', 'settings.', 'release.', 'eval.', 'orchestration.', 'assessment.', 'artifact.', 'stage.', 'portal.'];
+const ACTION_PREFIXES = ['user.', 'tenant.', 'settings.', 'release.', 'eval.', 'orchestration.', 'assessment.', 'artifact.', 'stage.', 'portal.', 'document.', 'knowledge.'];
 
 function fmtTime(iso: string): string {
   return new Date(iso).toLocaleString('zh-CN', { hour12: false });
