@@ -43,3 +43,41 @@ export function scoreText(text: string, terms: WeightedTerm[]): number {
   }
   return score;
 }
+
+/** 同义词权重：标准词权重 × 该系数（同义词命中略弱于原词命中） */
+const SYNONYM_WEIGHT = 0.8;
+
+/** 解析管理员配置的同义词表（每行「标准词:同义词1,同义词2」，中英文冒号 / 逗号均可）→ 标准词 → 同义词列表；同一标准词多行合并，格式错误的行忽略 */
+export function parseSynonyms(lines: string[]): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  for (const line of lines) {
+    const [head, ...rest] = line.split(/[:：]/);
+    const canonical = head.trim().toLowerCase();
+    const syns = rest
+      .join(':')
+      .split(/[,，]/)
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => s && s !== canonical);
+    if (canonical && syns.length) map.set(canonical, [...new Set([...(map.get(canonical) ?? []), ...syns])]);
+  }
+  return map;
+}
+
+/** 同义词扩展：查询词整词命中标准词时追加同义词（权重 × 0.8）；长中文段包含标准词时按 2-gram 权重追加；已有词不重复 */
+export function expandTerms(terms: WeightedTerm[], synonyms: Map<string, string[]>): WeightedTerm[] {
+  if (!synonyms.size) return terms;
+  const out = [...terms];
+  const seen = new Set(terms.map((t) => t.term));
+  const add = (term: string, weight: number) => {
+    if (seen.has(term)) return;
+    seen.add(term);
+    out.push({ term, weight });
+  };
+  for (const t of terms) {
+    for (const [key, syns] of synonyms) {
+      const weight = t.term === key ? t.weight * SYNONYM_WEIGHT : t.term.length >= 3 && t.term.includes(key) ? 0.4 * SYNONYM_WEIGHT : 0;
+      if (weight) for (const s of syns) add(s, weight);
+    }
+  }
+  return out;
+}

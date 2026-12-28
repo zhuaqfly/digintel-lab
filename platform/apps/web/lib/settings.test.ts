@@ -34,7 +34,7 @@ describe('envDefaults', () => {
     const d = envDefaults();
     expect(d.llm).toMatchObject({ provider: 'mock', baseUrl: 'https://api.example.com/v1', model: 'gpt-x', maxContextChars: 60000, fallbackModels: ['b-model', 'c-model'] });
     expect(d.gates).toEqual({ minScore: 4, maxFailed: 0 });
-    expect(d.knowledge).toEqual({ topK: 8, redactEnabled: true, redactPatterns: [] });
+    expect(d.knowledge).toEqual({ topK: 8, redactEnabled: true, redactPatterns: [], synonyms: [] });
 
     vi.stubEnv('LLM_PROVIDER', 'openai');
     expect(envDefaults().llm.provider).toBe('openai');
@@ -81,10 +81,15 @@ describe('llmConfigFrom', () => {
 
 describe('parseSettingGroup', () => {
   it('合法值通过；越界 / 缺字段 → 422 VALIDATION', () => {
-    expect(parseSettingGroup('knowledge', { topK: 10 })).toEqual({ topK: 10, redactEnabled: true, redactPatterns: [] });
+    expect(parseSettingGroup('knowledge', { topK: 10 })).toEqual({ topK: 10, redactEnabled: true, redactPatterns: [], synonyms: [] });
     expect(catchError(() => parseSettingGroup('knowledge', { topK: 0 }))).toMatchObject({ status: 422, code: 'VALIDATION' });
     expect(parseSettingGroup('knowledge', { topK: 6, redactEnabled: false, redactPatterns: ['PRJ-\\d{4}'] }).redactPatterns).toEqual(['PRJ-\\d{4}']);
     expect(catchError(() => parseSettingGroup('knowledge', { topK: 6, redactPatterns: ['('] })).status).toBe(422);
+    // 同义词：中英文冒号均可；缺冒号 / 缺标准词 / 缺同义词 → 422
+    expect(parseSettingGroup('knowledge', { topK: 6, synonyms: ['覆盖率:达标率,合规率', '指标：KPI'] }).synonyms).toEqual(['覆盖率:达标率,合规率', '指标：KPI']);
+    for (const bad of ['覆盖率', ':达标率', '覆盖率:']) {
+      expect(catchError(() => parseSettingGroup('knowledge', { topK: 6, synonyms: [bad] })).status).toBe(422);
+    }
     expect(catchError(() => parseSettingGroup('llm', { model: '' })).status).toBe(422);
     const llm = { ...envDefaults().llm, fallbackModels: ['a', 'b'] };
     expect(parseSettingGroup('llm', llm).fallbackModels).toEqual(['a', 'b']);

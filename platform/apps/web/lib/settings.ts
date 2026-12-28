@@ -55,6 +55,16 @@ export const KnowledgeSchema = z.object({
     }, '非法正则'))
     .max(20)
     .default([]),
+  /** 检索同义词（每行「标准词:同义词1,同义词2」）：查询命中标准词时同时检索其同义词（权重 × 0.8） */
+  synonyms: z
+    .array(
+      z.string().trim().min(3).max(200).refine((s) => {
+        const i = s.search(/[:：]/);
+        return i > 0 && s.slice(i + 1).trim().length > 0;
+      }, '格式应为「标准词:同义词1,同义词2」'),
+    )
+    .max(50)
+    .default([]),
 });
 
 export const SETTING_SCHEMAS = {
@@ -110,6 +120,7 @@ export function envDefaults(): AppSettings {
       topK: num(process.env.KB_TOP_K, 6),
       redactEnabled: (process.env.KB_REDACT || 'true').toLowerCase() !== 'false',
       redactPatterns: [],
+      synonyms: [],
     },
   };
 }

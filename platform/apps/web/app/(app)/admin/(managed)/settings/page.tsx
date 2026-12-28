@@ -11,7 +11,7 @@ interface Settings {
   llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; fallbackModels: string[]; prices: Record<string, { prompt: number; completion: number; currency: string }> };
   gates: { minScore: number; maxFailed: number };
   orchestration: { maxStepAttempts: number };
-  knowledge: { topK: number; redactEnabled: boolean; redactPatterns: string[] };
+  knowledge: { topK: number; redactEnabled: boolean; redactPatterns: string[]; synonyms: string[] };
 }
 
 interface Overview {
@@ -40,6 +40,7 @@ export default function SettingsPage() {
   const [pricesText, setPricesText] = useState('');
   const [fallbackText, setFallbackText] = useState('');
   const [redactText, setRedactText] = useState('');
+  const [synonymText, setSynonymText] = useState('');
   const [gates, setGates] = useState<Settings['gates'] | null>(null);
   const [orch, setOrch] = useState<Settings['orchestration'] | null>(null);
   const [kb, setKb] = useState<Settings['knowledge'] | null>(null);
@@ -62,6 +63,7 @@ export default function SettingsPage() {
     setOrch(data.settings.orchestration);
     setKb(data.settings.knowledge);
     setRedactText(data.settings.knowledge.redactPatterns.join('\n'));
+    setSynonymText(data.settings.knowledge.synonyms.join('\n'));
   }, []);
 
   useEffect(() => {
@@ -285,7 +287,11 @@ export default function SettingsPage() {
               <span className="text-[11px] text-slate-500">修改脱敏规则后需先保存，再执行此操作；仅重建知识库文本，不影响原文件</span>
             </div>
           </div>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: { ...kb, redactPatterns: redactText.split('\n').map((s) => s.trim()).filter(Boolean) } }])}>
+          <div className="space-y-1">
+            <div className="label">检索同义词（每行「标准词:同义词1,同义词2」，最多 50 行；提问命中标准词时同时检索同义词）</div>
+            <textarea className="input min-h-20 font-mono" value={synonymText} onChange={(e) => setSynonymText(e.target.value)} placeholder={'数据标准:数据规范,数据标准规范\n覆盖率:达标率'} />
+          </div>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void saveAll([{ group: 'orchestration', value: orch }, { group: 'knowledge', value: { ...kb, redactPatterns: redactText.split('\n').map((s) => s.trim()).filter(Boolean), synonyms: synonymText.split('\n').map((s) => s.trim()).filter(Boolean) } }])}>
             保存
           </button>
         </div>

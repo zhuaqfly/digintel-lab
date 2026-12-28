@@ -1,8 +1,8 @@
-// 知识检索：范围 = 全局 + 本项目；关键词计分（ILIKE 预筛 + 命中词加权）。
+// 知识检索：范围 = 全局 + 本项目；关键词计分（ILIKE 预筛 + 命中词加权 + 标题加权），支持管理员配置的同义词扩展。
 // 向量检索：当前网关未提供 embedding 模型（m0 探测结论），LLM_EMBEDDING_MODEL 留空 → 仅关键词；后续接入时在此处融合向量结果。
 import { prisma } from '@digintel/db';
 import { getSettings } from '@/lib/settings';
-import { queryTerms, scoreText } from './scoring';
+import { expandTerms, parseSynonyms, queryTerms, scoreText } from './scoring';
 import { windowAround } from './chunk';
 
 export { queryTerms, scoreText } from './scoring';
@@ -26,10 +26,15 @@ export interface SearchInput {
   domainIds?: string[];
 }
 
+/** 标题命中乘以该系数：标题高度概括条目主题，命中说明条目与问题直接相关 */
+const TITLE_BOOST = 1.5;
+
 export async function searchKnowledge(input: SearchInput): Promise<KnowledgeHit[]> {
-  const terms = queryTerms(input.query);
-  if (!terms.length) return [];
-  const topK = input.topK ?? (await getSettings()).knowledge.topK;
+  const base = queryTerms(input.query);
+  if (!base.length) return [];
+  const { knowledge } = await getSettings();
+  const terms = expandTerms(base, parseSynonyms(knowledge.synonyms));
+  const topK = input.topK ?? knowledge.topK;
 
   const chunks = await prisma.knowledgeChunk.findMany({
     where: {
@@ -42,7 +47,8 @@ export async function searchKnowledge(input: SearchInput): Promise<KnowledgeHit[
   const domainIds = new Set(input.domainIds ?? []);
   const best = new Map<string, KnowledgeHit>();
   for (const c of chunks) {
-    let score = scoreText(c.text, terms);
+    // 正文得分 + 标题得分（标题命中同样计入，仅标题相关的条目也能进入结果）
+    let score = scoreText(c.text, terms) + scoreText(c.item.title, terms) * TITLE_BOOST;
     if (c.item.domainId && domainIds.has(c.item.domainId)) score *= 1.25;
     // 长块轻微降权，避免整篇注入的条目挤占短小精悍的条目
     if (score > 0 && c.text.length > 3000) score *= 0.9;
