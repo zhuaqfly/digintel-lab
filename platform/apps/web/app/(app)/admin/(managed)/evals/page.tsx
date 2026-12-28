@@ -22,6 +22,14 @@ interface BatchItem {
   run: RunRow | null;
   error: string;
 }
+/** 每个 Skill 的门禁状态（含无用例的 Skill）：最近评测 / 是否过发布门禁 / 因它被阻断的 active 项目类型 */
+interface SkillStatus {
+  id: string;
+  name: string;
+  latest: { passed: number; failed: number; avgScore: number; skillVersion: string | null; createdAt: string } | null;
+  gate: { ok: boolean; reason?: string };
+  blockedTypes: { id: string; name: string; reason: string }[];
+}
 
 /** 均分趋势：时间正序的最近若干次评测，绿点通过 / 红点失败 */
 function Trend({ runs }: { runs: RunRow[] }) {
@@ -54,12 +62,14 @@ export default function EvalsPage() {
   /** 批量回归结果（null = 未在批量模式） */
   const [batch, setBatch] = useState<BatchItem[] | null>(null);
   const [progress, setProgress] = useState('');
+  const [status, setStatus] = useState<SkillStatus[]>([]);
 
   const load = useCallback(async () => {
     try {
-      const [s, r] = await Promise.all([api<{ skills: SkillRow[]; coverage: Coverage }>('/api/eval/skills'), api<{ runs: RunRow[] }>('/api/eval/runs')]);
+      const [s, r] = await Promise.all([api<{ skills: SkillRow[]; coverage: Coverage; status: SkillStatus[] }>('/api/eval/skills'), api<{ runs: RunRow[] }>('/api/eval/runs')]);
       setSkills(s.skills);
       setCoverage(s.coverage);
+      setStatus(s.status);
       // ?skill= 预选（仅当该 Skill 有用例）；否则保持当前选择或取第一个
       const wanted = new URLSearchParams(window.location.search).get('skill');
       setSkillId((k) => k || (wanted && s.skills.some((x) => x.id === wanted) ? wanted : '') || s.skills[0]?.id || '');
@@ -73,10 +83,13 @@ export default function EvalsPage() {
     void load();
   }, [load]);
 
-  /** 运行单个 Skill 的评测（SSE 逐例推送），返回本次 RunRow 并刷新历史 */
+  /** 运行单个 Skill 的评测（SSE 逐例推送），返回本次 RunRow 并刷新历史与门禁状态 */
   async function runOne(id: string, onCase?: (c: CaseRow) => void): Promise<RunRow> {
     const run = await streamEvalRun(id, onCase);
     setRuns((r) => [run, ...r.filter((x) => x.id !== run.id)]);
+    void api<{ status: SkillStatus[] }>('/api/eval/skills')
+      .then((s) => setStatus(s.status))
+      .catch(() => undefined);
     return run;
   }
 
@@ -126,6 +139,8 @@ export default function EvalsPage() {
   const skillName = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
   /** 当前 Skill 的历史均分（时间正序，最近 30 次），用于趋势图 */
   const trend = runs.filter((r) => r.skillId === skillId).slice(0, 30).reverse();
+  /** 门禁状态表排序：阻断项目类型的在前，其次未过门禁的，其余按名称（服务端已排好） */
+  const statusRows = [...status].sort((a, b) => Number(b.blockedTypes.length > 0) - Number(a.blockedTypes.length > 0) || Number(a.gate.ok) - Number(b.gate.ok));
 
   return (
     <div>
@@ -134,7 +149,7 @@ export default function EvalsPage() {
       </Link>
       <PageHeader
         title="评测回归"
-        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，本页用于不发布也回归、批量跑全部 Skill 与排查用例。"
+        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，项目类型模板也以同一判定阻断新项目（见下表「阻断的项目类型」）；本页用于不发布也回归、批量跑全部 Skill 与排查用例。"
       />
       {coverage ? (
         <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
@@ -152,6 +167,68 @@ export default function EvalsPage() {
             </details>
           ) : null}
         </p>
+      ) : null}
+      {status.length ? (
+        <div className="card mt-3 p-2">
+          <div className="mb-1 flex items-center justify-between px-2 text-xs">
+            <span className="font-medium text-slate-700">Skill 评测与项目类型门禁</span>
+            <span className="text-slate-500">
+              {status.filter((s) => s.gate.ok).length} / {status.length} 个 Skill 过门禁 · {status.filter((s) => s.blockedTypes.length).length} 个 Skill 阻断了项目类型（修复并通过评测后自动解除）
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Skill</th>
+                  <th>用例</th>
+                  <th>最近评测</th>
+                  <th>发布 / 模板门禁</th>
+                  <th>阻断的项目类型</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statusRows.map((s) => {
+                  const evaluable = skills.find((x) => x.id === s.id);
+                  return (
+                    <tr key={s.id} className={s.gate.ok ? '' : 'bg-red-50/40'}>
+                      <td>
+                        <button type="button" className={'text-left ' + (evaluable ? 'text-blue-700 hover:underline' : 'text-slate-700 cursor-default')} disabled={!evaluable} onClick={() => setSkillId(s.id)} title={evaluable ? '选择此 Skill 后点「运行评测」' : '尚无评测用例，请先补充 capabilities/evals'}>
+                          {s.name}
+                        </button>
+                      </td>
+                      <td className="whitespace-nowrap">{evaluable ? <>{evaluable.cases.length} 条</> : <span className="text-amber-700">无用例</span>}</td>
+                      <td className="whitespace-nowrap">
+                        {s.latest ? (
+                          <>
+                            {s.latest.passed}/{s.latest.passed + s.latest.failed} 通过 · 均分 {s.latest.avgScore.toFixed(2)} · v{s.latest.skillVersion ?? '—'}
+                            <div className="text-slate-400">{new Date(s.latest.createdAt).toLocaleString('zh-CN')}</div>
+                          </>
+                        ) : (
+                          <span className="text-slate-400">尚无评测</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap">
+                        {s.gate.ok ? <span className="badge bg-emerald-50 text-emerald-700">通过</span> : <span className="badge bg-red-50 text-red-700" title={s.gate.reason}>{s.gate.reason}</span>}
+                      </td>
+                      <td>
+                        {s.blockedTypes.length ? (
+                          s.blockedTypes.map((t) => (
+                            <span key={t.id} className="badge mr-1 bg-amber-50 text-amber-700" title={t.reason}>
+                              {t.name}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : null}
       {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       {skills.length === 0 ? <p className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">目录中尚无评测用例（capabilities/evals/*.yaml），请先补充用例。</p> : null}

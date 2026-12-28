@@ -24,7 +24,7 @@ describe('checkHintSkillGate（项目类型模板硬门禁）', () => {
   it('全部 hint Skill 最近评测通过 → 放行', () => {
     const cat = catalog([skill('a'), skill('renamed')]);
     const evals = new Map([['a', evalOf(3, 0, 4.5)], ['renamed', evalOf(2, 0, 3.2)]]);
-    expect(checkHintSkillGate([snapshot([{ name: '活动甲', hints: ['a'] }, { name: '活动乙', hints: ['旧别名'] }])], cat, evals, config)).toEqual({ ok: true, reasons: [] });
+    expect(checkHintSkillGate([snapshot([{ name: '活动甲', hints: ['a'] }, { name: '活动乙', hints: ['旧别名'] }])], cat, evals, config)).toEqual({ ok: true, reasons: [], failures: [] });
   });
 
   it('无评测 / 版本不一致 / 有失败用例 / 均分不足 / 未找到 Skill → 逐条给出原因', () => {
@@ -42,6 +42,10 @@ describe('checkHintSkillGate（项目类型模板硬门禁）', () => {
     expect(r.reasons[2]).toContain('评测未通过用例 1 条');
     expect(r.reasons[3]).toContain('评测均分 2.50 低于门禁 3');
     expect(r.reasons[4]).toBe('阶段「diagnosis」活动「活动」的 Skill 提示「ghost」未找到对应 Skill');
+    // failures 结构化：评测页据此汇总「阻断的项目类型」；未解析到 Skill 的项 skillId 为 null
+    expect(r.failures.map((f) => f.skillId)).toEqual(['none', 'stale', 'failed', 'low', null]);
+    expect(r.failures[0].hint).toBe('none');
+    expect(r.failures[0].reason).toBe(r.reasons[0]);
   });
 
   it('同一 Skill 被多个活动引用只报一次；门禁阈值放宽后可通过', () => {
@@ -49,7 +53,7 @@ describe('checkHintSkillGate（项目类型模板硬门禁）', () => {
     const evals = new Map([['x', evalOf(2, 1, 4)]]);
     const snaps = [snapshot([{ name: '甲', hints: ['x'] }]), snapshot([{ name: '乙', hints: ['x'] }])];
     expect(checkHintSkillGate(snaps, cat, evals, config).reasons).toHaveLength(1);
-    expect(checkHintSkillGate(snaps, cat, evals, { minScore: 3, maxFailed: 1 })).toEqual({ ok: true, reasons: [] });
+    expect(checkHintSkillGate(snaps, cat, evals, { minScore: 3, maxFailed: 1 })).toEqual({ ok: true, reasons: [], failures: [] });
   });
 
   it('formatGateReasons 汇总为面向用户的说明', () => {
