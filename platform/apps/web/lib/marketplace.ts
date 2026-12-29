@@ -4,7 +4,7 @@ import { loadRetrievalCases } from '@digintel/eval';
 import { ApiError, toJson } from '@/lib/api';
 import { scanCapabilityRefs } from '@/lib/capability-catalog';
 import { loadEvalCaseCounts, retrievalCasesDir } from '@/lib/eval-cases';
-import { RETRIEVAL_CONFIG_PREFIX, RETRIEVAL_EVAL_ID } from '@/lib/kb/retrieval-eval';
+import { RETRIEVAL_CONFIG_PREFIX, RETRIEVAL_CORPUS_PREFIX, RETRIEVAL_EVAL_ID, RETRIEVAL_STAMP_SEPARATOR } from '@/lib/kb/retrieval-eval';
 import { getRegistry } from '@/lib/registry';
 import { getSettings, type AppSettings } from '@/lib/settings';
 
@@ -76,12 +76,14 @@ export function evaluateGate(input: GateInput): GateResult {
 }
 
 export interface RetrievalGateInput {
-  /** 最近一次知识检索回归运行（EvalRun.skillId = retrieval，skillVersion = cfg:<运行时检索配置指纹>） */
+  /** 最近一次知识检索回归运行（EvalRun.skillId = retrieval，skillVersion = cfg:<运行时检索配置指纹>|kb:<运行时全局知识内容指纹>） */
   latest: EvalSummaryRow | null;
   /** 当前检索回归用例数；0 = 尚无用例，不设门禁 */
   caseCount: number;
   /** 当前检索配置指纹（见 retrievalConfigFingerprint） */
   fingerprint: string;
+  /** 当前全局知识内容指纹（见 retrievalCorpusFingerprint） */
+  corpusFingerprint: string;
 }
 
 /** 检索配置指纹：对影响检索结果的配置（检索条数 / 同义词 / 条目类型权重）做稳定哈希（FNV-1a，见 hashString）；任一项变更即不同 */
@@ -89,10 +91,26 @@ export function retrievalConfigFingerprint(knowledge: AppSettings['knowledge']):
   return hashString(JSON.stringify({ topK: knowledge.topK, synonyms: knowledge.synonyms, kindWeights: knowledge.kindWeights })).toString(16).padStart(8, '0');
 }
 
+/** 参与全局知识内容指纹的条目字段 */
+export interface CorpusFingerprintItem {
+  id: string;
+  title: string;
+  contentHash: string;
+}
+
+/**
+ * 全局知识内容指纹：检索回归只检索全局知识（projectId 为空的方法论 / 案例 / 基准 / 行业资料），
+ * 对全部条目按 id 排序后的 [id, 标题, 内容哈希] 做稳定哈希；任一条目新增 / 删除 / 内容或标题（参与打分）变更即不同。
+ */
+export function retrievalCorpusFingerprint(items: CorpusFingerprintItem[]): string {
+  const sorted = [...items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return hashString(JSON.stringify(sorted.map((i) => [i.id, i.title, i.contentHash]))).toString(16).padStart(8, '0');
+}
+
 /**
  * 知识检索回归门禁（与 Skill 评测共用阈值）：无用例放行；否则须有运行记录、用例数与最近一次运行一致（增删用例后须重跑）、
- * 运行时的检索配置指纹与当前一致（修改检索条数 / 同义词 / 类型权重后须重跑）、失败数 ≤ maxFailed、均分 ≥ minScore。
- * 未通过时阻断全部项目类型启动与所有能力发布。
+ * 运行时的检索配置指纹与当前一致（修改检索条数 / 同义词 / 类型权重后须重跑）、运行时的全局知识内容指纹与当前一致（全局知识重新索引后须重跑）、
+ * 失败数 ≤ maxFailed、均分 ≥ minScore。未通过时阻断全部项目类型启动与所有能力发布。
  */
 export function evaluateRetrievalGate(input: RetrievalGateInput, config: GateConfig): GateResult {
   if (input.caseCount === 0) return { ok: true };
@@ -100,20 +118,32 @@ export function evaluateRetrievalGate(input: RetrievalGateInput, config: GateCon
   if (!run) return { ok: false, reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归' };
   const runTotal = run.passed + run.failed;
   if (runTotal !== input.caseCount) return { ok: false, reason: `知识检索回归用例已变更（最近一次运行 ${runTotal} 条，当前 ${input.caseCount} 条），请重新运行检索回归` };
-  if (run.skillVersion !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return { ok: false, reason: '知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重）与当前不一致，请重新运行检索回归' };
+  // 运行戳形如 cfg:<检索配置指纹>|kb:<全局知识内容指纹>；缺少 kb 段的旧运行无法证明知识库未变更，按内容已变更处理
+  const [cfgPart, kbPart] = (run.skillVersion ?? '').split(RETRIEVAL_STAMP_SEPARATOR);
+  if (cfgPart !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return { ok: false, reason: '知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重）与当前不一致，请重新运行检索回归' };
+  if (kbPart !== RETRIEVAL_CORPUS_PREFIX + input.corpusFingerprint) return { ok: false, reason: '知识检索回归运行后知识库内容已变更或缺少内容指纹记录（方法论 / 案例 / 基准 / 行业资料重新索引后须重跑），请重新运行检索回归' };
   if (run.failed > config.maxFailed) return { ok: false, reason: `知识检索回归未通过用例 ${run.failed} 条（门禁要求 ≤ ${config.maxFailed}）` };
   if (run.avgScore < config.minScore) return { ok: false, reason: `知识检索回归均分 ${run.avgScore.toFixed(2)} 低于门禁 ${config.minScore}` };
   return { ok: true };
 }
 
-/** 检索门禁输入：最近一次检索回归运行 + 当前用例数 + 当前检索配置指纹 */
+/** 当前检索配置指纹 + 全局知识内容指纹（检索回归运行前落库、门禁加载时比对，共用同一计算） */
+export async function loadRetrievalFingerprints(): Promise<{ fingerprint: string; corpusFingerprint: string }> {
+  const [settings, items] = await Promise.all([
+    getSettings(),
+    prisma.knowledgeItem.findMany({ where: { projectId: null }, select: { id: true, title: true, contentHash: true }, orderBy: { id: 'asc' } }),
+  ]);
+  return { fingerprint: retrievalConfigFingerprint(settings.knowledge), corpusFingerprint: retrievalCorpusFingerprint(items) };
+}
+
+/** 检索门禁输入：最近一次检索回归运行 + 当前用例数 + 当前检索配置指纹 + 当前全局知识内容指纹 */
 export async function loadRetrievalGateInput(): Promise<RetrievalGateInput> {
-  const [latest, cases, settings] = await Promise.all([
+  const [latest, cases, fingerprints] = await Promise.all([
     prisma.evalRun.findFirst({ where: { skillId: RETRIEVAL_EVAL_ID }, orderBy: { createdAt: 'desc' }, select: { id: true, passed: true, failed: true, avgScore: true, skillVersion: true } }),
     loadRetrievalCases(retrievalCasesDir()),
-    getSettings(),
+    loadRetrievalFingerprints(),
   ]);
-  return { latest, caseCount: cases.length, fingerprint: retrievalConfigFingerprint(settings.knowledge) };
+  return { latest, caseCount: cases.length, ...fingerprints };
 }
 
 // ── 状态机 ───────────────────────────────────────────────────────────────────

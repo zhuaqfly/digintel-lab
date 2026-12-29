@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@digintel/db', () => ({ prisma: {}, Prisma: {} }));
 
 import { ApiError } from '@/lib/api';
-import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S, retrievalConfigFingerprint } from './marketplace';
-import { RETRIEVAL_CONFIG_PREFIX } from '@/lib/kb/retrieval-eval';
+import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S, retrievalConfigFingerprint, retrievalCorpusFingerprint } from './marketplace';
+import { RETRIEVAL_CONFIG_PREFIX, retrievalRunStamp } from '@/lib/kb/retrieval-eval';
 import { envDefaults, mergeSettings } from './settings';
 
 const config = { minScore: 3, maxFailed: 0 };
@@ -48,10 +48,11 @@ describe('evaluateGate', () => {
 
 describe('evaluateRetrievalGate（知识检索回归门禁）', () => {
   const FP = '1a2b3c4d';
-  /** 检索回归运行：均分 = 通过占比 × 5；skillVersion = cfg:<运行时检索配置指纹>（缺省与当前一致；null 模拟早于配置指纹的旧记录） */
-  const run = (passed: number, failed: number, fingerprint: string | null = FP) => ({ id: 'r1', passed, failed, avgScore: (passed / (passed + failed)) * 5, skillVersion: fingerprint === null ? null : RETRIEVAL_CONFIG_PREFIX + fingerprint });
-  /** 门禁输入：当前用例数缺省 7，当前检索配置指纹 FP */
-  const input = (latest: ReturnType<typeof run> | null, caseCount = 7) => ({ latest, caseCount, fingerprint: FP });
+  const KB = '9f8e7d6c';
+  /** 检索回归运行：均分 = 通过占比 × 5；skillVersion 缺省为与当前一致的 cfg:<检索配置指纹>|kb:<全局知识内容指纹>（可传入旧格式 / null 模拟历史记录） */
+  const run = (passed: number, failed: number, stamp: string | null = retrievalRunStamp(FP, KB)) => ({ id: 'r1', passed, failed, avgScore: (passed / (passed + failed)) * 5, skillVersion: stamp });
+  /** 门禁输入：当前用例数缺省 7，当前检索配置指纹 FP、全局知识内容指纹 KB */
+  const input = (latest: ReturnType<typeof run> | null, caseCount = 7) => ({ latest, caseCount, fingerprint: FP, corpusFingerprint: KB });
 
   it('无用例 → 不设门禁；有用例但尚无运行记录 → 不通过', () => {
     expect(evaluateRetrievalGate(input(null, 0), config)).toEqual({ ok: true });
@@ -67,10 +68,20 @@ describe('evaluateRetrievalGate（知识检索回归门禁）', () => {
   });
 
   it('运行时的检索配置指纹与当前不一致（修改检索配置后未重跑 / 旧记录无指纹）→ 不通过', () => {
-    const changed = evaluateRetrievalGate(input(run(7, 0, '00000000')), config);
+    const changed = evaluateRetrievalGate(input(run(7, 0, retrievalRunStamp('00000000', KB))), config);
     expect(changed.ok).toBe(false);
     expect(changed.reason).toMatch(/检索配置/);
     expect(evaluateRetrievalGate(input(run(7, 0, null)), config).ok).toBe(false);
+  });
+
+  it('运行时的全局知识内容指纹与当前不一致（全局知识重新索引后未重跑 / 旧记录无内容指纹）→ 不通过', () => {
+    const changed = evaluateRetrievalGate(input(run(7, 0, retrievalRunStamp(FP, '00000000'))), config);
+    expect(changed.ok).toBe(false);
+    expect(changed.reason).toMatch(/知识库内容/);
+    // 仅记录检索配置指纹、没有 kb 段的旧运行无法证明知识库未变更，同样要求重跑
+    const legacy = evaluateRetrievalGate(input(run(7, 0, RETRIEVAL_CONFIG_PREFIX + FP)), config);
+    expect(legacy.ok).toBe(false);
+    expect(legacy.reason).toMatch(/知识库内容/);
   });
 
   it('失败数 / 均分按与 Skill 评测相同的阈值判定', () => {
@@ -96,6 +107,26 @@ describe('retrievalConfigFingerprint（检索配置指纹）', () => {
     expect(retrievalConfigFingerprint({ ...base, synonyms: ['尽调:尽职调查'] })).not.toBe(fp);
     expect(retrievalConfigFingerprint({ ...base, kindWeights: { ...base.kindWeights, methodology: base.kindWeights.methodology + 0.1 } })).not.toBe(fp);
     expect(retrievalConfigFingerprint({ ...base, redactEnabled: !base.redactEnabled })).toBe(fp);
+  });
+});
+
+describe('retrievalCorpusFingerprint（全局知识内容指纹）与 retrievalRunStamp', () => {
+  it('同一组条目指纹稳定且与传入顺序无关；新增 / 删除 / 内容或标题变更即不同；不修改入参', () => {
+    const items = [{ id: 'b', title: 'T2', contentHash: 'h2' }, { id: 'a', title: 'T1', contentHash: 'h1' }, { id: 'c', title: 'T3', contentHash: 'h3' }];
+    const fp = retrievalCorpusFingerprint(items);
+    expect(fp).toMatch(/^[0-9a-f]{8}$/);
+    expect(retrievalCorpusFingerprint([...items].reverse())).toBe(fp);
+    expect(retrievalCorpusFingerprint([...items, { id: 'd', title: 'T4', contentHash: 'h4' }])).not.toBe(fp);
+    expect(retrievalCorpusFingerprint(items.slice(0, 2))).not.toBe(fp);
+    expect(retrievalCorpusFingerprint(items.map((i) => (i.id === 'a' ? { ...i, contentHash: 'changed' } : i)))).not.toBe(fp);
+    expect(retrievalCorpusFingerprint(items.map((i) => (i.id === 'a' ? { ...i, title: 'changed' } : i)))).not.toBe(fp);
+    expect(items.map((i) => i.id)).toEqual(['b', 'a', 'c']);
+  });
+
+  it('运行戳 = cfg:<检索配置指纹>|kb:<全局知识内容指纹>，配置或知识库任一不同即不同', () => {
+    expect(retrievalRunStamp('1a2b3c4d', '9f8e7d6c')).toBe('cfg:1a2b3c4d|kb:9f8e7d6c');
+    expect(retrievalRunStamp('1a2b3c4d', '00000000')).not.toBe(retrievalRunStamp('1a2b3c4d', '9f8e7d6c'));
+    expect(retrievalRunStamp('00000000', '9f8e7d6c')).not.toBe(retrievalRunStamp('1a2b3c4d', '9f8e7d6c'));
   });
 });
 

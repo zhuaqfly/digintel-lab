@@ -1,4 +1,5 @@
-// 知识检索回归：按当前检索配置（topK / 同义词 / 类型权重）在全局范围逐条检索并判定；不调用模型，结果落 EvalRun（skillId = retrieval，skillVersion = cfg:<检索配置指纹>）
+// 知识检索回归：按当前检索配置（topK / 同义词 / 类型权重）在全局范围逐条检索并判定；不调用模型，结果落 EvalRun
+// （skillId = retrieval，skillVersion = cfg:<检索配置指纹>|kb:<全局知识内容指纹>，见 retrievalRunStamp）
 import { aggregateRetrieval, evaluateRetrievalCase, type RetrievalCase, type RetrievalCaseResult, type RetrievalEvalSummary, type RetrievalHit } from '@digintel/eval';
 import { searchKnowledge } from './search';
 
@@ -6,8 +7,17 @@ import { searchKnowledge } from './search';
 export const RETRIEVAL_EVAL_ID = 'retrieval';
 /** EvalRun.model：记录检索方式 */
 export const RETRIEVAL_EVAL_MODEL = 'keyword';
-/** EvalRun.skillVersion 的存储前缀：cfg:<运行时检索配置指纹>（指纹见 lib/marketplace 的 retrievalConfigFingerprint；门禁据此判断运行后配置是否变更） */
+/** EvalRun.skillVersion 第一段的前缀：cfg:<运行时检索配置指纹>（指纹见 lib/marketplace 的 retrievalConfigFingerprint） */
 export const RETRIEVAL_CONFIG_PREFIX = 'cfg:';
+/** EvalRun.skillVersion 两段之间的分隔符 */
+export const RETRIEVAL_STAMP_SEPARATOR = '|';
+/** EvalRun.skillVersion 第二段的前缀：kb:<运行时全局知识内容指纹>（指纹见 lib/marketplace 的 retrievalCorpusFingerprint）；门禁据此判断运行后检索配置 / 知识库内容是否变更 */
+export const RETRIEVAL_CORPUS_PREFIX = 'kb:';
+
+/** 组装检索回归运行的 skillVersion：cfg:<检索配置指纹>|kb:<全局知识内容指纹> */
+export function retrievalRunStamp(configFingerprint: string, corpusFingerprint: string): string {
+  return RETRIEVAL_CONFIG_PREFIX + configFingerprint + RETRIEVAL_STAMP_SEPARATOR + RETRIEVAL_CORPUS_PREFIX + corpusFingerprint;
+}
 
 export interface RetrievalRunRow {
   id: string;
