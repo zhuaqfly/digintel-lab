@@ -37,11 +37,22 @@ interface ReindexResponse {
   chunks: number;
   parseStatus: string | null;
   parseError: string | null;
+  /** 全局条目重建后自动重跑检索回归的结果；项目资料不参与全局检索，为 null */
+  retrievalEval: RetrievalRerun | null;
 }
-/** POST /api/admin/knowledge/prune：清理失效条目的统计 */
+/** POST /api/admin/knowledge/prune：清理失效条目的统计 + 自动重跑检索回归的结果 */
 interface PruneResponse {
   global: number;
   documents: number;
+  retrievalEval: RetrievalRerun;
+}
+/** 自动重跑检索回归的结果：skipped = 尚无用例；done = 已生成运行记录；error = 失败原因（门禁保持阻断） */
+type RetrievalRerun = { status: 'skipped' } | { status: 'done'; run: { passed: number; failed: number } } | { status: 'error'; error: string };
+/** 操作提示追加检索回归重跑结果（任一为错误即错误；未触发 / 无用例时原样返回） */
+function withRerun(base: { kind: 'ok' | 'err'; text: string }, rerun: RetrievalRerun | null | undefined): { kind: 'ok' | 'err'; text: string } {
+  if (rerun?.status === 'done') return { kind: base.kind, text: `${base.text}；检索回归已自动重跑（通过 ${rerun.run.passed}/${rerun.run.passed + rerun.run.failed}）` };
+  if (rerun?.status === 'error') return { kind: 'err', text: `${base.text}；检索回归自动重跑失败：${rerun.error}` };
+  return base;
 }
 interface DetailChunk {
   id: string;
@@ -98,7 +109,7 @@ export default function KnowledgePage() {
     setMessage(null);
     try {
       const r = await api<ReindexResponse>(`/api/admin/knowledge/items/${it.id}/reindex`, { method: 'POST' });
-      setMessage(r.parseStatus === 'failed' ? { kind: 'err', text: `「${it.title}」解析失败：${r.parseError ?? '未知原因'}` } : { kind: 'ok', text: `已重建「${it.title}」：${r.chunks} 个分块` });
+      setMessage(withRerun(r.parseStatus === 'failed' ? { kind: 'err', text: `「${it.title}」解析失败：${r.parseError ?? '未知原因'}` } : { kind: 'ok', text: `已重建「${it.title}」：${r.chunks} 个分块` }, r.retrievalEval));
       setTick((t) => t + 1);
     } catch (e) {
       setMessage({ kind: 'err', text: e instanceof Error ? e.message : '重建失败' });
@@ -115,7 +126,7 @@ export default function KnowledgePage() {
     try {
       const r = await api<PruneResponse>('/api/admin/knowledge/prune', { method: 'POST' });
       const n = r.global + r.documents;
-      setMessage(n === 0 ? { kind: 'ok', text: '没有需要清理的失效条目' } : { kind: 'ok', text: `已清理 ${n} 个失效条目（全局 ${r.global} / 项目资料 ${r.documents}）` });
+      setMessage(withRerun(n === 0 ? { kind: 'ok', text: '没有需要清理的失效条目' } : { kind: 'ok', text: `已清理 ${n} 个失效条目（全局 ${r.global} / 项目资料 ${r.documents}）` }, r.retrievalEval));
       setTick((t) => t + 1);
     } catch (e) {
       setMessage({ kind: 'err', text: e instanceof Error ? e.message : '清理失败' });

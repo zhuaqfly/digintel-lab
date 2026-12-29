@@ -338,7 +338,7 @@ export default function EvalsPage() {
             </button>
           </span>
         </div>
-        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数后在此回归。不调用模型。纳入门禁：与 Skill 评测共用阈值，且用例增删后须重新运行。</p>
+        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数后在此回归。不调用模型。纳入门禁：与 Skill 评测共用阈值，且用例增删后须重新运行；全局知识重新索引（服务启动、清理失效条目、重建条目）后会自动重跑一次，失败时门禁保持阻断。</p>
         {retrievalGate && !retrievalGate.gate.ok ? (
           <p className="mt-1 px-2 text-xs text-red-700">
             {retrievalGate.gate.reason}。能力发布已被阻断{retrievalGate.blockedTypes.length ? `，${retrievalGate.blockedTypes.map((t) => t.name).join('、')}（${retrievalGate.blockedTypes.length} 个项目类型）暂不能启动项目` : ''}，请修复后重新运行检索回归。

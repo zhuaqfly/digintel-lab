@@ -1,6 +1,6 @@
 // Skill 评测：以 SKILL.md 正文为系统提示逐条运行用例（确定性断言 + 模型 rubric 评审），结果落 EvalRun，token 用量落 UsageRecord
 import type { ContentCatalog } from '@digintel/core';
-import { loadEvalCases, runEval, type CaseResult, type EvalCaseFile, type EvalLlm, type EvalSummary, type RetrievalEvalSummary } from '@digintel/eval';
+import { loadEvalCases, loadRetrievalCases, runEval, type CaseResult, type EvalCaseFile, type EvalLlm, type EvalSummary, type RetrievalCase, type RetrievalEvalSummary } from '@digintel/eval';
 import { prisma } from '@digintel/db';
 import { ApiError, toJson } from '@/lib/api';
 import { getEffectiveCatalog } from '@/lib/capabilities';
@@ -8,8 +8,9 @@ import { isTransientLlmError, streamChat, type ChatMessage, type TokenUsage } fr
 import { estimateCost, type Price } from '@/lib/llm/pricing';
 import { getSettings, llmConfigFrom } from '@/lib/settings';
 import { getRegistry } from '@/lib/registry';
-import { evalCasesDir, loadEvalCaseCounts } from '@/lib/eval-cases';
-import { RETRIEVAL_EVAL_ID, RETRIEVAL_EVAL_MODEL } from '@/lib/kb/retrieval-eval';
+import { evalCasesDir, loadEvalCaseCounts, retrievalCasesDir } from '@/lib/eval-cases';
+import { RETRIEVAL_EVAL_ID, RETRIEVAL_EVAL_MODEL, retrievalHitIds, retrievalRunStamp, runRetrievalEval, serializeRetrievalRun, type RetrievalRunRow } from '@/lib/kb/retrieval-eval';
+import { loadRetrievalFingerprints } from '@/lib/marketplace';
 
 export { evalCasesDir, isTransientLlmError };
 
@@ -139,6 +140,28 @@ export async function saveRetrievalEvalRun(summary: RetrievalEvalSummary, stamp:
   return prisma.evalRun.create({
     data: { skillId: RETRIEVAL_EVAL_ID, skillVersion: stamp, model: RETRIEVAL_EVAL_MODEL, passed: summary.passed, failed: summary.failed, avgScore: summary.avgScore, results: toJson(summary.results) },
   });
+}
+
+/** 运行检索回归并按命中条目的当前内容指纹落库（评测页手动运行与全局知识变更后的自动重跑共用）；不调用模型 */
+export async function runAndSaveRetrievalEval(cases: RetrievalCase[], signal?: AbortSignal): Promise<RetrievalRunRow> {
+  // 运行后按实际命中的条目记录内容指纹（检索配置指纹一并记录）：门禁据此判断运行后配置 / 命中条目是否变更
+  const summary = await runRetrievalEval(cases, { signal });
+  const { fingerprint, corpusFingerprint } = await loadRetrievalFingerprints(retrievalHitIds(summary.results));
+  return serializeRetrievalRun(await saveRetrievalEvalRun(summary, retrievalRunStamp(fingerprint, corpusFingerprint)));
+}
+
+/** 自动重跑结果：skipped = 尚无检索回归用例；done = 已生成运行记录；error = 运行或落库失败（门禁保持阻断，需管理员在评测页手动重跑） */
+export type RetrievalRerunResult = { status: 'skipped' } | { status: 'done'; run: RetrievalRunRow } | { status: 'error'; error: string };
+
+/** 全局知识（重新）索引 / 清理失效条目后自动重跑检索回归，使门禁按最新内容判定而无需手动运行；不抛出（索引已完成，失败只返回原因） */
+export async function rerunRetrievalEval(): Promise<RetrievalRerunResult> {
+  try {
+    const cases = await loadRetrievalCases(retrievalCasesDir());
+    if (!cases.length) return { status: 'skipped' };
+    return { status: 'done', run: await runAndSaveRetrievalEval(cases) };
+  } catch (e) {
+    return { status: 'error', error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 export function serializeEvalRun(run: { id: string; skillId: string; skillVersion: string | null; model: string; passed: number; failed: number; avgScore: number; results: unknown; createdAt: Date }) {

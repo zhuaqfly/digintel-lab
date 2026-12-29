@@ -4,9 +4,8 @@ import { prisma } from '@digintel/db';
 import { ApiError, handle, json } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
 import { retrievalCasesDir } from '@/lib/eval-cases';
-import { saveRetrievalEvalRun } from '@/lib/evals';
-import { RETRIEVAL_EVAL_ID, retrievalHitIds, retrievalRunStamp, runRetrievalEval, serializeRetrievalRun } from '@/lib/kb/retrieval-eval';
-import { loadRetrievalFingerprints } from '@/lib/marketplace';
+import { runAndSaveRetrievalEval } from '@/lib/evals';
+import { RETRIEVAL_EVAL_ID, serializeRetrievalRun } from '@/lib/kb/retrieval-eval';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +22,5 @@ export const POST = handle(async (req) => {
   await requireAdmin();
   const cases = await loadRetrievalCases(retrievalCasesDir());
   if (!cases.length) throw new ApiError(404, 'EVAL_CASES_NOT_FOUND', '尚无检索回归用例（capabilities/evals/retrieval/*.yaml）');
-  // 运行后按实际命中的条目记录内容指纹（检索配置指纹一并记录）：门禁据此判断运行后配置 / 命中条目是否变更
-  const summary = await runRetrievalEval(cases, { signal: req.signal });
-  const { fingerprint, corpusFingerprint } = await loadRetrievalFingerprints(retrievalHitIds(summary.results));
-  return json({ run: serializeRetrievalRun(await saveRetrievalEvalRun(summary, retrievalRunStamp(fingerprint, corpusFingerprint))) });
+  return json({ run: await runAndSaveRetrievalEval(cases, req.signal) });
 });
