@@ -15,6 +15,10 @@ import { uploadsRoot } from '../uploads';
 export type KnowledgeKind = 'methodology' | 'case' | 'benchmark' | 'industry' | 'document';
 
 const KNOWLEDGE_DIRS: Record<string, KnowledgeKind> = { cases: 'case', benchmarks: 'benchmark', industries: 'industry' };
+/** 全局知识条目类型（来源为能力目录 / 知识库文件，与项目资料相对） */
+const GLOBAL_KINDS: KnowledgeKind[] = ['methodology', 'case', 'benchmark', 'industry'];
+/** 来源标识：file:knowledge/<dir>/<name> */
+const fileSource = (dir: string, name: string) => `file:knowledge/${dir}/${name}`;
 
 export function hashText(text: string): string {
   return createHash('sha256').update(text).digest('hex');
@@ -180,7 +184,7 @@ export async function indexKnowledgeFile(dir: string, name: string, opts: { forc
   const tags = Array.isArray(meta.tags) ? meta.tags : typeof meta.tags === 'string' ? [meta.tags] : [];
   return upsertKnowledgeItem(
     {
-      source: `file:knowledge/${dir}/${name}`,
+      source: fileSource(dir, name),
       kind,
       title: typeof meta.title === 'string' ? meta.title : name.replace(/\.md$/i, ''),
       content: `# ${typeof meta.title === 'string' ? meta.title : name}\n\n${body}`.trim(),
@@ -191,23 +195,55 @@ export async function indexKnowledgeFile(dir: string, name: string, opts: { forc
   );
 }
 
-/** capabilities/knowledge/{cases,benchmarks,industries}/*.md → case / benchmark / industry；返回条数 */
-export async function indexKnowledgeFiles(): Promise<number> {
-  let n = 0;
+/** 列出 capabilities/knowledge/{cases,benchmarks,industries}/*.md（目录不存在时跳过），按目录 / 文件名排序 */
+async function listKnowledgeFiles(): Promise<{ dir: string; name: string }[]> {
+  const files: { dir: string; name: string }[] = [];
   for (const dir of Object.keys(KNOWLEDGE_DIRS)) {
-    const full = path.join(capabilitiesDir(), 'knowledge', dir);
     let names: string[];
     try {
-      names = await readdir(full);
+      names = await readdir(path.join(capabilitiesDir(), 'knowledge', dir));
     } catch {
       continue;
     }
-    for (const name of names.filter((f) => /\.md$/i.test(f)).sort()) {
-      await indexKnowledgeFile(dir, name);
-      n++;
-    }
+    for (const name of names.filter((f) => /\.md$/i.test(f)).sort()) files.push({ dir, name });
   }
-  return n;
+  return files;
+}
+
+/** capabilities/knowledge/{cases,benchmarks,industries}/*.md → case / benchmark / industry；返回条数 */
+export async function indexKnowledgeFiles(): Promise<number> {
+  const files = await listKnowledgeFiles();
+  for (const f of files) await indexKnowledgeFile(f.dir, f.name);
+  return files.length;
+}
+
+/** 当前应存在的全局知识来源：skill:<id> × 能力目录 + file:knowledge/<dir>/<name> × 知识库文件 */
+function globalKnowledgeSources(catalog: ContentCatalog, files: { dir: string; name: string }[]): string[] {
+  return [...[...catalog.skills.keys()].map((id) => `skill:${id}`), ...files.map((f) => fileSource(f.dir, f.name))];
+}
+
+/** 纯函数：来源不在当前来源集合内的条目即为孤儿（便于单测） */
+export function orphanItemIds(existing: { id: string; source: string }[], currentSources: string[]): string[] {
+  const current = new Set(currentSources);
+  return existing.filter((e) => !current.has(e.source)).map((e) => e.id);
+}
+
+/** 清理孤儿知识条目：来源已不在能力目录 / 知识库文件中的全局条目，以及对应资料已不存在的 document 条目（分块随条目级联删除）；返回各类删除数 */
+export async function pruneOrphanKnowledgeItems(currentSources: string[]): Promise<{ global: number; documents: number }> {
+  const [globals, docs] = await Promise.all([
+    prisma.knowledgeItem.findMany({ where: { projectId: null, kind: { in: GLOBAL_KINDS } }, select: { id: true, source: true } }),
+    prisma.knowledgeItem.findMany({ where: { kind: 'document', source: { startsWith: 'document:' } }, select: { id: true, source: true } }),
+  ]);
+  const staleGlobals = orphanItemIds(globals, currentSources);
+  const docIds = docs.map((d) => d.source.slice('document:'.length));
+  const alive = new Set<string>();
+  if (docIds.length) {
+    for (const d of await prisma.document.findMany({ where: { id: { in: docIds } }, select: { id: true } })) alive.add(d.id);
+  }
+  const staleDocs = docs.filter((d) => !alive.has(d.source.slice('document:'.length))).map((d) => d.id);
+  const ids = [...staleGlobals, ...staleDocs];
+  if (ids.length) await prisma.knowledgeItem.deleteMany({ where: { id: { in: ids } } });
+  return { global: staleGlobals.length, documents: staleDocs.length };
 }
 
 export interface ReindexResult {
@@ -223,7 +259,7 @@ export async function reindexKnowledgeItem(item: { id: string; source: string })
   const opts = { force: true };
   if (item.source.startsWith('document:')) {
     const doc = await prisma.document.findUnique({ where: { id: item.source.slice('document:'.length) } });
-    if (!doc) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的项目资料已删除，无法重建；如不再需要请直接忽略该条目');
+    if (!doc) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的项目资料已删除，无法重建；该条目会在下次启动时自动清理');
     const r = await indexDocument(doc, opts);
     const current = (await prisma.knowledgeItem.findUnique({ where: { source: item.source } })) ?? null;
     if (!current) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', r.parseError ?? '资料解析失败，未能生成知识条目');
@@ -232,7 +268,7 @@ export async function reindexKnowledgeItem(item: { id: string; source: string })
   if (item.source.startsWith('skill:')) {
     const { catalog, registry } = await getRegistry();
     const skill = catalog.skills.get(item.source.slice('skill:'.length));
-    if (!skill) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的 Skill 已不在能力目录中，无法重建');
+    if (!skill) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的 Skill 已不在能力目录中，无法重建；该条目会在下次启动时自动清理');
     return { item: await indexSkillItem(skill, registry, opts), parseStatus: null, parseError: null };
   }
   if (item.source.startsWith('file:knowledge/')) {
@@ -251,7 +287,10 @@ export function ensureGlobalKnowledgeIndexed(catalog: ContentCatalog, registry: 
     const t0 = Date.now();
     const skills = await indexMethodology(catalog, registry);
     const files = await indexKnowledgeFiles();
+    // 索引后清理孤儿条目（Skill / 知识库文件已移除、资料已删除），避免过期内容继续参与全局检索
+    const pruned = await pruneOrphanKnowledgeItems(globalKnowledgeSources(catalog, await listKnowledgeFiles()));
     console.log(`[kb] 全局知识索引完成：skills=${skills} files=${files} (${Date.now() - t0}ms)`);
+    if (pruned.global + pruned.documents > 0) console.log(`[kb] 清理过期知识条目：global=${pruned.global} documents=${pruned.documents}`);
   })().catch((e) => {
     globalIndexed = null;
     console.warn('[kb] 全局知识索引失败（已跳过，不阻断启动）：', e instanceof Error ? e.message : e);

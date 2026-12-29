@@ -1,7 +1,7 @@
 'use client';
 
-// 知识条目总览（仅管理员）：方法论 / 案例 / 基准 / 行业 / 项目资料，按类型 / 主题域 / 分块数 / 所属项目查看；搜索、筛选、单条重建；支持 ?q= 预设搜索词
-import { useCallback, useEffect, useState } from 'react';
+// 知识条目总览（仅管理员）：方法论 / 案例 / 基准 / 行业 / 项目资料，按类型 / 主题域 / 分块数 / 所属项目查看；搜索、筛选、单条重建、点击标题预览正文与分块；支持 ?q= 预设搜索词
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { api } from '@/lib/eval-run-client';
@@ -38,6 +38,19 @@ interface ReindexResponse {
   parseStatus: string | null;
   parseError: string | null;
 }
+interface DetailChunk {
+  id: string;
+  seq: number;
+  text: string;
+}
+/** GET /api/admin/knowledge/items/[id]：条目详情（正文 + 分块） */
+interface DetailResponse {
+  item: ItemRow & { contentLength: number; contentHash: string };
+  content: string;
+  chunks: DetailChunk[];
+}
+/** 分块正文超过该长度时默认折叠 */
+const CHUNK_PREVIEW_CHARS = 300;
 
 export default function KnowledgePage() {
   /** 输入框内容；回车 / 点击搜索后生效 */
@@ -51,6 +64,8 @@ export default function KnowledgePage() {
   const [rebuilding, setRebuilding] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [tick, setTick] = useState(0);
+  /** 当前展开详情的条目：data 为 null 且 error 为空表示加载中 */
+  const [detail, setDetail] = useState<{ id: string; data: DetailResponse | null; error: string } | null>(null);
 
   const load = useCallback(async () => {
     // ?q= 预设搜索词（如从评测页的检索命中跳转而来）
@@ -86,6 +101,20 @@ export default function KnowledgePage() {
     }
   }
 
+  /** 展开 / 收起条目详情：正文长度、哈希与分块列表 */
+  async function toggleDetail(it: ItemRow) {
+    if (detail?.id === it.id) {
+      setDetail(null);
+      return;
+    }
+    setDetail({ id: it.id, data: null, error: '' });
+    try {
+      setDetail({ id: it.id, data: await api<DetailResponse>(`/api/admin/knowledge/items/${it.id}`), error: '' });
+    } catch (e) {
+      setDetail({ id: it.id, data: null, error: e instanceof Error ? e.message : '加载失败' });
+    }
+  }
+
   const total = data?.total ?? 0;
   const allCount = Object.values(data?.counts ?? {}).reduce((s, n) => s + n, 0);
   const from = total === 0 ? 0 : offset + 1;
@@ -93,7 +122,7 @@ export default function KnowledgePage() {
 
   return (
     <div>
-      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档），按已保存的检索配置参与关键词检索；单条重建按来源重新解析并强制重建分块。" />
+      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档），按已保存的检索配置参与关键词检索；点击标题预览正文与分块，单条重建按来源重新解析并强制重建分块；来源已失效的条目在服务启动时自动清理。" />
       <div className="toolbar mt-4">
         <input
           className="input w-64"
@@ -161,25 +190,51 @@ export default function KnowledgePage() {
               </tr>
             ) : (
               data.items.map((it) => (
-                <tr key={it.id} className="border-t border-slate-100 align-top hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-3 py-2">
-                    <span className={'badge ' + (kindOf(it.kind)?.badge ?? 'bg-slate-100 text-slate-700')}>{kindOf(it.kind)?.label ?? it.kind}</span>
-                  </td>
-                  <td className="max-w-md px-3 py-2">
-                    <div className="text-slate-800">{it.title}</div>
-                    {it.tags.length ? <div className="mt-0.5 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="badge bg-slate-50 text-slate-500">{t}</span>)}</div> : null}
-                  </td>
-                  <td className="max-w-xs break-all px-3 py-2 font-mono text-xs text-slate-500">{it.source}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.domainName ?? '—'}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.chunks}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.projectName ?? '—'}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{new Date(it.createdAt).toLocaleString('zh-CN', { hour12: false })}</td>
-                  <td className="whitespace-nowrap px-3 py-2">
-                    <button type="button" className="btn btn-ghost" disabled={rebuilding !== null} title="按来源重新解析并强制重建分块" onClick={() => void rebuild(it)}>
-                      {rebuilding === it.id ? '重建中…' : '重建'}
-                    </button>
-                  </td>
-                </tr>
+                <Fragment key={it.id}>
+                  <tr className="border-t border-slate-100 align-top hover:bg-slate-50">
+                    <td className="whitespace-nowrap px-3 py-2">
+                      <span className={'badge ' + (kindOf(it.kind)?.badge ?? 'bg-slate-100 text-slate-700')}>{kindOf(it.kind)?.label ?? it.kind}</span>
+                    </td>
+                    <td className="max-w-md px-3 py-2">
+                      <button type="button" className="text-left text-slate-800 hover:underline" title="查看正文与分块" onClick={() => void toggleDetail(it)}>
+                        {it.title}
+                      </button>
+                      {it.tags.length ? <div className="mt-0.5 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="badge bg-slate-50 text-slate-500">{t}</span>)}</div> : null}
+                    </td>
+                    <td className="max-w-xs break-all px-3 py-2 font-mono text-xs text-slate-500">{it.source}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.domainName ?? '—'}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.chunks}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.projectName ?? '—'}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{new Date(it.createdAt).toLocaleString('zh-CN', { hour12: false })}</td>
+                    <td className="whitespace-nowrap px-3 py-2">
+                      <button type="button" className="btn btn-ghost" disabled={rebuilding !== null} title="按来源重新解析并强制重建分块" onClick={() => void rebuild(it)}>
+                        {rebuilding === it.id ? '重建中…' : '重建'}
+                      </button>
+                    </td>
+                  </tr>
+                  {detail?.id === it.id ? (
+                    <tr className="border-t border-slate-100 bg-slate-50/60">
+                      <td colSpan={8} className="px-3 py-2">
+                        {detail.error ? (
+                          <span className="text-sm text-red-700">{detail.error}</span>
+                        ) : !detail.data ? (
+                          <span className="text-xs text-slate-500">加载中…</span>
+                        ) : (
+                          <div className="space-y-2 text-xs text-slate-600">
+                            <div>
+                              正文 {detail.data.item.contentLength} 字符 · 哈希 <span className="font-mono">{detail.data.item.contentHash.slice(0, 12)}</span> · {detail.data.chunks.length} 个分块
+                            </div>
+                            <ol className="space-y-1">
+                              {detail.data.chunks.map((c) => (
+                                <ChunkRow key={c.id} chunk={c} />
+                              ))}
+                            </ol>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
               ))
             )}
           </tbody>
@@ -200,5 +255,23 @@ export default function KnowledgePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** 单个分块：序号 + 字数 + 正文；长分块默认折叠为两行，可展开 */
+function ChunkRow({ chunk }: { chunk: DetailChunk }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = chunk.text.length > CHUNK_PREVIEW_CHARS;
+  return (
+    <li className="flex items-start gap-2">
+      <span className="w-10 shrink-0 font-mono text-slate-400">#{chunk.seq}</span>
+      <span className="w-14 shrink-0 text-slate-400">{chunk.text.length} 字</span>
+      <span className={'min-w-0 flex-1 whitespace-pre-wrap break-words font-mono ' + (long && !expanded ? 'line-clamp-2' : '')}>{chunk.text}</span>
+      {long ? (
+        <button type="button" className="btn btn-ghost shrink-0" onClick={() => setExpanded((v) => !v)}>
+          {expanded ? '收起' : '展开'}
+        </button>
+      ) : null}
+    </li>
   );
 }
