@@ -72,6 +72,7 @@ describe('searchKnowledge 向量混合', () => {
     const hits = await searchKnowledge({ query: '覆盖率' });
     expect(hits.map((h) => h.id)).toEqual(['a']);
     expect(hits[0].score).toBeCloseTo(2.8);
+    expect(hits[0].parts).toBeUndefined();
     expect(loadEmbeddingConfig).toHaveBeenCalledTimes(1);
     expect(embedWith).not.toHaveBeenCalled();
     expect(queryRaw).not.toHaveBeenCalled();
@@ -110,6 +111,12 @@ describe('searchKnowledge 向量混合', () => {
     expect(hits[0].snippet).toBe('本段提到覆盖率。');
     expect(hits[1].title).toBe('数据标准覆盖率');
     expect(hits[1].snippet).toContain('数据标准覆盖率');
+    // 得分拆解：两侧都有的条目给出两侧原始得分（向量侧含方法论类型加权 1.1：0.45 → 0.495），只在一侧出现的条目另一侧为 null
+    expect(hits.map((h) => h.parts)).toEqual([
+      { keyword: 2.8, vector: 0.495 },
+      { keyword: null, vector: 0.99 },
+      { keyword: 0.4, vector: null },
+    ]);
   });
 
   it('查询向量化失败 → 退回关键词原始得分，且只告警一次', async () => {

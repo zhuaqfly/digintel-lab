@@ -379,7 +379,7 @@ export default function EvalsPage() {
                     <td className="text-slate-600">
                       {r.hits.length ? (
                         r.hits.slice(0, 3).map((h) => (
-                          <Link key={h.id} href={'/admin/knowledge?q=' + encodeURIComponent(h.title)} className="mr-1 text-blue-700 hover:underline" title={h.source + ' · ' + h.kind + ' · ' + h.score}>
+                          <Link key={h.id} href={'/admin/knowledge?q=' + encodeURIComponent(h.title)} className="mr-1 text-blue-700 hover:underline" title={h.source + ' · ' + h.kind + ' · ' + h.score + (h.parts ? `（关键词 ${h.parts.keyword ?? '—'} · 向量 ${h.parts.vector ?? '—'}）` : '')}>
                             {h.title}
                           </Link>
                         ))

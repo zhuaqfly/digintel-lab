@@ -22,6 +22,8 @@ export interface RetrievalHit {
   source: string;
   kind: string;
   score: number;
+  /** 混合检索时的得分拆解（关键词原始得分 / 向量得分，均含类型与主题域加权）；仅关键词检索的旧运行无此字段 */
+  parts?: { keyword: number | null; vector: number | null };
 }
 
 export interface RetrievalExpectation {

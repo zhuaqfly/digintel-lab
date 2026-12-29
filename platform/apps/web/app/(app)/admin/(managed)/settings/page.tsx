@@ -31,7 +31,7 @@ interface Overview {
 
 /** 检索测试结果：命中条目 + 实际使用的检索词（含同义词扩展） */
 interface Probe {
-  items: { id: string; title: string; source: string; score: number; snippet: string }[];
+  items: { id: string; title: string; source: string; score: number; snippet: string; parts?: { keyword: number | null; vector: number | null } }[];
   terms: { term: string; weight: number }[];
 }
 
@@ -443,7 +443,7 @@ export default function SettingsPage() {
             </div>
             {probe ? (
               <div className="space-y-2 rounded border border-slate-200 bg-slate-50 p-2 text-xs">
-                <div className="text-slate-500">检索词：{probe.terms.map((t) => t.term + '（' + t.weight + '）').join('、') || '—'}</div>
+                <div className="text-slate-500">检索词：{probe.terms.map((t) => t.term + '（' + t.weight + '）').join('、') || '—'} · 检索模式：{probe.items.some((h) => h.parts) ? '混合（关键词 + 向量，得分 = 融合分）' : '仅关键词（得分 = 原始分）'}</div>
                 {probe.items.length === 0 ? (
                   <div className="text-slate-500">无命中</div>
                 ) : (
@@ -451,7 +451,10 @@ export default function SettingsPage() {
                     <div key={h.id}>
                       <div className="text-slate-800">
                         <span className="font-medium">{i + 1}. {h.title}</span>
-                        <span className="ml-2 text-slate-500">{h.source} · 得分 {h.score}</span>
+                        <span className="ml-2 text-slate-500">
+                          {h.source} · 得分 {h.score}
+                          {h.parts ? `（关键词 ${h.parts.keyword ?? '—'} · 向量 ${h.parts.vector ?? '—'}）` : ''}
+                        </span>
                       </div>
                       <div className="line-clamp-2 text-slate-500">{h.snippet}</div>
                     </div>

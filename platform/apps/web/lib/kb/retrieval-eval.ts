@@ -40,7 +40,7 @@ export async function runRetrievalEval(cases: RetrievalCase[], opts: { signal?: 
   for (let i = 0; i < cases.length; i++) {
     opts.signal?.throwIfAborted();
     const t0 = Date.now();
-    const hits: RetrievalHit[] = (await searchKnowledge({ query: cases[i].query })).map(({ id, title, source, kind, score }) => ({ id, title, source, kind, score }));
+    const hits: RetrievalHit[] = (await searchKnowledge({ query: cases[i].query })).map(({ id, title, source, kind, score, parts }) => ({ id, title, source, kind, score, parts }));
     const r = evaluateRetrievalCase(cases[i], hits, Date.now() - t0);
     results.push(r);
     opts.onCase?.(r, i);

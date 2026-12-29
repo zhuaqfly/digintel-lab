@@ -20,6 +20,8 @@ export interface KnowledgeHit {
   domainId: string | null;
   snippet: string;
   score: number;
+  /** 混合检索时的得分拆解：关键词原始得分 / 向量得分（均已含类型与主题域加权），只在一侧出现的条目另一侧为 null；仅关键词检索时无此字段 */
+  parts?: { keyword: number | null; vector: number | null };
 }
 
 export interface SearchInput {
@@ -146,13 +148,13 @@ async function vectorSearch(config: EmbeddingConfig, input: SearchInput, terms: 
   }
 }
 
-/** 混合：按条目取融合得分；条目在关键词结果中时沿用其命中摘要，否则取向量候选的分块 */
+/** 混合：按条目取融合得分并附得分拆解；条目在关键词结果中时沿用其命中摘要，否则取向量候选的分块 */
 function mergeHits(keyword: KnowledgeHit[], vector: KnowledgeHit[], vectorWeight: number): KnowledgeHit[] {
   const byKeyword = new Map(keyword.map((h) => [h.id, h]));
   const byVector = new Map(vector.map((h) => [h.id, h]));
   const scores = mergeHybridScores(keyword, vector, vectorWeight);
   return [...scores]
-    .map(([id, score]) => ({ ...(byKeyword.get(id) ?? byVector.get(id)!), score: Math.round(score * 1000) / 1000 }))
+    .map(([id, score]) => ({ ...(byKeyword.get(id) ?? byVector.get(id)!), score: Math.round(score * 1000) / 1000, parts: { keyword: byKeyword.get(id)?.score ?? null, vector: byVector.get(id)?.score ?? null } }))
     .sort((a, b) => b.score - a.score);
 }
 
