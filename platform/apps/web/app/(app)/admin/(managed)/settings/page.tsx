@@ -267,7 +267,7 @@ export default function SettingsPage() {
         </div>
       ) : tab === 'gates' ? (
         <div className="card mt-4 max-w-xl space-y-3 p-4">
-          <p className="text-xs text-slate-500">Skill 发布门禁：最近一次评测的均分不低于阈值、失败用例数不超过上限，且评测版本与发布版本一致。知识检索回归共用同一阈值（另要求用例数与最近一次运行一致），未通过时阻断全部项目类型启动与能力发布。</p>
+          <p className="text-xs text-slate-500">Skill 发布门禁：最近一次评测的均分不低于阈值、失败用例数不超过上限，且评测版本与发布版本一致。知识检索回归共用同一阈值（另要求用例数与最近一次运行一致，且运行后检索条数 / 同义词 / 条目类型权重未变更），未通过时阻断全部项目类型启动与能力发布。</p>
           <div className="grid gap-3 md:grid-cols-2">
             <div>
               <div className="label">最低均分（0–5）</div>

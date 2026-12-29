@@ -1,4 +1,4 @@
-// 知识检索回归：按当前检索配置（topK / 同义词 / 类型权重）在全局范围逐条检索并判定；不调用模型，结果落 EvalRun（skillId = retrieval）
+// 知识检索回归：按当前检索配置（topK / 同义词 / 类型权重）在全局范围逐条检索并判定；不调用模型，结果落 EvalRun（skillId = retrieval，skillVersion = cfg:<检索配置指纹>）
 import { aggregateRetrieval, evaluateRetrievalCase, type RetrievalCase, type RetrievalCaseResult, type RetrievalEvalSummary, type RetrievalHit } from '@digintel/eval';
 import { searchKnowledge } from './search';
 
@@ -6,6 +6,8 @@ import { searchKnowledge } from './search';
 export const RETRIEVAL_EVAL_ID = 'retrieval';
 /** EvalRun.model：记录检索方式 */
 export const RETRIEVAL_EVAL_MODEL = 'keyword';
+/** EvalRun.skillVersion 的存储前缀：cfg:<运行时检索配置指纹>（指纹见 lib/marketplace 的 retrievalConfigFingerprint；门禁据此判断运行后配置是否变更） */
+export const RETRIEVAL_CONFIG_PREFIX = 'cfg:';
 
 export interface RetrievalRunRow {
   id: string;

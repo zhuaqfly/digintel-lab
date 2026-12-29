@@ -4,9 +4,9 @@ import { loadRetrievalCases } from '@digintel/eval';
 import { ApiError, toJson } from '@/lib/api';
 import { scanCapabilityRefs } from '@/lib/capability-catalog';
 import { loadEvalCaseCounts, retrievalCasesDir } from '@/lib/eval-cases';
-import { RETRIEVAL_EVAL_ID } from '@/lib/kb/retrieval-eval';
+import { RETRIEVAL_CONFIG_PREFIX, RETRIEVAL_EVAL_ID } from '@/lib/kb/retrieval-eval';
 import { getRegistry } from '@/lib/registry';
-import { getSettings } from '@/lib/settings';
+import { getSettings, type AppSettings } from '@/lib/settings';
 
 export const RELEASE_STATUS = {
   draft: 'draft',
@@ -76,15 +76,23 @@ export function evaluateGate(input: GateInput): GateResult {
 }
 
 export interface RetrievalGateInput {
-  /** 最近一次知识检索回归运行（EvalRun.skillId = retrieval） */
+  /** 最近一次知识检索回归运行（EvalRun.skillId = retrieval，skillVersion = cfg:<运行时检索配置指纹>） */
   latest: EvalSummaryRow | null;
   /** 当前检索回归用例数；0 = 尚无用例，不设门禁 */
   caseCount: number;
+  /** 当前检索配置指纹（见 retrievalConfigFingerprint） */
+  fingerprint: string;
+}
+
+/** 检索配置指纹：对影响检索结果的配置（检索条数 / 同义词 / 条目类型权重）做稳定哈希（FNV-1a，见 hashString）；任一项变更即不同 */
+export function retrievalConfigFingerprint(knowledge: AppSettings['knowledge']): string {
+  return hashString(JSON.stringify({ topK: knowledge.topK, synonyms: knowledge.synonyms, kindWeights: knowledge.kindWeights })).toString(16).padStart(8, '0');
 }
 
 /**
  * 知识检索回归门禁（与 Skill 评测共用阈值）：无用例放行；否则须有运行记录、用例数与最近一次运行一致（增删用例后须重跑）、
- * 失败数 ≤ maxFailed、均分 ≥ minScore。未通过时阻断全部项目类型启动与所有能力发布。
+ * 运行时的检索配置指纹与当前一致（修改检索条数 / 同义词 / 类型权重后须重跑）、失败数 ≤ maxFailed、均分 ≥ minScore。
+ * 未通过时阻断全部项目类型启动与所有能力发布。
  */
 export function evaluateRetrievalGate(input: RetrievalGateInput, config: GateConfig): GateResult {
   if (input.caseCount === 0) return { ok: true };
@@ -92,18 +100,20 @@ export function evaluateRetrievalGate(input: RetrievalGateInput, config: GateCon
   if (!run) return { ok: false, reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归' };
   const runTotal = run.passed + run.failed;
   if (runTotal !== input.caseCount) return { ok: false, reason: `知识检索回归用例已变更（最近一次运行 ${runTotal} 条，当前 ${input.caseCount} 条），请重新运行检索回归` };
+  if (run.skillVersion !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return { ok: false, reason: '知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重）与当前不一致，请重新运行检索回归' };
   if (run.failed > config.maxFailed) return { ok: false, reason: `知识检索回归未通过用例 ${run.failed} 条（门禁要求 ≤ ${config.maxFailed}）` };
   if (run.avgScore < config.minScore) return { ok: false, reason: `知识检索回归均分 ${run.avgScore.toFixed(2)} 低于门禁 ${config.minScore}` };
   return { ok: true };
 }
 
-/** 检索门禁输入：最近一次检索回归运行 + 当前用例数 */
+/** 检索门禁输入：最近一次检索回归运行 + 当前用例数 + 当前检索配置指纹 */
 export async function loadRetrievalGateInput(): Promise<RetrievalGateInput> {
-  const [latest, cases] = await Promise.all([
+  const [latest, cases, settings] = await Promise.all([
     prisma.evalRun.findFirst({ where: { skillId: RETRIEVAL_EVAL_ID }, orderBy: { createdAt: 'desc' }, select: { id: true, passed: true, failed: true, avgScore: true, skillVersion: true } }),
     loadRetrievalCases(retrievalCasesDir()),
+    getSettings(),
   ]);
-  return { latest, caseCount: cases.length };
+  return { latest, caseCount: cases.length, fingerprint: retrievalConfigFingerprint(settings.knowledge) };
 }
 
 // ── 状态机 ───────────────────────────────────────────────────────────────────

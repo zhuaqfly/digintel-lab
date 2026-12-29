@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@digintel/db', () => ({ prisma: {}, Prisma: {} }));
 
 import { ApiError } from '@/lib/api';
-import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S } from './marketplace';
+import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S, retrievalConfigFingerprint } from './marketplace';
+import { RETRIEVAL_CONFIG_PREFIX } from '@/lib/kb/retrieval-eval';
 import { envDefaults, mergeSettings } from './settings';
 
 const config = { minScore: 3, maxFailed: 0 };
@@ -46,32 +47,55 @@ describe('evaluateGate', () => {
 });
 
 describe('evaluateRetrievalGate（知识检索回归门禁）', () => {
-  /** 检索回归运行：均分 = 通过占比 × 5 */
-  const run = (passed: number, failed: number) => ({ id: 'r1', passed, failed, avgScore: (passed / (passed + failed)) * 5, skillVersion: null });
+  const FP = '1a2b3c4d';
+  /** 检索回归运行：均分 = 通过占比 × 5；skillVersion = cfg:<运行时检索配置指纹>（缺省与当前一致；null 模拟早于配置指纹的旧记录） */
+  const run = (passed: number, failed: number, fingerprint: string | null = FP) => ({ id: 'r1', passed, failed, avgScore: (passed / (passed + failed)) * 5, skillVersion: fingerprint === null ? null : RETRIEVAL_CONFIG_PREFIX + fingerprint });
+  /** 门禁输入：当前用例数缺省 7，当前检索配置指纹 FP */
+  const input = (latest: ReturnType<typeof run> | null, caseCount = 7) => ({ latest, caseCount, fingerprint: FP });
 
   it('无用例 → 不设门禁；有用例但尚无运行记录 → 不通过', () => {
-    expect(evaluateRetrievalGate({ latest: null, caseCount: 0 }, config)).toEqual({ ok: true });
-    const r = evaluateRetrievalGate({ latest: null, caseCount: 7 }, config);
+    expect(evaluateRetrievalGate(input(null, 0), config)).toEqual({ ok: true });
+    const r = evaluateRetrievalGate(input(null), config);
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/尚无运行记录/);
   });
 
   it('用例数与最近一次运行不一致（增删用例后未重跑）→ 不通过', () => {
-    const r = evaluateRetrievalGate({ latest: run(5, 0), caseCount: 7 }, config);
+    const r = evaluateRetrievalGate(input(run(5, 0)), config);
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/用例已变更.*5 条.*7 条/);
   });
 
+  it('运行时的检索配置指纹与当前不一致（修改检索配置后未重跑 / 旧记录无指纹）→ 不通过', () => {
+    const changed = evaluateRetrievalGate(input(run(7, 0, '00000000')), config);
+    expect(changed.ok).toBe(false);
+    expect(changed.reason).toMatch(/检索配置/);
+    expect(evaluateRetrievalGate(input(run(7, 0, null)), config).ok).toBe(false);
+  });
+
   it('失败数 / 均分按与 Skill 评测相同的阈值判定', () => {
-    const failed = evaluateRetrievalGate({ latest: run(6, 1), caseCount: 7 }, config);
+    const failed = evaluateRetrievalGate(input(run(6, 1)), config);
     expect(failed.ok).toBe(false);
     expect(failed.reason).toMatch(/未通过用例 1 条/);
     // 放宽失败数上限后，均分不足仍不通过（3/7 通过 ≈ 2.14）
-    const low = evaluateRetrievalGate({ latest: run(3, 4), caseCount: 7 }, { minScore: 3, maxFailed: 4 });
+    const low = evaluateRetrievalGate(input(run(3, 4)), { minScore: 3, maxFailed: 4 });
     expect(low.ok).toBe(false);
     expect(low.reason).toMatch(/均分 2\.14 低于门禁 3/);
-    expect(evaluateRetrievalGate({ latest: run(7, 0), caseCount: 7 }, config)).toEqual({ ok: true });
-    expect(evaluateRetrievalGate({ latest: run(6, 1), caseCount: 7 }, { minScore: 3, maxFailed: 1 })).toEqual({ ok: true });
+    expect(evaluateRetrievalGate(input(run(7, 0)), config)).toEqual({ ok: true });
+    expect(evaluateRetrievalGate(input(run(6, 1)), { minScore: 3, maxFailed: 1 })).toEqual({ ok: true });
+  });
+});
+
+describe('retrievalConfigFingerprint（检索配置指纹）', () => {
+  it('同一配置指纹稳定；检索条数 / 同义词 / 条目类型权重任一变更即不同；脱敏配置不参与', () => {
+    const base = envDefaults().knowledge;
+    const fp = retrievalConfigFingerprint(base);
+    expect(fp).toMatch(/^[0-9a-f]{8}$/);
+    expect(retrievalConfigFingerprint({ ...base })).toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, topK: base.topK + 1 })).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, synonyms: ['尽调:尽职调查'] })).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, kindWeights: { ...base.kindWeights, methodology: base.kindWeights.methodology + 0.1 } })).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, redactEnabled: !base.redactEnabled })).toBe(fp);
   });
 });
 

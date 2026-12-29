@@ -9,7 +9,7 @@ import { estimateCost, type Price } from '@/lib/llm/pricing';
 import { getSettings, llmConfigFrom } from '@/lib/settings';
 import { getRegistry } from '@/lib/registry';
 import { evalCasesDir, loadEvalCaseCounts } from '@/lib/eval-cases';
-import { RETRIEVAL_EVAL_ID, RETRIEVAL_EVAL_MODEL } from '@/lib/kb/retrieval-eval';
+import { RETRIEVAL_CONFIG_PREFIX, RETRIEVAL_EVAL_ID, RETRIEVAL_EVAL_MODEL } from '@/lib/kb/retrieval-eval';
 
 export { evalCasesDir, isTransientLlmError };
 
@@ -134,10 +134,10 @@ export async function saveEvalRun(result: SkillEvalResult, userId?: string) {
   });
 }
 
-/** 落库：知识检索回归结果（EvalRun.skillId = retrieval，均分 = 通过占比 × 5；不调用模型，不记 UsageRecord） */
-export async function saveRetrievalEvalRun(summary: RetrievalEvalSummary) {
+/** 落库：知识检索回归结果（EvalRun.skillId = retrieval，skillVersion = cfg:<运行时检索配置指纹>，均分 = 通过占比 × 5；不调用模型，不记 UsageRecord） */
+export async function saveRetrievalEvalRun(summary: RetrievalEvalSummary, configFingerprint: string) {
   return prisma.evalRun.create({
-    data: { skillId: RETRIEVAL_EVAL_ID, skillVersion: null, model: RETRIEVAL_EVAL_MODEL, passed: summary.passed, failed: summary.failed, avgScore: summary.avgScore, results: toJson(summary.results) },
+    data: { skillId: RETRIEVAL_EVAL_ID, skillVersion: RETRIEVAL_CONFIG_PREFIX + configFingerprint, model: RETRIEVAL_EVAL_MODEL, passed: summary.passed, failed: summary.failed, avgScore: summary.avgScore, results: toJson(summary.results) },
   });
 }
 
