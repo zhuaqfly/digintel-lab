@@ -1,8 +1,12 @@
-// 知识条目总览（仅管理员）：按关键词（标题 / 来源 / 标签）与类型筛选，分页；附各类型条数与主题域名称
+// 知识条目总览（仅管理员）：GET 按关键词（标题 / 来源 / 标签）与类型筛选，分页，附各类型条数、主题域名称与可选主题域列表（新建手动条目用）；
+// POST 新建手动知识条目（source = manual:<uuid>，不参与失效清理），随后自动重跑检索回归；记审计日志 knowledge.create_item
 import { Prisma, prisma } from '@digintel/db';
 import { z } from 'zod';
-import { handle, json, parseWith } from '@/lib/api';
+import { ApiError, handle, json, parseWith, readJson, toJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
+import { ManualItemSchema, saveManualKnowledgeItem } from '@/lib/kb/indexer';
+import { rerunRetrievalEval } from '@/lib/evals';
+import { compareDomains } from '@/lib/journey';
 import { getRegistry } from '@/lib/registry';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +19,13 @@ const ListSchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });
+
+/** 主题域须为注册表中的域（留空 / null = 不归属任何域） */
+async function assertDomainAllowed(domainId: string | null | undefined) {
+  if (!domainId) return;
+  const { registry } = await getRegistry();
+  if (!registry.domains.has(domainId)) throw new ApiError(422, 'DOMAIN_NOT_FOUND', `未知的主题域：${domainId}`);
+}
 
 export const GET = handle(async (req) => {
   await requireAdmin();
@@ -51,5 +62,18 @@ export const GET = handle(async (req) => {
     })),
     total,
     counts: Object.fromEntries(counts.map((c) => [c.kind, c._count._all])),
+    domains: [...registry.domains.values()].sort((a, b) => compareDomains({ name: a.name, sortOrder: a.sort_order }, { name: b.name, sortOrder: b.sort_order })).map((d) => ({ id: d.id, name: d.name })),
   });
+});
+
+export const POST = handle(async (req) => {
+  const admin = await requireAdmin();
+  const body = parseWith(ManualItemSchema, await readJson(req));
+  await assertDomainAllowed(body.domainId);
+  const item = await saveManualKnowledgeItem(body, { userId: admin.id });
+  const chunks = await prisma.knowledgeChunk.count({ where: { itemId: item.id } });
+  // 手动条目为全局知识（参与全局检索），新建后自动重跑检索回归（失败时 status = error 并带原因，门禁保持阻断）
+  const retrievalEval = await rerunRetrievalEval();
+  await prisma.auditLog.create({ data: { userId: admin.id, action: 'knowledge.create_item', target: item.id, detail: toJson({ source: item.source, kind: item.kind, title: item.title, chunks, retrievalEval }) } });
+  return json({ ok: true, id: item.id, title: item.title, chunks, retrievalEval }, { status: 201 });
 });

@@ -1,7 +1,8 @@
-// 知识索引：项目资料（document）/ 方法论（skill）/ 知识库样例（file）→ KnowledgeItem + KnowledgeChunk；支持按条目重建
-import { createHash } from 'node:crypto';
+// 知识索引：项目资料（document）/ 方法论（skill）/ 知识库样例（file）/ 手动条目（manual）→ KnowledgeItem + KnowledgeChunk；支持按条目重建
+import { createHash, randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { z } from 'zod';
 import { prisma, type Document, type KnowledgeItem } from '@digintel/db';
 import type { ContentCatalog, Registry, SkillMeta } from '@digintel/core';
 import { ApiError } from '../api';
@@ -16,10 +17,20 @@ import { backfillChunkEmbeddings, embedItemChunks } from './vectors';
 export type KnowledgeKind = 'methodology' | 'case' | 'benchmark' | 'industry' | 'document';
 
 const KNOWLEDGE_DIRS: Record<string, KnowledgeKind> = { cases: 'case', benchmarks: 'benchmark', industries: 'industry' };
-/** 全局知识条目类型（来源为能力目录 / 知识库文件，与项目资料相对） */
+/** 全局知识条目类型（来源为能力目录 / 知识库文件 / 手动录入，与项目资料相对） */
 const GLOBAL_KINDS: KnowledgeKind[] = ['methodology', 'case', 'benchmark', 'industry'];
+/** 手动条目可用的类型（项目资料只能来自上传文档） */
+export const MANUAL_KINDS = ['methodology', 'case', 'benchmark', 'industry'] as const;
+export type ManualKnowledgeKind = (typeof MANUAL_KINDS)[number];
+/** 手动条目来源前缀：manual:<uuid>；不来自文件，不参与孤儿清理，只能由管理员编辑 / 删除 */
+export const MANUAL_SOURCE_PREFIX = 'manual:';
 /** 来源标识：file:knowledge/<dir>/<name> */
 const fileSource = (dir: string, name: string) => `file:knowledge/${dir}/${name}`;
+/** 索引选项：force = 强制重建分块（单条重建用）；userId = 触发本次索引的用户（有则记录向量化用量） */
+export interface IndexOptions {
+  force?: boolean;
+  userId?: string;
+}
 
 export function hashText(text: string): string {
   return createHash('sha256').update(text).digest('hex');
@@ -58,7 +69,7 @@ interface UpsertInput {
 }
 
 /** 按 source upsert；内容哈希未变化时跳过重建分块（force = 强制重建分块，单条重建用）；分块重建后已配置 embedding 模型时向量化 */
-export async function upsertKnowledgeItem(input: UpsertInput, opts: { force?: boolean } = {}) {
+export async function upsertKnowledgeItem(input: UpsertInput, opts: IndexOptions = {}) {
   const contentHash = hashText(input.content);
   const existing = await prisma.knowledgeItem.findUnique({ where: { source: input.source } });
   if (!opts.force && existing?.contentHash === contentHash) return existing;
@@ -94,12 +105,12 @@ export async function upsertKnowledgeItem(input: UpsertInput, opts: { force?: bo
     return item;
   });
   // 向量化在事务外进行（网关调用不占用数据库事务）；失败只告警，稍后由启动回填补齐
-  await embedItemChunks(item.id);
+  await embedItemChunks(item.id, opts.userId);
   return item;
 }
 
 /** 索引一份项目资料：pending → done / failed（含原因）；入库前脱敏，遮蔽片段数记到 redactCount */
-export async function indexDocument(doc: Document, opts: { force?: boolean } = {}): Promise<Document> {
+export async function indexDocument(doc: Document, opts: IndexOptions = {}): Promise<Document> {
   await prisma.document.update({ where: { id: doc.id }, data: { parseStatus: 'pending', parseError: null, redactCount: 0 } });
   let status: 'done' | 'failed' = 'done';
   let error: string | null = null;
@@ -149,7 +160,7 @@ export async function reindexAllDocuments(): Promise<{ total: number; redacted: 
 }
 
 /** 单个 SKILL.md → kind=methodology；tags = 所属域 knowledge_tags + frontmatter tags */
-export async function indexSkillItem(skill: SkillMeta, registry: Registry, opts: { force?: boolean } = {}) {
+export async function indexSkillItem(skill: SkillMeta, registry: Registry, opts: IndexOptions = {}) {
   const tags = new Set<string>(registry.domains.get(skill.domain ?? '')?.knowledge_tags ?? []);
   const raw = await readFile(skill.path, 'utf8').catch(() => '');
   const fm = parseSimpleFrontmatter(raw).meta;
@@ -180,7 +191,7 @@ export async function indexMethodology(catalog: ContentCatalog, registry: Regist
 }
 
 /** capabilities/knowledge/<dir>/<name>.md → case / benchmark / industry（dir 不在知识目录内时抛 422） */
-export async function indexKnowledgeFile(dir: string, name: string, opts: { force?: boolean } = {}) {
+export async function indexKnowledgeFile(dir: string, name: string, opts: IndexOptions = {}) {
   const kind = KNOWLEDGE_DIRS[dir];
   if (!kind) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', `未知的知识目录：${dir}`);
   const raw = await readFile(path.join(capabilitiesDir(), 'knowledge', dir, name), 'utf8');
@@ -226,10 +237,10 @@ function globalKnowledgeSources(catalog: ContentCatalog, files: { dir: string; n
   return [...[...catalog.skills.keys()].map((id) => `skill:${id}`), ...files.map((f) => fileSource(f.dir, f.name))];
 }
 
-/** 纯函数：来源不在当前来源集合内的条目即为孤儿（便于单测） */
+/** 纯函数：来源不在当前来源集合内的条目即为孤儿（便于单测）；手动条目（manual:）不来自文件，永不视为孤儿 */
 export function orphanItemIds(existing: { id: string; source: string }[], currentSources: string[]): string[] {
   const current = new Set(currentSources);
-  return existing.filter((e) => !current.has(e.source)).map((e) => e.id);
+  return existing.filter((e) => !e.source.startsWith(MANUAL_SOURCE_PREFIX) && !current.has(e.source)).map((e) => e.id);
 }
 
 /** 清理孤儿知识条目：来源已不在能力目录 / 知识库文件中的全局条目，以及对应资料已不存在的 document 条目（分块随条目级联删除）；返回各类删除数 */
@@ -263,9 +274,15 @@ export interface ReindexResult {
   parseError: string | null;
 }
 
-/** 按 source 重建单个知识条目（强制重建分块）：document:<id> / skill:<id> / file:knowledge/<dir>/<name>；其它来源 422 */
+/** 按 source 重建单个知识条目（强制重建分块）：document:<id> / skill:<id> / file:knowledge/<dir>/<name> / manual:<uuid>（按已存正文重建）；其它来源 422 */
 export async function reindexKnowledgeItem(item: { id: string; source: string }): Promise<ReindexResult> {
-  const opts = { force: true };
+  const opts: IndexOptions = { force: true };
+  if (item.source.startsWith(MANUAL_SOURCE_PREFIX)) {
+    // 手动条目没有来源文件：按已保存的正文重建分块
+    const full = await prisma.knowledgeItem.findUnique({ where: { id: item.id } });
+    if (!full) throw new ApiError(404, 'KNOWLEDGE_ITEM_NOT_FOUND', '知识条目不存在或已删除');
+    return { item: await upsertKnowledgeItem({ source: full.source, kind: full.kind as KnowledgeKind, title: full.title, content: full.content, projectId: full.projectId, domainId: full.domainId, tags: full.tags }, opts), parseStatus: null, parseError: null };
+  }
   if (item.source.startsWith('document:')) {
     const doc = await prisma.document.findUnique({ where: { id: item.source.slice('document:'.length) } });
     if (!doc) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '对应的项目资料已删除，无法重建；该条目会在下次启动时自动清理');
@@ -286,6 +303,41 @@ export async function reindexKnowledgeItem(item: { id: string; source: string })
     return { item: await indexKnowledgeFile(dir, name, opts), parseStatus: null, parseError: null };
   }
   throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', `无法识别的知识来源：${item.source}`);
+}
+
+/** 手动条目的新建 / 编辑入参（接口校验）：类型不含项目资料，项目资料只能来自上传文档 */
+export const ManualItemSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  kind: z.enum(MANUAL_KINDS),
+  content: z.string().trim().min(1).max(200_000),
+  domainId: z.string().trim().max(100).nullable().optional(),
+  tags: z.array(z.string().trim().min(1).max(50)).max(20).default([]),
+});
+export type ManualItemInput = z.infer<typeof ManualItemSchema>;
+
+/**
+ * 手动条目（管理员在知识条目页新建 / 编辑）：新建按 source = manual:<uuid> 入库；编辑仅限手动条目（其它来源 422），
+ * 正文未变时只更新标题 / 类型 / 主题域 / 标签（不重建分块、不重新向量化），正文变化时按新正文重建。
+ */
+export async function saveManualKnowledgeItem(input: ManualItemInput, opts: { id?: string; userId?: string } = {}) {
+  if (!opts.id) {
+    return upsertKnowledgeItem({ ...input, source: `${MANUAL_SOURCE_PREFIX}${randomUUID()}` }, { force: true, userId: opts.userId });
+  }
+  const existing = await prisma.knowledgeItem.findUnique({ where: { id: opts.id } });
+  if (!existing) throw new ApiError(404, 'KNOWLEDGE_ITEM_NOT_FOUND', '知识条目不存在或已删除');
+  if (!existing.source.startsWith(MANUAL_SOURCE_PREFIX)) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '只能编辑手动创建的知识条目；来自能力目录 / 知识库文件 / 上传资料的条目请修改来源后重建');
+  const meta = { title: input.title, kind: input.kind, domainId: input.domainId ?? null, tags: input.tags ?? [] };
+  if (existing.contentHash === hashText(input.content)) return prisma.knowledgeItem.update({ where: { id: existing.id }, data: meta });
+  return upsertKnowledgeItem({ ...input, source: existing.source, projectId: existing.projectId }, { force: true, userId: opts.userId });
+}
+
+/** 删除手动条目（分块随条目级联删除）；非手动条目 422 */
+export async function deleteManualKnowledgeItem(id: string): Promise<{ title: string; source: string; kind: string }> {
+  const existing = await prisma.knowledgeItem.findUnique({ where: { id } });
+  if (!existing) throw new ApiError(404, 'KNOWLEDGE_ITEM_NOT_FOUND', '知识条目不存在或已删除');
+  if (!existing.source.startsWith(MANUAL_SOURCE_PREFIX)) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '只能删除手动创建的知识条目；来自能力目录 / 知识库文件的条目请删除来源后清理失效条目，项目资料请删除对应文档');
+  await prisma.knowledgeItem.delete({ where: { id } });
+  return { title: existing.title, source: existing.source, kind: existing.kind };
 }
 
 let globalIndexed: Promise<void> | null = null;

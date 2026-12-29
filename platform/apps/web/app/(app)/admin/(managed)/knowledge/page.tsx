@@ -1,8 +1,9 @@
 'use client';
 
 // 知识条目总览（仅管理员）：方法论 / 案例 / 基准 / 行业 / 项目资料，按类型 / 主题域 / 分块数 / 所属项目查看；搜索、筛选、单条重建、点击标题预览正文与分块；支持 ?q= 预设搜索词
+// 手动条目：工具栏「新建知识条目」录入案例 / 基准 / 行业 / 方法论（source = manual:<uuid>），详情行可编辑 / 删除；不来自文件，不参与失效清理
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { api } from '@/lib/eval-run-client';
 
@@ -14,6 +15,12 @@ const KINDS: { key: string; label: string; badge: string }[] = [
   { key: 'document', label: '项目资料', badge: 'bg-slate-100 text-slate-700' },
 ];
 const kindOf = (k: string) => KINDS.find((x) => x.key === k);
+/** 手动条目可用的类型（项目资料只能来自上传文档） */
+const MANUAL_KINDS = KINDS.filter((k) => k.key !== 'document');
+/** 来源是否为手动录入（manual:<uuid>） */
+const isManual = (source: string) => source.startsWith('manual:');
+/** 标签输入：中英文逗号分隔 */
+const parseTags = (s: string) => [...new Set(s.split(/[,，]/).map((t) => t.trim()).filter(Boolean))];
 
 interface ItemRow {
   id: string;
@@ -32,7 +39,28 @@ interface ListResponse {
   items: ItemRow[];
   total: number;
   counts: Record<string, number>;
+  /** 可选主题域（新建 / 编辑手动条目用），按能力目录顺序 */
+  domains: { id: string; name: string }[];
 }
+/** POST / PUT / DELETE 手动条目的响应：自动重跑检索回归的结果 */
+interface MutationResponse {
+  ok: true;
+  id?: string;
+  title?: string;
+  chunks?: number;
+  retrievalEval: RetrievalRerun;
+}
+/** 手动条目表单：id 为空 = 新建 */
+interface ManualForm {
+  id: string | null;
+  title: string;
+  kind: string;
+  domainId: string;
+  /** 逗号分隔的标签原文 */
+  tags: string;
+  content: string;
+}
+const emptyForm = (): ManualForm => ({ id: null, title: '', kind: 'case', domainId: '', tags: '', content: '' });
 interface ReindexResponse {
   chunks: number;
   parseStatus: string | null;
@@ -83,6 +111,9 @@ export default function KnowledgePage() {
   const [tick, setTick] = useState(0);
   /** 当前展开详情的条目：data 为 null 且 error 为空表示加载中 */
   const [detail, setDetail] = useState<{ id: string; data: DetailResponse | null; error: string } | null>(null);
+  /** 手动条目表单：null = 关闭 */
+  const [form, setForm] = useState<ManualForm | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     // ?q= 预设搜索词（如从评测页的检索命中跳转而来）
@@ -149,6 +180,58 @@ export default function KnowledgePage() {
     }
   }
 
+  /** 编辑手动条目：正文取自已展开的详情，未展开时先加载 */
+  async function openEdit(it: ItemRow) {
+    try {
+      const d = detail?.id === it.id && detail.data ? detail.data : await api<DetailResponse>(`/api/admin/knowledge/items/${it.id}`);
+      setForm({ id: it.id, title: it.title, kind: it.kind, domainId: it.domainId ?? '', tags: it.tags.join(', '), content: d.content });
+      setMessage(null);
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '加载条目失败' });
+    }
+  }
+
+  /** 保存手动条目：新建 POST / 编辑 PUT，完成后刷新列表并关闭表单 */
+  async function saveForm() {
+    if (!form || saving) return;
+    if (!form.title.trim() || !form.content.trim()) {
+      setMessage({ kind: 'err', text: '标题与正文不能为空' });
+      return;
+    }
+    setSaving(true);
+    setMessage(null);
+    const body = JSON.stringify({ title: form.title.trim(), kind: form.kind, content: form.content, domainId: form.domainId || null, tags: parseTags(form.tags) });
+    try {
+      const r = await api<MutationResponse>(form.id ? `/api/admin/knowledge/items/${form.id}` : '/api/admin/knowledge/items', {
+        method: form.id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      });
+      setMessage(withRerun({ kind: 'ok', text: `${form.id ? '已保存' : '已新建'}「${r.title}」：${r.chunks} 个分块` }, r.retrievalEval));
+      setForm(null);
+      setDetail(null);
+      setTick((t) => t + 1);
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '保存失败' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /** 删除手动条目（分块随之删除）：确认后 DELETE，完成后刷新列表 */
+  async function removeManual(it: ItemRow) {
+    if (!window.confirm(`删除手动条目「${it.title}」？分块随之删除，不可恢复。`)) return;
+    setMessage(null);
+    try {
+      const r = await api<MutationResponse>(`/api/admin/knowledge/items/${it.id}`, { method: 'DELETE' });
+      setMessage(withRerun({ kind: 'ok', text: `已删除「${it.title}」` }, r.retrievalEval));
+      setDetail(null);
+      setTick((t) => t + 1);
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '删除失败' });
+    }
+  }
+
   const total = data?.total ?? 0;
   const allCount = Object.values(data?.counts ?? {}).reduce((s, n) => s + n, 0);
   const from = total === 0 ? 0 : offset + 1;
@@ -156,7 +239,7 @@ export default function KnowledgePage() {
 
   return (
     <div>
-      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档），按已保存的检索配置参与关键词检索；点击标题预览正文与分块，单条重建按来源重新解析并强制重建分块；失效条目（来源已移除 / 资料已删除）在服务启动时自动清理，也可随时手动清理。" />
+      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档，也可在此手动新建），按已保存的检索配置参与关键词检索；点击标题预览正文与分块，单条重建按来源重新解析并强制重建分块；手动条目可编辑 / 删除且不会因来源失效被清理，其它失效条目（来源已移除 / 资料已删除）在服务启动时自动清理，也可随时手动清理。" />
       <div className="toolbar mt-4">
         <input
           className="input w-64"
@@ -190,10 +273,48 @@ export default function KnowledgePage() {
           <RefreshCw size={14} />
           刷新
         </button>
+        <button type="button" className="btn btn-primary" title="手动录入案例 / 基准 / 行业 / 方法论条目（不来自文件，可编辑 / 删除）" onClick={() => { setForm(emptyForm()); setMessage(null); }}>
+          <Plus size={14} />
+          新建知识条目
+        </button>
         <button type="button" className="btn btn-ghost" disabled={pruning} title="删除来源已失效（Skill / 知识库文件已移除、资料已删除）的知识条目，分块随之删除" onClick={() => void pruneStale()}>
           {pruning ? '清理中…' : '清理失效条目'}
         </button>
       </div>
+
+      {form ? (
+        <div className="card mt-4 space-y-2 text-sm">
+          <div className="font-medium text-slate-800">{form.id ? '编辑手动条目' : '新建知识条目'}</div>
+          <div className="grid gap-2 md:grid-cols-3">
+            <input className="input" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="标题（参与检索计分）" />
+            <select className="select" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+              {MANUAL_KINDS.map((k) => (
+                <option key={k.key} value={k.key}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+            <select className="select" value={form.domainId} onChange={(e) => setForm({ ...form, domainId: e.target.value })}>
+              <option value="">不归属主题域</option>
+              {(data?.domains ?? []).map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="标签（逗号分隔）" />
+          <textarea className="input min-h-40 font-mono" rows={8} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="正文（Markdown；入库后按分块参与检索）" />
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-primary" disabled={saving || !form.title.trim() || !form.content.trim()} onClick={() => void saveForm()}>
+              {saving ? '保存中…' : '保存'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setForm(null)}>
+              取消
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
       {message ? <p className={'mt-3 rounded border px-3 py-2 text-sm ' + (message.kind === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700')}>{message.text}</p> : null}
@@ -238,15 +359,27 @@ export default function KnowledgePage() {
                       </button>
                       {it.tags.length ? <div className="mt-0.5 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="badge bg-slate-50 text-slate-500">{t}</span>)}</div> : null}
                     </td>
-                    <td className="max-w-xs break-all px-3 py-2 font-mono text-xs text-slate-500">{it.source}</td>
+                    <td className="max-w-xs break-all px-3 py-2 font-mono text-xs text-slate-500" title={it.source}>{isManual(it.source) ? <span className="font-sans text-slate-600">手动录入</span> : it.source}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.domainName ?? '—'}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.chunks}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.projectName ?? '—'}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{new Date(it.createdAt).toLocaleString('zh-CN', { hour12: false })}</td>
                     <td className="whitespace-nowrap px-3 py-2">
-                      <button type="button" className="btn btn-ghost" disabled={rebuilding !== null} title="按来源重新解析并强制重建分块" onClick={() => void rebuild(it)}>
+                      <button type="button" className="btn btn-ghost" disabled={rebuilding !== null} title={isManual(it.source) ? '按已保存的正文重新分块' : '按来源重新解析并强制重建分块'} onClick={() => void rebuild(it)}>
                         {rebuilding === it.id ? '重建中…' : '重建'}
                       </button>
+                      {isManual(it.source) ? (
+                        <>
+                          <button type="button" className="btn btn-ghost" title="编辑标题 / 类型 / 主题域 / 标签 / 正文" onClick={() => void openEdit(it)}>
+                            <Pencil size={14} />
+                            编辑
+                          </button>
+                          <button type="button" className="btn btn-ghost" title="删除该手动条目（分块随之删除）" onClick={() => void removeManual(it)}>
+                            <Trash2 size={14} />
+                            删除
+                          </button>
+                        </>
+                      ) : null}
                     </td>
                   </tr>
                   {detail?.id === it.id ? (
