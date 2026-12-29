@@ -112,15 +112,17 @@ describe('evaluateRetrievalGate（知识检索回归门禁）', () => {
 });
 
 describe('retrievalConfigFingerprint（检索配置指纹）', () => {
-  it('同一配置指纹稳定；检索条数 / 同义词 / 条目类型权重任一变更即不同；脱敏配置不参与', () => {
+  it('同一配置指纹稳定；检索条数 / 同义词 / 条目类型权重 / 向量权重 / embedding 模型任一变更即不同；脱敏配置不参与', () => {
     const base = envDefaults().knowledge;
-    const fp = retrievalConfigFingerprint(base);
+    const fp = retrievalConfigFingerprint(base, '');
     expect(fp).toMatch(/^[0-9a-f]{8}$/);
-    expect(retrievalConfigFingerprint({ ...base })).toBe(fp);
-    expect(retrievalConfigFingerprint({ ...base, topK: base.topK + 1 })).not.toBe(fp);
-    expect(retrievalConfigFingerprint({ ...base, synonyms: ['尽调:尽职调查'] })).not.toBe(fp);
-    expect(retrievalConfigFingerprint({ ...base, kindWeights: { ...base.kindWeights, methodology: base.kindWeights.methodology + 0.1 } })).not.toBe(fp);
-    expect(retrievalConfigFingerprint({ ...base, redactEnabled: !base.redactEnabled })).toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base }, '')).toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, topK: base.topK + 1 }, '')).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, synonyms: ['尽调:尽职调查'] }, '')).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, kindWeights: { ...base.kindWeights, methodology: base.kindWeights.methodology + 0.1 } }, '')).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, vectorWeight: 0.7 }, '')).not.toBe(fp);
+    expect(retrievalConfigFingerprint(base, 'text-embedding-v3')).not.toBe(fp);
+    expect(retrievalConfigFingerprint({ ...base, redactEnabled: !base.redactEnabled }, '')).toBe(fp);
   });
 });
 

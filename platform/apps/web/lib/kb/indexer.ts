@@ -11,6 +11,7 @@ import { redactText } from './redact';
 import { capabilitiesDir, getRegistry } from '../registry';
 import { getSettings } from '../settings';
 import { uploadsRoot } from '../uploads';
+import { backfillChunkEmbeddings, embedItemChunks } from './vectors';
 
 export type KnowledgeKind = 'methodology' | 'case' | 'benchmark' | 'industry' | 'document';
 
@@ -56,14 +57,14 @@ interface UpsertInput {
   tags?: string[];
 }
 
-/** 按 source upsert；内容哈希未变化时跳过重建分块（force = 强制重建分块，单条重建用） */
+/** 按 source upsert；内容哈希未变化时跳过重建分块（force = 强制重建分块，单条重建用）；分块重建后已配置 embedding 模型时向量化 */
 export async function upsertKnowledgeItem(input: UpsertInput, opts: { force?: boolean } = {}) {
   const contentHash = hashText(input.content);
   const existing = await prisma.knowledgeItem.findUnique({ where: { source: input.source } });
   if (!opts.force && existing?.contentHash === contentHash) return existing;
 
   const chunks = chunkText(input.content);
-  return prisma.$transaction(async (tx) => {
+  const item = await prisma.$transaction(async (tx) => {
     const item = await tx.knowledgeItem.upsert({
       where: { source: input.source },
       create: {
@@ -92,6 +93,9 @@ export async function upsertKnowledgeItem(input: UpsertInput, opts: { force?: bo
     }
     return item;
   });
+  // 向量化在事务外进行（网关调用不占用数据库事务）；失败只告警，稍后由启动回填补齐
+  await embedItemChunks(item.id);
+  return item;
 }
 
 /** 索引一份项目资料：pending → done / failed（含原因）；入库前脱敏，遮蔽片段数记到 redactCount */
@@ -316,6 +320,9 @@ export function ensureGlobalKnowledgeIndexed(catalog: ContentCatalog, registry: 
     const changed = before !== (await globalKnowledgeSnapshot());
     console.log(`[kb] 全局知识索引完成：skills=${skills} files=${files} (${Date.now() - t0}ms)${changed ? '' : '，内容无变化'}`);
     if (pruned.global + pruned.documents > 0) console.log(`[kb] 清理过期知识条目：global=${pruned.global} documents=${pruned.documents}`);
+    // 已配置 embedding 模型时，为尚无向量（旧分块 / 上次向量化失败 / 项目资料）或模型已变更的分块补齐向量，再做检索回归
+    const emb = await backfillChunkEmbeddings();
+    if (emb.embedded || emb.failed) console.log(`[kb] 知识分块向量化：embedded=${emb.embedded} failed=${emb.failed}`);
     // 新部署可能新增 / 修改 / 删除了知识条目：自动重跑检索回归，使门禁按最新内容判定；无变化时跳过（用例 / 配置变更导致的过期仍会重跑）
     await rerunRetrievalEvalQuietly(changed);
   })().catch((e) => {

@@ -31,13 +31,15 @@ describe('envDefaults', () => {
     vi.stubEnv('EVAL_GATE_MIN_SCORE', '4');
     vi.stubEnv('KB_TOP_K', '8');
     vi.stubEnv('LLM_FALLBACK_MODELS', 'b-model, c-model,,');
+    vi.stubEnv('KB_VECTOR_WEIGHT', '0.7');
     const d = envDefaults();
-    expect(d.llm).toMatchObject({ provider: 'mock', baseUrl: 'https://api.example.com/v1', model: 'gpt-x', maxContextChars: 60000, fallbackModels: ['b-model', 'c-model'] });
+    expect(d.llm).toMatchObject({ provider: 'mock', baseUrl: 'https://api.example.com/v1', model: 'gpt-x', maxContextChars: 60000, fallbackModels: ['b-model', 'c-model'], embeddingBaseUrl: '', embeddingApiKey: '' });
     expect(d.gates).toEqual({ minScore: 4, maxFailed: 0 });
-    expect(d.knowledge).toEqual({ topK: 8, kindWeights: { methodology: 1.1, case: 1, benchmark: 1.1, industry: 0.95, document: 1 }, redactEnabled: true, redactPatterns: [], synonyms: [] });
+    expect(d.knowledge).toEqual({ topK: 8, vectorWeight: 0.7, kindWeights: { methodology: 1.1, case: 1, benchmark: 1.1, industry: 0.95, document: 1 }, redactEnabled: true, redactPatterns: [], synonyms: [] });
 
     vi.stubEnv('LLM_PROVIDER', 'openai');
-    expect(envDefaults().llm.provider).toBe('openai');
+    vi.stubEnv('LLM_EMBEDDING_BASE_URL', 'https://emb.example.com/v1/');
+    expect(envDefaults().llm).toMatchObject({ provider: 'openai', embeddingBaseUrl: 'https://emb.example.com/v1' });
   });
 });
 
@@ -60,10 +62,11 @@ describe('maskSecret / settingAuditDetail', () => {
     expect(maskSecret('sk-1234567890abcdef')).toBe('sk-••••ef');
   });
 
-  it('审计明细不包含密钥明文', () => {
-    const detail = settingAuditDetail('llm', { provider: 'mock', model: 'm', baseUrl: '', apiKey: 'sk-secret-value', maxContextChars: 60000, embeddingModel: '', prices: {} });
+  it('审计明细不包含密钥明文（对话密钥与 Embedding 密钥均脱敏）', () => {
+    const detail = settingAuditDetail('llm', { provider: 'mock', model: 'm', baseUrl: '', apiKey: 'sk-secret-value', embeddingApiKey: 'emb-secret-value', maxContextChars: 60000, embeddingModel: '', prices: {} });
     expect(detail.apiKey).toBe('******');
-    expect(JSON.stringify(detail)).not.toContain('sk-secret');
+    expect(detail.embeddingApiKey).toBe('******');
+    expect(JSON.stringify(detail)).not.toContain('secret');
     expect(settingAuditDetail('gates', { minScore: 1, maxFailed: 0 })).toEqual({ minScore: 1, maxFailed: 0 });
   });
 });
@@ -81,9 +84,11 @@ describe('llmConfigFrom', () => {
 
 describe('parseSettingGroup', () => {
   it('合法值通过；越界 / 缺字段 → 422 VALIDATION', () => {
-    const kbDefaults = { topK: 10, kindWeights: { methodology: 1.1, case: 1, benchmark: 1.1, industry: 0.95, document: 1 }, redactEnabled: true, redactPatterns: [], synonyms: [] };
+    const kbDefaults = { topK: 10, vectorWeight: 0.5, kindWeights: { methodology: 1.1, case: 1, benchmark: 1.1, industry: 0.95, document: 1 }, redactEnabled: true, redactPatterns: [], synonyms: [] };
     expect(parseSettingGroup('knowledge', { topK: 10 })).toEqual(kbDefaults);
     expect(catchError(() => parseSettingGroup('knowledge', { topK: 0 }))).toMatchObject({ status: 422, code: 'VALIDATION' });
+    expect(parseSettingGroup('knowledge', { topK: 6, vectorWeight: 1 }).vectorWeight).toBe(1);
+    expect(catchError(() => parseSettingGroup('knowledge', { topK: 6, vectorWeight: 1.2 })).status).toBe(422);
     expect(parseSettingGroup('knowledge', { topK: 6, redactEnabled: false, redactPatterns: ['PRJ-\\d{4}'] }).redactPatterns).toEqual(['PRJ-\\d{4}']);
     expect(catchError(() => parseSettingGroup('knowledge', { topK: 6, redactPatterns: ['('] })).status).toBe(422);
     // 条目类型权重：部分覆盖时其余取缺省；越界 → 422
@@ -97,6 +102,10 @@ describe('parseSettingGroup', () => {
     expect(catchError(() => parseSettingGroup('llm', { model: '' })).status).toBe(422);
     const llm = { ...envDefaults().llm, fallbackModels: ['a', 'b'] };
     expect(parseSettingGroup('llm', llm).fallbackModels).toEqual(['a', 'b']);
+    // Embedding 独立网关 / 密钥：缺省为空（表示复用对话模型的 baseUrl / apiKey）
+    const llmWithoutEmb = Object.fromEntries(Object.entries(llm).filter(([k]) => k !== 'embeddingBaseUrl' && k !== 'embeddingApiKey'));
+    expect(parseSettingGroup('llm', llmWithoutEmb)).toMatchObject({ embeddingBaseUrl: '', embeddingApiKey: '' });
+    expect(parseSettingGroup('llm', { ...llm, embeddingBaseUrl: ' https://emb.example.com/v1/ ' }).embeddingBaseUrl).toBe('https://emb.example.com/v1/');
     expect(catchError(() => parseSettingGroup('llm', { ...llm, fallbackModels: ['a', 'b', 'c', 'd'] })).status).toBe(422);
     expect(catchError(() => parseSettingGroup('llm', { ...llm, fallbackModels: [''] })).status).toBe(422);
   });

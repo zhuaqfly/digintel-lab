@@ -86,9 +86,9 @@ export interface RetrievalGateInput {
   corpusFingerprint: string;
 }
 
-/** 检索配置指纹：对影响检索结果的配置（检索条数 / 同义词 / 条目类型权重）做稳定哈希（FNV-1a，见 hashString）；任一项变更即不同 */
-export function retrievalConfigFingerprint(knowledge: AppSettings['knowledge']): string {
-  return hashString(JSON.stringify({ topK: knowledge.topK, synonyms: knowledge.synonyms, kindWeights: knowledge.kindWeights })).toString(16).padStart(8, '0');
+/** 检索配置指纹：对影响检索结果的配置（检索条数 / 同义词 / 条目类型权重 / 向量权重 / embedding 模型）做稳定哈希（FNV-1a，见 hashString）；任一项变更即不同 */
+export function retrievalConfigFingerprint(knowledge: AppSettings['knowledge'], embeddingModel: string): string {
+  return hashString(JSON.stringify({ topK: knowledge.topK, synonyms: knowledge.synonyms, kindWeights: knowledge.kindWeights, vectorWeight: knowledge.vectorWeight, embeddingModel })).toString(16).padStart(8, '0');
 }
 
 /** 参与命中条目内容指纹的条目字段 */
@@ -112,7 +112,7 @@ const RERUN_HINT = '请重新运行检索回归（服务下次启动时也会自
 
 /**
  * 最近一次检索回归已过期的原因（有效时返回 null）：无运行记录、用例数与最近一次运行不一致（增删用例后须重跑）、
- * 运行时检索配置指纹与当前不一致（修改检索条数 / 同义词 / 类型权重后须重跑）、运行时命中条目的内容指纹与当前不一致（命中的知识条目被修改 / 删除后须重跑）。
+ * 运行时检索配置指纹与当前不一致（修改检索条数 / 同义词 / 类型权重 / 向量权重 / embedding 模型后须重跑）、运行时命中条目的内容指纹与当前不一致（命中的知识条目被修改 / 删除后须重跑）。
  * 启动索引后的自动重跑据此判断是否仍需运行；质量判定（失败数 / 均分）不算过期——内容未变时重跑结果相同。
  */
 export function retrievalStaleReason(input: RetrievalGateInput): string | null {
@@ -122,7 +122,7 @@ export function retrievalStaleReason(input: RetrievalGateInput): string | null {
   if (runTotal !== input.caseCount) return `知识检索回归用例已变更（最近一次运行 ${runTotal} 条，当前 ${input.caseCount} 条），${RERUN_HINT}`;
   // 运行戳形如 cfg:<检索配置指纹>|kb:<命中条目内容指纹>；缺少 kb 段的旧运行无法证明命中条目未变更，按已变更处理
   const [cfgPart, kbPart] = (run.skillVersion ?? '').split(RETRIEVAL_STAMP_SEPARATOR);
-  if (cfgPart !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return `知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重）与当前不一致，${RERUN_HINT}`;
+  if (cfgPart !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return `知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重 / 向量权重 / Embedding 模型）与当前不一致，${RERUN_HINT}`;
   if (kbPart !== RETRIEVAL_CORPUS_PREFIX + input.corpusFingerprint) return `知识检索回归命中的知识条目在运行后已被修改或删除（或旧运行缺少内容指纹记录），${RERUN_HINT}`;
   return null;
 }
@@ -152,7 +152,7 @@ export async function loadRetrievalFingerprints(hitIds: string[]): Promise<{ fin
     getSettings(),
     prisma.knowledgeItem.findMany({ where: { id: { in: hitIds } }, select: { id: true, title: true, contentHash: true } }),
   ]);
-  return { fingerprint: retrievalConfigFingerprint(settings.knowledge), corpusFingerprint: retrievalCorpusFingerprint(items) };
+  return { fingerprint: retrievalConfigFingerprint(settings.knowledge, settings.llm.embeddingModel), corpusFingerprint: retrievalCorpusFingerprint(items) };
 }
 
 /** 检索门禁输入：最近一次检索回归运行 + 当前用例数 + 当前检索配置指纹 + 该次运行命中条目的当前内容指纹 */

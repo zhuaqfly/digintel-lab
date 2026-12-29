@@ -533,6 +533,10 @@ model KnowledgeChunk {
   item   KnowledgeItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
   seq    Int
   text   String
+  /// 向量（pgvector；未配置 embedding 模型 / 向量化失败时为空，该块只参与关键词检索）；只能经原生 SQL 读写
+  embedding     Unsupported("vector")?
+  /// 生成向量的 embedding 模型名：与当前配置不一致的块会被重新向量化
+  embeddingModel String?
 
   @@index([itemId])
 }

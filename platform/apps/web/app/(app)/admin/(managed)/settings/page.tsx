@@ -9,10 +9,10 @@ type Tab = 'llm' | 'gates' | 'orchestration' | 'system';
 type Group = 'llm' | 'gates' | 'orchestration' | 'knowledge';
 
 interface Settings {
-  llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; fallbackModels: string[]; prices: Record<string, { prompt: number; completion: number; currency: string }> };
+  llm: { provider: string; model: string; baseUrl: string; apiKey: string; apiKeySet: boolean; maxContextChars: number; maxOutputTokens: number; disableThinking: boolean; embeddingModel: string; embeddingBaseUrl: string; embeddingApiKey: string; embeddingApiKeySet: boolean; fallbackModels: string[]; prices: Record<string, { prompt: number; completion: number; currency: string }> };
   gates: { minScore: number; maxFailed: number };
   orchestration: { maxStepAttempts: number };
-  knowledge: { topK: number; redactEnabled: boolean; redactPatterns: string[]; synonyms: string[]; kindWeights: Record<'methodology' | 'case' | 'benchmark' | 'industry' | 'document', number> };
+  knowledge: { topK: number; vectorWeight: number; redactEnabled: boolean; redactPatterns: string[]; synonyms: string[]; kindWeights: Record<'methodology' | 'case' | 'benchmark' | 'industry' | 'document', number> };
 }
 
 const KIND_LABELS: { key: keyof Settings['knowledge']['kindWeights']; label: string }[] = [
@@ -66,6 +66,8 @@ export default function SettingsPage() {
   // 密钥编辑：draft 非空 = 使用新值；clear = 清除；二者皆空 = 保留当前密钥（服务端脱敏，前端不持有明文）
   const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [apiKeyClear, setApiKeyClear] = useState(false);
+  const [embApiKeyDraft, setEmbApiKeyDraft] = useState('');
+  const [embApiKeyClear, setEmbApiKeyClear] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reindexing, setReindexing] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -77,6 +79,8 @@ export default function SettingsPage() {
     setFallbackText(data.settings.llm.fallbackModels.join(', '));
     setApiKeyDraft('');
     setApiKeyClear(false);
+    setEmbApiKeyDraft('');
+    setEmbApiKeyClear(false);
     setGates(data.settings.gates);
     setOrch(data.settings.orchestration);
     setKb(data.settings.knowledge);
@@ -163,6 +167,8 @@ export default function SettingsPage() {
       maxOutputTokens: Number(llm.maxOutputTokens),
       disableThinking: llm.disableThinking,
       embeddingModel: llm.embeddingModel,
+      embeddingBaseUrl: llm.embeddingBaseUrl,
+      embeddingApiKey: embApiKeyClear ? null : embApiKeyDraft.trim(),
       fallbackModels: fallbackText.split(',').map((s) => s.trim()).filter(Boolean),
       prices,
     });
@@ -243,9 +249,30 @@ export default function SettingsPage() {
                 关闭推理模型的「思考」输出（思考 token 计入上限与费用，易导致正文为空；网关不支持时自动忽略）
               </label>
             </div>
-            <div>
-              <div className="label">Embedding 模型（留空则关键词检索）</div>
-              <input className="input" value={llm.embeddingModel} onChange={(e) => setLlm({ ...llm, embeddingModel: e.target.value })} />
+            <div className="md:col-span-2">
+              <div className="label">Embedding 模型（留空则仅关键词检索；填写后知识分块会自动向量化，检索按「向量权重」融合关键词与余弦相似度）</div>
+              <div className="grid gap-3 md:grid-cols-3">
+                <input className="input" value={llm.embeddingModel} onChange={(e) => setLlm({ ...llm, embeddingModel: e.target.value })} placeholder="text-embedding-v3" />
+                <input className="input" value={llm.embeddingBaseUrl} onChange={(e) => setLlm({ ...llm, embeddingBaseUrl: e.target.value })} placeholder="Base URL（留空复用上方网关）" />
+                <div>
+                  <input
+                    className="input"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder={llm.embeddingApiKeySet ? `••••••（已配置 ${llm.embeddingApiKey}，留空保留）` : 'API Key（留空复用上方密钥）'}
+                    value={embApiKeyDraft}
+                    onChange={(e) => {
+                      setEmbApiKeyDraft(e.target.value);
+                      setEmbApiKeyClear(false);
+                    }}
+                  />
+                  {llm.embeddingApiKeySet && !embApiKeyClear ? (
+                    <button type="button" className="btn btn-danger btn-sm mt-1" onClick={() => { setEmbApiKeyDraft(''); setEmbApiKeyClear(true); }}>
+                      清除 Embedding 密钥
+                    </button>
+                  ) : null}
+                </div>
+              </div>
             </div>
             <div className="md:col-span-2">
               <div className="label">备用模型（逗号分隔，最多 3 个；主模型限流 / 断连 / 5xx 且重试无效时按顺序切换，使用同一网关与密钥）</div>
@@ -267,7 +294,7 @@ export default function SettingsPage() {
         </div>
       ) : tab === 'gates' ? (
         <div className="card mt-4 max-w-xl space-y-3 p-4">
-          <p className="text-xs text-slate-500">Skill 发布门禁：最近一次评测的均分不低于阈值、失败用例数不超过上限，且评测版本与发布版本一致。知识检索回归共用同一阈值（另要求用例数与最近一次运行一致，且运行后检索条数 / 同义词 / 条目类型权重及回归命中的知识条目未变更），未通过时阻断全部项目类型启动与能力发布。</p>
+          <p className="text-xs text-slate-500">Skill 发布门禁：最近一次评测的均分不低于阈值、失败用例数不超过上限，且评测版本与发布版本一致。知识检索回归共用同一阈值（另要求用例数与最近一次运行一致，且运行后检索条数 / 同义词 / 条目类型权重 / 向量权重 / Embedding 模型及回归命中的知识条目未变更），未通过时阻断全部项目类型启动与能力发布。</p>
           <div className="grid gap-3 md:grid-cols-2">
             <div>
               <div className="label">最低均分（0–5）</div>
@@ -292,6 +319,10 @@ export default function SettingsPage() {
             <div>
               <div className="label">知识库检索条数（1–50）</div>
               <input className="input" type="number" min={1} max={50} value={kb.topK} onChange={(e) => setKb({ ...kb, topK: Number(e.target.value) })} />
+            </div>
+            <div>
+              <div className="label">向量权重（0–1；混合得分 = 权重 × 余弦相似度 + (1 − 权重) × 关键词得分，两侧各自归一化；0 = 仅关键词；需先配置 Embedding 模型）</div>
+              <input className="input" type="number" min={0} max={1} step={0.05} value={kb.vectorWeight} onChange={(e) => setKb({ ...kb, vectorWeight: Number(e.target.value) })} />
             </div>
           </div>
           <div>
@@ -342,7 +373,7 @@ export default function SettingsPage() {
             <textarea className="input min-h-20 font-mono" value={synonymText} onChange={(e) => setSynonymText(e.target.value)} placeholder={'数据标准:数据规范,数据标准规范\n覆盖率:达标率'} />
           </div>
           <div className="space-y-1">
-            <div className="label">检索测试（按已保存的配置在全局范围检索；修改检索条数 / 同义词后先保存再测试）</div>
+            <div className="label">检索测试（按已保存的配置在全局范围检索；修改检索条数 / 同义词 / 向量权重后先保存再测试；混合模式下得分为 0–1 的融合分）</div>
             <div className="flex gap-2">
               <input
                 className="input"

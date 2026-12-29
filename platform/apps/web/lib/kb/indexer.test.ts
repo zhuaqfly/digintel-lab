@@ -1,15 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// 知识索引一致性：孤儿条目判定与清理（数据库通过 mock 模拟）
-const { itemFindMany, itemDeleteMany, documentFindMany } = vi.hoisted(() => ({ itemFindMany: vi.fn(), itemDeleteMany: vi.fn(), documentFindMany: vi.fn() }));
-vi.mock('@digintel/db', () => ({ prisma: { knowledgeItem: { findMany: itemFindMany, deleteMany: itemDeleteMany }, document: { findMany: documentFindMany } }, Prisma: {} }));
+// 知识索引一致性：孤儿条目判定与清理、分块重建后的向量化触发（数据库通过 mock 模拟）
+const { itemFindMany, itemDeleteMany, documentFindMany, itemFindUnique, tx } = vi.hoisted(() => {
+  const tx = { knowledgeItem: { upsert: vi.fn() }, knowledgeChunk: { deleteMany: vi.fn(), createMany: vi.fn() } };
+  return { itemFindMany: vi.fn(), itemDeleteMany: vi.fn(), documentFindMany: vi.fn(), itemFindUnique: vi.fn(), tx };
+});
+vi.mock('@digintel/db', () => ({
+  prisma: { knowledgeItem: { findMany: itemFindMany, deleteMany: itemDeleteMany, findUnique: itemFindUnique }, document: { findMany: documentFindMany }, knowledgeChunk: {}, $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx) },
+  Prisma: {},
+}));
+const { embedItemChunks } = vi.hoisted(() => ({ embedItemChunks: vi.fn() }));
+vi.mock('./vectors', () => ({ embedItemChunks, backfillChunkEmbeddings: vi.fn() }));
 
-import { orphanItemIds, pruneOrphanKnowledgeItems } from './indexer';
+import { hashText, orphanItemIds, pruneOrphanKnowledgeItems, upsertKnowledgeItem } from './indexer';
 
 beforeEach(() => {
   itemFindMany.mockReset();
   itemDeleteMany.mockReset();
   documentFindMany.mockReset();
+  itemFindUnique.mockReset();
+  embedItemChunks.mockReset();
+  embedItemChunks.mockResolvedValue(undefined);
+  tx.knowledgeItem.upsert.mockReset();
+  tx.knowledgeChunk.deleteMany.mockReset();
+  tx.knowledgeChunk.createMany.mockReset();
 });
 
 describe('orphanItemIds', () => {
@@ -39,5 +53,23 @@ describe('pruneOrphanKnowledgeItems', () => {
     expect(await pruneOrphanKnowledgeItems(['skill:live'])).toEqual({ global: 0, documents: 0 });
     expect(documentFindMany).not.toHaveBeenCalled();
     expect(itemDeleteMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('upsertKnowledgeItem', () => {
+  it('内容哈希未变化 → 直接返回已有条目，不重建分块也不向量化；变化 → 重建分块后向量化该条目', async () => {
+    const input = { source: 'skill:a', kind: 'methodology' as const, title: 'T', content: '# T\n\n新内容' };
+    const existing = { id: 'i1', contentHash: hashText(input.content) };
+    itemFindUnique.mockResolvedValueOnce(existing);
+    expect(await upsertKnowledgeItem(input)).toBe(existing);
+    expect(tx.knowledgeChunk.deleteMany).not.toHaveBeenCalled();
+    expect(embedItemChunks).not.toHaveBeenCalled();
+
+    itemFindUnique.mockResolvedValueOnce({ id: 'i1', contentHash: 'stale' });
+    tx.knowledgeItem.upsert.mockResolvedValue({ id: 'i1' });
+    expect(await upsertKnowledgeItem(input)).toEqual({ id: 'i1' });
+    expect(tx.knowledgeChunk.deleteMany).toHaveBeenCalledWith({ where: { itemId: 'i1' } });
+    expect(tx.knowledgeChunk.createMany).toHaveBeenCalledWith({ data: [{ itemId: 'i1', seq: 0, text: '# T\n\n新内容' }] });
+    expect(embedItemChunks).toHaveBeenCalledWith('i1');
   });
 });

@@ -338,7 +338,7 @@ export default function EvalsPage() {
             </button>
           </span>
         </div>
-        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数后在此回归。不调用模型。纳入门禁：与 Skill 评测共用阈值，且用例增删后须重新运行；服务启动时若全局知识 / 用例 / 检索配置有变化会自动重跑（无变化时跳过），清理失效条目、重建条目后也会自动重跑，失败时门禁保持阻断。</p>
+        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数 / 向量权重 / Embedding 模型后在此回归。不调用对话模型（已配置 Embedding 时仅向量化查询）。纳入门禁：与 Skill 评测共用阈值，且用例增删后须重新运行；服务启动时若全局知识 / 用例 / 检索配置有变化会自动重跑（无变化时跳过），清理失效条目、重建条目后也会自动重跑，失败时门禁保持阻断。</p>
         {retrievalGate && !retrievalGate.gate.ok ? (
           <p className="mt-1 px-2 text-xs text-red-700">
             {retrievalGate.gate.reason}。能力发布已被阻断{retrievalGate.blockedTypes.length ? `，${retrievalGate.blockedTypes.map((t) => t.name).join('、')}（${retrievalGate.blockedTypes.length} 个项目类型）暂不能启动项目` : ''}，请点击「运行检索回归」重新运行；知识 / 用例 / 检索配置变更导致的阻断，服务下次启动时也会自动重跑。

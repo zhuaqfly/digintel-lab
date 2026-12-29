@@ -1,20 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// 知识检索排序：标题加权 / 同义词扩展（数据库通过 mock 模拟）
-const { chunkFindMany, settingFindMany } = vi.hoisted(() => ({ chunkFindMany: vi.fn(), settingFindMany: vi.fn() }));
-vi.mock('@digintel/db', () => ({ prisma: { knowledgeChunk: { findMany: chunkFindMany }, appSetting: { findMany: settingFindMany } }, Prisma: {} }));
+// 知识检索排序：标题加权 / 同义词扩展 / 向量混合（数据库与 embedding 网关通过 mock 模拟）
+const { chunkFindMany, settingFindMany, queryRaw } = vi.hoisted(() => ({ chunkFindMany: vi.fn(), settingFindMany: vi.fn(), queryRaw: vi.fn() }));
+vi.mock('@digintel/db', () => ({ prisma: { knowledgeChunk: { findMany: chunkFindMany }, appSetting: { findMany: settingFindMany }, $queryRaw: queryRaw }, Prisma: {} }));
+const { loadEmbeddingConfig, embedWith } = vi.hoisted(() => ({ loadEmbeddingConfig: vi.fn(), embedWith: vi.fn() }));
+vi.mock('@/lib/llm/embeddings', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/llm/embeddings')>()), loadEmbeddingConfig, embedWith }));
 
 import { invalidateSettings } from '@/lib/settings';
-import { searchKnowledge, termsFor } from './search';
+import { mergeHybridScores, searchKnowledge, termsFor } from './search';
 
 const item = (id: string, title: string, kind = 'doc') => ({ id, title, source: '资料', kind, domainId: null });
 const chunk = (id: string, text: string, it: ReturnType<typeof item>) => ({ id, seq: 0, text, item: it });
+const embConfig = { model: 'emb-1', baseUrl: 'https://emb.example.com/v1', apiKey: 'k' };
 
 beforeEach(() => {
   invalidateSettings();
   chunkFindMany.mockReset();
   settingFindMany.mockReset();
   settingFindMany.mockResolvedValue([]);
+  queryRaw.mockReset();
+  loadEmbeddingConfig.mockReset();
+  embedWith.mockReset();
 });
 
 describe('searchKnowledge', () => {
@@ -56,5 +62,93 @@ describe('searchKnowledge', () => {
     expect(hits.map((h) => h.id)).toEqual(['b', 'a', 'c']);
     expect(hits[0].score / hits[1].score).toBeCloseTo(1.5 / 1.1);
     expect(hits[1].score / hits[2].score).toBeCloseTo(1.1);
+  });
+});
+
+describe('searchKnowledge 向量混合', () => {
+  it('未配置 embedding 模型（默认向量权重 0.5）→ 与纯关键词完全一致：不向量化查询、不走向量 SQL', async () => {
+    loadEmbeddingConfig.mockResolvedValue(null);
+    chunkFindMany.mockResolvedValue([chunk('c1', '本段提到覆盖率。', item('a', '其他主题'))]);
+    const hits = await searchKnowledge({ query: '覆盖率' });
+    expect(hits.map((h) => h.id)).toEqual(['a']);
+    expect(hits[0].score).toBeCloseTo(2.8);
+    expect(loadEmbeddingConfig).toHaveBeenCalledTimes(1);
+    expect(embedWith).not.toHaveBeenCalled();
+    expect(queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('向量权重为 0 → 仅关键词，即使已配置模型也不向量化', async () => {
+    settingFindMany.mockResolvedValue([{ key: 'knowledge', value: { topK: 5, vectorWeight: 0 } }]);
+    chunkFindMany.mockResolvedValue([chunk('c1', '本段提到覆盖率。', item('a', '其他主题'))]);
+    const hits = await searchKnowledge({ query: '覆盖率' });
+    expect(hits[0].score).toBeCloseTo(2.8);
+    expect(loadEmbeddingConfig).not.toHaveBeenCalled();
+    expect(queryRaw).not.toHaveBeenCalled();
+  });
+
+  it('混合：两侧得分各自按最高分归一化后按权重融合；两侧都有的条目沿用关键词命中摘要，仅向量命中的条目取自向量候选', async () => {
+    settingFindMany.mockResolvedValue([{ key: 'knowledge', value: { topK: 5 } }]);
+    loadEmbeddingConfig.mockResolvedValue(embConfig);
+    embedWith.mockResolvedValue([[0.1, 0.2]]);
+    chunkFindMany.mockResolvedValue([
+      chunk('c1', '本段提到覆盖率。', item('a', '其他主题')),
+      chunk('c2', '本段提到覆盖的相关内容。', item('b', '其他主题')),
+    ]);
+    // 向量候选（已含类型加权 1）：c 最相似 0.9，a 0.45
+    queryRaw.mockResolvedValue([
+      { id: 'c3', text: '数据标准覆盖率 = 已定义数据标准数 / 应定义数据标准数', itemId: 'c', title: '数据标准覆盖率', source: 'file:x', kind: 'methodology', domainId: null, similarity: 0.9 },
+      { id: 'c1', text: '本段提到覆盖率。', itemId: 'a', title: '其他主题', source: 'file:x', kind: 'methodology', domainId: null, similarity: 0.45 },
+    ]);
+    const hits = await searchKnowledge({ query: '覆盖率' });
+    expect(embedWith).toHaveBeenCalledWith(embConfig, ['覆盖率']);
+    expect(queryRaw).toHaveBeenCalledTimes(1);
+    expect(hits.map((h) => h.id)).toEqual(['a', 'c', 'b']);
+    // a：0.5 × 1（关键词最高 2.8）+ 0.5 × (0.45 / 0.9) = 0.75；c：仅向量 0.5 × 1；b：仅关键词 0.5 × (0.4 / 2.8)
+    expect(hits[0].score).toBeCloseTo(0.75, 3);
+    expect(hits[1].score).toBeCloseTo(0.5, 3);
+    expect(hits[2].score).toBeCloseTo(0.0714, 3);
+    expect(hits[0].snippet).toBe('本段提到覆盖率。');
+    expect(hits[1].title).toBe('数据标准覆盖率');
+    expect(hits[1].snippet).toContain('数据标准覆盖率');
+  });
+
+  it('查询向量化失败 → 退回关键词原始得分，且只告警一次', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      settingFindMany.mockResolvedValue([{ key: 'knowledge', value: { topK: 5 } }]);
+      loadEmbeddingConfig.mockResolvedValue(embConfig);
+      embedWith.mockRejectedValue(new Error('embeddings 返回 503'));
+      chunkFindMany.mockResolvedValue([chunk('c1', '本段提到覆盖率。', item('a', '其他主题'))]);
+      const hits = await searchKnowledge({ query: '覆盖率' });
+      expect(hits.map((h) => h.id)).toEqual(['a']);
+      expect(hits[0].score).toBeCloseTo(2.8);
+      expect(queryRaw).not.toHaveBeenCalled();
+      await searchKnowledge({ query: '覆盖率' });
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('mergeHybridScores：各侧最高分归一化为 1；权重 1 → 仅向量，权重 0 → 仅关键词；一侧为空时该侧贡献 0', () => {
+    const kw = [
+      { id: 'a', score: 4 },
+      { id: 'b', score: 1 },
+    ];
+    const vec = [
+      { id: 'b', score: 0.8 },
+      { id: 'c', score: 0.4 },
+    ];
+    const m = mergeHybridScores(kw, vec, 0.5);
+    expect(m.get('a')).toBeCloseTo(0.5);
+    expect(m.get('b')).toBeCloseTo(0.5 * 0.25 + 0.5);
+    expect(m.get('c')).toBeCloseTo(0.25);
+    expect(mergeHybridScores(kw, vec, 1).get('a')).toBe(0);
+    expect(mergeHybridScores(kw, vec, 0).get('c')).toBe(0);
+    expect([...mergeHybridScores(kw, [], 0.5).entries()]).toEqual([
+      ['a', 0.5],
+      ['b', 0.125],
+    ]);
+    expect(mergeHybridScores([], vec, 0.5).get('b')).toBe(0.5);
   });
 });

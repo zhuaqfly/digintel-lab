@@ -24,6 +24,10 @@ export const LlmSchema = z.object({
   /** 关闭推理模型的「思考」输出（思考 token 计入输出上限与费用，且会导致正文为空）；网关不支持该参数时自动去掉重试 */
   disableThinking: z.boolean().default(true),
   embeddingModel: z.string().trim().max(100),
+  /** Embedding 独立网关地址（留空复用 baseUrl）：向量模型与对话模型不在同一网关时使用 */
+  embeddingBaseUrl: z.string().trim().max(500).default(''),
+  /** Embedding 独立密钥（留空复用 apiKey）；审计明细脱敏 */
+  embeddingApiKey: z.string().max(1000).default(''),
   /** 备用模型（同一网关、同一密钥）：主模型瞬时故障且重试无效时按顺序切换，最多 3 个 */
   fallbackModels: z.array(z.string().trim().min(1).max(100)).max(3).default([]),
   /** 自定义单价（每百万 token），按模型名匹配，优先于内置 PRICES */
@@ -50,6 +54,8 @@ export const KindWeightsSchema = z.object({
 
 export const KnowledgeSchema = z.object({
   topK: z.number().int().min(1).max(50),
+  /** 向量混合检索：相似度得分在混合得分中的权重（0–1，0 = 仅关键词；未配置 embedding 模型时始终仅关键词） */
+  vectorWeight: z.number().min(0).max(1).default(0.5),
   /** 按条目类型加权（缺省：方法论 1.1 / 案例 1 / 基准 1.1 / 行业 0.95 / 项目资料 1） */
   kindWeights: KindWeightsSchema.default({}),
   /** 资料入库脱敏：遮蔽手机 / 身份证 / 银行卡 / 邮箱；含敏感信息的资料原文仅管理员可下载 */
@@ -117,6 +123,8 @@ export function envDefaults(): AppSettings {
       maxOutputTokens: num(process.env.LLM_MAX_OUTPUT_TOKENS, 1200),
       disableThinking: (process.env.LLM_DISABLE_THINKING || 'true').toLowerCase() !== 'false',
       embeddingModel: (process.env.LLM_EMBEDDING_MODEL || '').trim(),
+      embeddingBaseUrl: (process.env.LLM_EMBEDDING_BASE_URL || '').replace(/\/+$/, ''),
+      embeddingApiKey: process.env.LLM_EMBEDDING_API_KEY || '',
       fallbackModels: (process.env.LLM_FALLBACK_MODELS || '').split(',').map((s) => s.trim()).filter(Boolean),
       prices: {},
     },
@@ -129,6 +137,7 @@ export function envDefaults(): AppSettings {
     },
     knowledge: {
       topK: num(process.env.KB_TOP_K, 6),
+      vectorWeight: num(process.env.KB_VECTOR_WEIGHT, 0.5),
       kindWeights: KindWeightsSchema.parse({}),
       redactEnabled: (process.env.KB_REDACT || 'true').toLowerCase() !== 'false',
       redactPatterns: [],
@@ -212,8 +221,8 @@ export function parseSettingGroup<G extends SettingGroup>(group: G, value: unkno
 /** 审计明细：不记录密钥明文 */
 export function settingAuditDetail(group: SettingGroup, value: unknown): Record<string, unknown> {
   if (group === 'llm' && value && typeof value === 'object') {
-    const { apiKey, ...rest } = value as LlmSettings;
-    return { ...rest, apiKey: apiKey ? '******' : '' };
+    const { apiKey, embeddingApiKey, ...rest } = value as LlmSettings;
+    return { ...rest, apiKey: apiKey ? '******' : '', embeddingApiKey: embeddingApiKey ? '******' : '' };
   }
   return value as Record<string, unknown>;
 }

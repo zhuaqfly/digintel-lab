@@ -2,36 +2,46 @@
 import { z } from 'zod';
 import { handle, json, parseWith, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
-import { getSettings, maskSecret, saveSettingGroup, SETTING_GROUPS } from '@/lib/settings';
+import { backfillChunkEmbeddings } from '@/lib/kb/vectors';
+import { getSettings, maskSecret, saveSettingGroup, SETTING_GROUPS, type LlmSettings } from '@/lib/settings';
 
 const PutSchema = z.object({
   group: z.enum(SETTING_GROUPS),
   value: z.unknown(),
 });
 
+/** 模型网关组对外脱敏：两把密钥只回显掩码与是否已配置 */
+function publicLlm(llm: LlmSettings) {
+  const { apiKey, embeddingApiKey, ...rest } = llm;
+  return { ...rest, apiKey: maskSecret(apiKey), apiKeySet: Boolean(apiKey), embeddingApiKey: maskSecret(embeddingApiKey), embeddingApiKeySet: Boolean(embeddingApiKey) };
+}
+
 export const GET = handle(async () => {
   await requireAdmin();
   const s = await getSettings();
-  const { apiKey, ...llm } = s.llm;
-  return json({
-    settings: {
-      ...s,
-      llm: { ...llm, apiKey: maskSecret(apiKey), apiKeySet: Boolean(apiKey) },
-    },
-  });
+  return json({ settings: { ...s, llm: publicLlm(s.llm) } });
 });
 
 export const PUT = handle(async (req) => {
   const admin = await requireAdmin();
   const { group, value } = parseWith(PutSchema, await readJson(req));
-  // 模型网关：apiKey 空串 / 缺省 = 保留当前密钥；null = 清除
+  // 模型网关：apiKey / embeddingApiKey 空串 / 缺省 = 保留当前密钥；null = 清除
   let next = value;
   if (group === 'llm' && value && typeof value === 'object') {
-    const { apiKey, ...rest } = value as Record<string, unknown>;
-    const current = (await getSettings()).llm.apiKey;
-    const merged = apiKey === null || apiKey === undefined ? '' : String(apiKey).trim();
-    next = { ...rest, apiKey: merged || (apiKey === null ? '' : current) };
+    const { apiKey, embeddingApiKey, ...rest } = value as Record<string, unknown>;
+    const current = (await getSettings()).llm;
+    const mergedKey = (incoming: unknown, fallback: string) => {
+      const merged = incoming === null || incoming === undefined ? '' : String(incoming).trim();
+      return merged || (incoming === null ? '' : fallback);
+    };
+    next = { ...rest, apiKey: mergedKey(apiKey, current.apiKey), embeddingApiKey: mergedKey(embeddingApiKey, current.embeddingApiKey) };
   }
   const saved = await saveSettingGroup(group, next, admin.id);
-  return json({ ok: true, group, settings: { ...saved, llm: { ...saved.llm, apiKey: maskSecret(saved.llm.apiKey), apiKeySet: Boolean(saved.llm.apiKey) } } });
+  if (group === 'llm') {
+    // 配置 / 更换 embedding 模型后立即为缺向量的分块补齐（后台进行，不阻塞响应；服务启动时也会回填一次）
+    void backfillChunkEmbeddings().then((r) => {
+      if (r.embedded || r.failed) console.log(`[settings] 知识分块向量化：embedded=${r.embedded} failed=${r.failed}`);
+    });
+  }
+  return json({ ok: true, group, settings: { ...saved, llm: publicLlm(saved.llm) } });
 });
