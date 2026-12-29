@@ -134,7 +134,7 @@ export async function saveEvalRun(result: SkillEvalResult, userId?: string) {
   });
 }
 
-/** 落库：知识检索回归结果（EvalRun.skillId = retrieval，skillVersion = retrievalRunStamp 组装的 cfg:<检索配置指纹>|kb:<全局知识内容指纹>，均分 = 通过占比 × 5；不调用模型，不记 UsageRecord） */
+/** 落库：知识检索回归结果（EvalRun.skillId = retrieval，skillVersion = retrievalRunStamp 组装的 cfg:<检索配置指纹>|kb:<命中条目内容指纹>，均分 = 通过占比 × 5；不调用模型，不记 UsageRecord） */
 export async function saveRetrievalEvalRun(summary: RetrievalEvalSummary, stamp: string) {
   return prisma.evalRun.create({
     data: { skillId: RETRIEVAL_EVAL_ID, skillVersion: stamp, model: RETRIEVAL_EVAL_MODEL, passed: summary.passed, failed: summary.failed, avgScore: summary.avgScore, results: toJson(summary.results) },
