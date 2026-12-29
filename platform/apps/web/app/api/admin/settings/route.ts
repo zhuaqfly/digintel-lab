@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { handle, json, parseWith, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
-import { backfillChunkEmbeddings } from '@/lib/kb/vectors';
+import { backfillAndReevaluate } from '@/lib/kb/vectors';
 import { getSettings, maskSecret, saveSettingGroup, SETTING_GROUPS, type LlmSettings } from '@/lib/settings';
 
 const PutSchema = z.object({
@@ -38,9 +38,11 @@ export const PUT = handle(async (req) => {
   }
   const saved = await saveSettingGroup(group, next, admin.id);
   if (group === 'llm') {
-    // 配置 / 更换 embedding 模型后立即为缺向量的分块补齐（后台进行，不阻塞响应；服务启动时也会回填一次）
-    void backfillChunkEmbeddings().then((r) => {
+    // 配置 / 更换 / 清除 embedding 模型后立即为缺向量的分块补齐并自动重跑检索回归（后台进行，不阻塞响应；服务启动时也会回填一次）
+    void backfillAndReevaluate().then((r) => {
       if (r.embedded || r.failed) console.log(`[settings] 知识分块向量化：embedded=${r.embedded} failed=${r.failed}`);
+      const e = r.eval;
+      console.log(`[settings] 检索回归：${e.status}${e.status === 'error' ? `（${e.error}）` : ''}`);
     });
   }
   return json({ ok: true, group, settings: { ...saved, llm: publicLlm(saved.llm) } });

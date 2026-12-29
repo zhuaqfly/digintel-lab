@@ -1,6 +1,7 @@
 // 知识分块向量化：分块重建后即时向量化 + 进程内一次回填（向量缺失 / embedding 模型已变更）；
 // 向量写入 pgvector 列只能经原生 SQL；任何失败只告警，相关分块继续按关键词检索
 import { prisma } from '@digintel/db';
+import type { RetrievalRerunResult } from '@/lib/evals';
 import { EMBEDDING_BATCH, embedWith, loadEmbeddingConfig, toVectorLiteral, type EmbeddingConfig } from '@/lib/llm/embeddings';
 
 /** 把一组向量按分块 id 写入（embedding 为 pgvector 列，Prisma Client 不支持直接写入） */
@@ -48,4 +49,36 @@ export async function backfillChunkEmbeddings(): Promise<{ embedded: number; fai
     else failed += batch.length;
   }
   return { embedded, failed };
+}
+
+export interface EmbeddingStatus {
+  configured: boolean;
+  model: string | null;
+  embedded: number;
+  total: number;
+  pending: number;
+}
+
+/** 纯函数：由 embedding 配置与分块计数得出覆盖状态；未配置时全部为 0（界面只提示未配置） */
+export function embeddingCoverage(config: EmbeddingConfig | null, embedded: number, total: number): EmbeddingStatus {
+  if (!config) return { configured: false, model: null, embedded: 0, total: 0, pending: 0 };
+  return { configured: true, model: config.model, embedded, total, pending: total - embedded };
+}
+
+/** 向量化覆盖状态：已配置 embedding 模型时统计总块数与当前模型已向量化块数；未配置时不查库 */
+export async function embeddingStatus(): Promise<EmbeddingStatus> {
+  const config = await loadEmbeddingConfig();
+  if (!config) return embeddingCoverage(null, 0, 0);
+  const [total, embedded] = await Promise.all([prisma.knowledgeChunk.count(), prisma.knowledgeChunk.count({ where: { embeddingModel: config.model } })]);
+  return embeddingCoverage(config, embedded, total);
+}
+
+/**
+ * 重新向量化并重跑检索回归（设置页手动触发 / 保存模型网关配置后共用）：使门禁按最新向量结果判定而无需再去评测页手动运行。
+ * 有新向量落库 = 检索结果必然变化，强制重跑；否则仅在最近一次运行已过期（如清除 / 更换模型后尚未重跑）时重跑。
+ */
+export async function backfillAndReevaluate(): Promise<{ embedded: number; failed: number; eval: RetrievalRerunResult }> {
+  const r = await backfillChunkEmbeddings();
+  const { rerunRetrievalEval } = await import('@/lib/evals');
+  return { ...r, eval: await rerunRetrievalEval({ knowledgeChanged: r.embedded > 0 }) };
 }

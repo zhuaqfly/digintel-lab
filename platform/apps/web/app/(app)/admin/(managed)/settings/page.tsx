@@ -35,6 +35,20 @@ interface Probe {
   terms: { term: string; weight: number }[];
 }
 
+/** 重新向量化的结果：回填统计 + 自动重跑检索回归的状态 */
+interface ReembedResult {
+  embedded: number;
+  failed: number;
+  eval: { status: 'skipped' | 'unchanged' | 'done' | 'error'; error?: string; run?: { passed: number; failed: number } };
+}
+
+function evalText(e: ReembedResult['eval']): string {
+  if (e.status === 'done') return `检索回归已重跑：通过 ${e.run?.passed ?? 0}，失败 ${e.run?.failed ?? 0}`;
+  if (e.status === 'unchanged') return '最近一次检索回归仍有效，无需重跑';
+  if (e.status === 'skipped') return '尚无检索回归用例，未重跑';
+  return `检索回归重跑失败：${e.error ?? '未知错误'}`;
+}
+
 const TABS: { key: Tab; label: string }[] = [
   { key: 'llm', label: '模型网关' },
   { key: 'gates', label: '评测门禁' },
@@ -71,6 +85,8 @@ export default function SettingsPage() {
   const [busy, setBusy] = useState(false);
   const [reindexing, setReindexing] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [embedStatus, setEmbedStatus] = useState<{ configured: boolean; model: string | null; embedded: number; total: number; pending: number } | null>(null);
+  const [embedding, setEmbedding] = useState(false);
 
   const load = useCallback(async () => {
     const data = await api<{ settings: Settings }>('/api/admin/settings');
@@ -88,12 +104,15 @@ export default function SettingsPage() {
     setSynonymText(data.settings.knowledge.synonyms.join('\n'));
   }, []);
 
+  const refreshEmbedStatus = useCallback(() => api<{ configured: boolean; model: string | null; embedded: number; total: number; pending: number }>('/api/admin/knowledge/embed').then(setEmbedStatus).catch(() => setEmbedStatus(null)), []);
+
   useEffect(() => {
     void load().catch((e) => setMessage({ kind: 'err', text: e instanceof Error ? e.message : '加载失败' }));
+    void refreshEmbedStatus();
     api<Overview>('/api/admin/overview')
       .then(setOverview)
       .catch(() => setOverview(null));
-  }, [load]);
+  }, [load, refreshEmbedStatus]);
 
   /** 依次保存多组配置；任一失败即停止并提示 */
   async function saveAll(entries: { group: Group; value: unknown }[]) {
@@ -106,6 +125,8 @@ export default function SettingsPage() {
       }
       setMessage({ kind: 'ok', text: '已保存并即时生效' });
       await load();
+      // 保存模型网关后服务端会在后台向量化，此处先刷新配置状态；块数以向量化完成后的刷新为准
+      void refreshEmbedStatus();
     } catch (e) {
       setMessage({ kind: 'err', text: e instanceof Error ? e.message : '保存失败' });
     } finally {
@@ -127,6 +148,23 @@ export default function SettingsPage() {
       setMessage({ kind: 'err', text: e instanceof Error ? e.message : '检索失败' });
     } finally {
       setProbing(false);
+    }
+  }
+
+  /** 手动重新向量化：为缺向量 / 模型已变更的分块补齐，服务端完成后自动重跑检索回归 */
+  async function reembed() {
+    if (embedding) return;
+    setEmbedding(true);
+    setMessage(null);
+    try {
+      const r = await api<ReembedResult>('/api/admin/knowledge/embed', { method: 'POST' });
+      const head = r.embedded || r.failed ? `已重新向量化 ${r.embedded} 块，失败 ${r.failed} 块` : '全部分块已有当前模型的向量，无需重新向量化';
+      setMessage({ kind: r.failed || r.eval.status === 'error' ? 'err' : 'ok', text: `${head}；${evalText(r.eval)}` });
+      void refreshEmbedStatus();
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '向量化失败' });
+    } finally {
+      setEmbedding(false);
     }
   }
 
@@ -324,6 +362,21 @@ export default function SettingsPage() {
               <div className="label">向量权重（0–1；混合得分 = 权重 × 余弦相似度 + (1 − 权重) × 关键词得分，两侧各自归一化；0 = 仅关键词；需先配置 Embedding 模型）</div>
               <input className="input" type="number" min={0} max={1} step={0.05} value={kb.vectorWeight} onChange={(e) => setKb({ ...kb, vectorWeight: Number(e.target.value) })} />
             </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <span>
+              {!embedStatus ? '向量检索：—' : !embedStatus.configured ? '向量检索：未配置 Embedding 模型（仅关键词）' : `向量检索：${embedStatus.model} · 已向量化 ${embedStatus.embedded}/${embedStatus.total}${embedStatus.pending ? `，缺失 ${embedStatus.pending}` : ''}`}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              disabled={!embedStatus?.configured || embedding}
+              title="为缺向量 / Embedding 模型已变更的分块重新生成向量，完成后自动重跑检索回归以解除门禁阻断；全部块已有向量时不会调用网关"
+              onClick={() => void reembed()}
+            >
+              {embedding ? '向量化中…' : '重新向量化'}
+            </button>
+            <span className="text-[11px] text-slate-500">在「模型网关」配置 Embedding 模型后保存即自动向量化；网关恢复后可在此补齐缺失的向量</span>
           </div>
           <div>
             <div className="label">条目类型权重（检索得分乘以该系数，0.1–3；缺省方法论 / 基准偏重，行业资料偏轻）</div>
