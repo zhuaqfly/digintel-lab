@@ -8,11 +8,11 @@ export const dynamic = 'force-dynamic';
 
 export const GET = handle(async (req, ctx) => {
   const { id } = await ctx.params;
-  const { project } = await requireProjectAccess(id, 'viewer');
+  const { user, project } = await requireProjectAccess(id, 'viewer');
   const q = new URL(req.url).searchParams.get('q')?.trim() ?? '';
   if (!q) return json({ items: [] });
   const { registry } = await getRegistry();
   const type = getProjectType(registry, project.typeId);
-  const items = await searchKnowledge({ projectId: id, query: q, domainIds: [type.domain_id, ...type.secondary_domain_ids] });
+  const items = await searchKnowledge({ projectId: id, query: q, domainIds: [type.domain_id, ...type.secondary_domain_ids], userId: user.id });
   return json({ items });
 });

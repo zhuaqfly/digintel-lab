@@ -63,11 +63,12 @@ export const POST = handle(async (req, ctx) => {
 
   const settings = await getSettings();
   const config = llmConfigFrom(settings);
-  // RAG：用用户消息检索全局 + 本项目知识，检索失败不阻断对话
+  // RAG：用用户消息检索全局 + 本项目知识，检索失败不阻断对话；混合检索的查询向量化用量记到当前用户
   const knowledge = await searchKnowledge({
     projectId: project.id,
     query: body.content,
     domainIds: [type.domain_id, ...type.secondary_domain_ids],
+    userId: user.id,
   }).catch(() => []);
   // 项目关联企业时注入企业转型图（本体）摘要；加载失败不阻断对话
   const enterpriseContext = await enterpriseContextForProject(project.enterpriseId);

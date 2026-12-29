@@ -3,9 +3,10 @@
 // 未配置 / 向量化失败 / 权重为 0 时与原先完全一致，仅关键词检索。
 import { prisma } from '@digintel/db';
 import { getSettings } from '@/lib/settings';
-import { embedWith, loadEmbeddingConfig, toVectorLiteral, type EmbeddingConfig } from '@/lib/llm/embeddings';
+import { embedWithUsage, loadEmbeddingConfig, toVectorLiteral, type EmbeddingConfig } from '@/lib/llm/embeddings';
 import { expandTerms, parseSynonyms, queryTerms, scoreText, type WeightedTerm } from './scoring';
 import { windowAround } from './chunk';
+import { recordEmbeddingUsage } from './vectors';
 import type { KnowledgeKind } from './indexer';
 import type { AppSettings } from '@/lib/settings';
 
@@ -30,6 +31,8 @@ export interface SearchInput {
   topK?: number;
   /** 命中条目的 domainId 在此列表中时加权 */
   domainIds?: string[];
+  /** 发起检索的用户：混合检索时查询向量化用量记到该用户（系统触发的检索回归 / 启动任务不传） */
+  userId?: string;
 }
 
 /** 标题命中乘以该系数：标题高度概括条目主题，命中说明条目与问题直接相关 */
@@ -114,8 +117,12 @@ interface VectorRow {
 
 /** 向量检索：查询向量化后在同一范围（全局 + 本项目）内按余弦相似度取候选，每个条目取最相似的分块并应用同样的主题域 / 类型加权；失败返回 null（降级为关键词） */
 async function vectorSearch(config: EmbeddingConfig, input: SearchInput, terms: WeightedTerm[], knowledge: AppSettings['knowledge'], limit: number): Promise<KnowledgeHit[] | null> {
+  const started = Date.now();
   try {
-    const [queryVector] = await embedWith(config, [input.query]);
+    const { vectors, promptTokens } = await embedWithUsage(config, [input.query]);
+    const queryVector = vectors[0];
+    // 查询向量化的用量记到发起检索的用户（用量记录失败不影响检索）
+    if (input.userId) await recordEmbeddingUsage(config, promptTokens, Date.now() - started, input.userId);
     const literal = toVectorLiteral(queryVector);
     // projectId 为空 = 仅全局；传入 '' 不会匹配任何条目（id 为 uuid），故同一 SQL 覆盖两种范围
     const rows = await prisma.$queryRaw<VectorRow[]>`

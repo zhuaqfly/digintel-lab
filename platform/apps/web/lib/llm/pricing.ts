@@ -36,10 +36,10 @@ export function estimateCost(model: string, usage: TokenUsage, extra?: Record<st
   return Math.round(cost * 1e6) / 1e6;
 }
 
-/** 用量用途（UsageRecord.purpose）；旧记录无 purpose，按 conversationId 有无回退为 chat / eval */
-export const USAGE_PURPOSES = ['chat', 'eval', 'orchestration', 'extract', 'other'] as const;
+/** 用量用途（UsageRecord.purpose）；旧记录无 purpose，按 conversationId 有无回退为 chat / eval；embedding = 知识分块 / 查询向量化（只有输入 token） */
+export const USAGE_PURPOSES = ['chat', 'eval', 'orchestration', 'extract', 'embedding', 'other'] as const;
 export type UsagePurpose = (typeof USAGE_PURPOSES)[number];
-export const USAGE_PURPOSE_LABEL: Record<UsagePurpose, string> = { chat: '对话', eval: '评测', orchestration: '编排', extract: '提取', other: '其他' };
+export const USAGE_PURPOSE_LABEL: Record<UsagePurpose, string> = { chat: '对话', eval: '评测', orchestration: '编排', extract: '提取', embedding: '向量化', other: '其他' };
 
 export interface UsageRow {
   id: string;
@@ -86,7 +86,7 @@ export function aggregateUsage(rows: UsageRow[], timeZone: string): UsageAggrega
   const days = new Map<string, { date: string; requests: number; cost: number }>();
   const users = new Map<string, { userId: string; name: string; requests: number; cost: number }>();
   const models = new Map<string, { model: string; requests: number; cost: number }>();
-  const byPurpose: Record<UsagePurpose, number> = { chat: 0, eval: 0, orchestration: 0, extract: 0, other: 0 };
+  const byPurpose: Record<UsagePurpose, number> = { chat: 0, eval: 0, orchestration: 0, extract: 0, embedding: 0, other: 0 };
   const skills = new Map<string, { skillId: string; requests: number; promptTokens: number; completionTokens: number; cost: number }>();
   let latency = 0;
   for (const r of rows) {

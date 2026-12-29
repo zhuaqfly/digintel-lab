@@ -57,10 +57,12 @@ describe('aggregateUsage', () => {
     ]);
   });
 
-  it('按用途汇总：purpose 优先，旧记录按 conversationId 回退，未知值归入其他', () => {
+  it('按用途汇总：purpose 优先，旧记录按 conversationId 回退，未知值归入其他；向量化为独立用途', () => {
     const a = aggregateUsage(rows, 'Asia/Shanghai');
-    expect(a.byPurpose).toEqual({ chat: 2, eval: 2, orchestration: 1, extract: 0, other: 1 });
+    expect(a.byPurpose).toEqual({ chat: 2, eval: 2, orchestration: 1, extract: 0, embedding: 0, other: 1 });
     expect(purposeOf('extract', null)).toBe('extract');
+    expect(purposeOf('embedding', 'c1')).toBe('embedding');
+    expect(aggregateUsage([{ ...rows[0], purpose: 'embedding', conversationId: null }], 'Asia/Shanghai').byPurpose.embedding).toBe(1);
     // 按 Skill：仅 skillId 非空的记录；cost 为 null 按 0 计
     expect(a.bySkill).toEqual([{ skillId: 'maturity-assessment', requests: 1, promptTokens: 10, completionTokens: 10, cost: 0 }]);
   });

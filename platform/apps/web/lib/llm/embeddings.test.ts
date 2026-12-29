@@ -5,7 +5,7 @@ const { findMany } = vi.hoisted(() => ({ findMany: vi.fn() }));
 vi.mock('@digintel/db', () => ({ prisma: { appSetting: { findMany } }, Prisma: {} }));
 
 import { invalidateSettings } from '@/lib/settings';
-import { EMBEDDING_BATCH, embedTexts, embedWith, loadEmbeddingConfig, toVectorLiteral } from './embeddings';
+import { EMBEDDING_BATCH, embedTexts, embedWith, embedWithUsage, loadEmbeddingConfig, toVectorLiteral } from './embeddings';
 
 beforeEach(() => {
   invalidateSettings();
@@ -71,6 +71,21 @@ describe('embedWith / embedTexts', () => {
     await expect(embedWith(config, ['a'])).rejects.toThrow('预期 1 条');
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ data: [{}] }) } as unknown as Response);
     await expect(embedWith(config, ['a'])).rejects.toThrow('缺少向量');
+  });
+
+  it('embedWithUsage：汇总各批 usage.prompt_tokens（网关未返回 usage 按 0）；embedWith 只取向量', async () => {
+    vi.mocked(fetch).mockImplementation(async (_url, init) => {
+      const input = (JSON.parse(String(init?.body)) as { input: string[] }).input;
+      return { ok: true, json: async () => ({ data: input.map(() => ({ embedding: [1, 2] })), usage: { prompt_tokens: input.length * 7 } }) } as unknown as Response;
+    });
+    const texts = Array.from({ length: EMBEDDING_BATCH + 2 }, (_, i) => `t${i}`);
+    const r = await embedWithUsage({ model: 'emb-1', baseUrl: 'https://emb.example.com/v1', apiKey: 'k' }, texts);
+    expect(r.vectors).toHaveLength(EMBEDDING_BATCH + 2);
+    expect(r.promptTokens).toBe((EMBEDDING_BATCH + 2) * 7);
+    vi.mocked(fetch).mockReset();
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => ({ data: [{ embedding: [0, 0.5] }] }) } as unknown as Response);
+    expect(await embedWithUsage({ model: 'emb-1', baseUrl: 'https://emb.example.com/v1', apiKey: 'k' }, ['a'])).toEqual({ vectors: [[0, 0.5]], promptTokens: 0 });
+    expect(await embedWith({ model: 'emb-1', baseUrl: 'https://emb.example.com/v1', apiKey: 'k' }, ['a'])).toEqual([[0, 0.5]]);
   });
 
   it('embedTexts：未配置 → null 且不发请求；空输入 → null', async () => {

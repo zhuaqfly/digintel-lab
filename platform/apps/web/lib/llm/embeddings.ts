@@ -24,9 +24,16 @@ export function toVectorLiteral(vector: number[]): string {
   return `[${vector.join(',')}]`;
 }
 
-/** 按配置批量向量化（每批 16 条）；网关异常时抛出，由调用方决定是否降级 */
-export async function embedWith(config: EmbeddingConfig, texts: string[], signal?: AbortSignal): Promise<number[][]> {
+export interface EmbeddingResult {
+  vectors: number[][];
+  /** 全部批次 usage.prompt_tokens 之和（网关未返回 usage 时为 0），用于记录用量 / 成本 */
+  promptTokens: number;
+}
+
+/** 按配置批量向量化（每批 16 条），同时汇总网关返回的输入 token 数；网关异常时抛出，由调用方决定是否降级 */
+export async function embedWithUsage(config: EmbeddingConfig, texts: string[], signal?: AbortSignal): Promise<EmbeddingResult> {
   const out: number[][] = [];
+  let promptTokens = 0;
   for (let i = 0; i < texts.length; i += EMBEDDING_BATCH) {
     const batch = texts.slice(i, i + EMBEDDING_BATCH);
     const res = await fetch(`${config.baseUrl}/embeddings`, {
@@ -36,15 +43,22 @@ export async function embedWith(config: EmbeddingConfig, texts: string[], signal
       signal,
     });
     if (!res.ok) throw new Error(`embeddings 返回 ${res.status}：${(await res.text().catch(() => '')).slice(0, 200)}`);
-    const data = ((await res.json()) as { data?: { embedding?: number[] }[] }).data ?? [];
+    const body = (await res.json()) as { data?: { embedding?: number[] }[]; usage?: { prompt_tokens?: number } };
+    const data = body.data ?? [];
     if (data.length !== batch.length) throw new Error(`embeddings 返回 ${data.length} 条向量，预期 ${batch.length} 条`);
     for (let j = 0; j < batch.length; j++) {
       const vec = data[j]?.embedding;
       if (!Array.isArray(vec) || !vec.length) throw new Error('embeddings 响应缺少向量');
       out.push(vec);
     }
+    promptTokens += body.usage?.prompt_tokens ?? 0;
   }
-  return out;
+  return { vectors: out, promptTokens };
+}
+
+/** 按配置批量向量化（每批 16 条）；网关异常时抛出，由调用方决定是否降级 */
+export async function embedWith(config: EmbeddingConfig, texts: string[], signal?: AbortSignal): Promise<number[][]> {
+  return (await embedWithUsage(config, texts, signal)).vectors;
 }
 
 /** 批量向量化；未配置时返回 null（由调用方降级为关键词检索） */

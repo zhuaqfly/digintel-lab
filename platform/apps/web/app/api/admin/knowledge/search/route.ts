@@ -10,9 +10,9 @@ export const dynamic = 'force-dynamic';
 const QuerySchema = z.object({ q: z.string().trim().min(1).max(500) });
 
 export const GET = handle(async (req) => {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { q } = parseWith(QuerySchema, Object.fromEntries(new URL(req.url).searchParams));
   const { knowledge } = await getSettings();
-  const items = await searchKnowledge({ query: q });
+  const items = await searchKnowledge({ query: q, userId: admin.id });
   return json({ items, terms: termsFor(q, knowledge.synonyms).map(({ term, weight }) => ({ term, weight })) });
 });

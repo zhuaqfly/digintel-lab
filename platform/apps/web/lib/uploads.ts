@@ -14,8 +14,8 @@ export function uploadsRoot(): string {
 
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
-/** 保存 multipart 表单中的 files 到项目目录，落库并解析入索引（内部资料与客户门户共用） */
-export async function saveUploadedFiles(form: FormData, projectId: string): Promise<Document[]> {
+/** 保存 multipart 表单中的 files 到项目目录，落库并解析入索引（内部资料与客户门户共用）；userId = 上传人（向量化用量记到该用户） */
+export async function saveUploadedFiles(form: FormData, projectId: string, userId?: string): Promise<Document[]> {
   const files = form.getAll('files').filter((v): v is File => v instanceof File);
   if (!files.length) throw new ApiError(400, 'NO_FILE', '未收到文件');
 
@@ -36,7 +36,7 @@ export async function saveUploadedFiles(form: FormData, projectId: string): Prom
     created.push(await prisma.document.create({ data: { projectId, name: file.name, mime: file.type || 'application/octet-stream', size: file.size, storagePath } }));
   }
   // 保存后同步解析并写入知识索引；解析状态随响应返回
-  for (let i = 0; i < created.length; i++) created[i] = await indexDocument(created[i]);
+  for (let i = 0; i < created.length; i++) created[i] = await indexDocument(created[i], { userId });
   return created;
 }
 

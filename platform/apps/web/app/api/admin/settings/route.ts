@@ -38,8 +38,8 @@ export const PUT = handle(async (req) => {
   }
   const saved = await saveSettingGroup(group, next, admin.id);
   if (group === 'llm') {
-    // 配置 / 更换 / 清除 embedding 模型后立即为缺向量的分块补齐并自动重跑检索回归（后台进行，不阻塞响应；服务启动时也会回填一次）
-    void backfillAndReevaluate().then((r) => {
+    // 配置 / 更换 / 清除 embedding 模型后立即为缺向量的分块补齐并自动重跑检索回归（后台进行，不阻塞响应；服务启动时也会回填一次）；向量化用量记到操作的管理员
+    void backfillAndReevaluate(admin.id).then((r) => {
       if (r.embedded || r.failed) console.log(`[settings] 知识分块向量化：embedded=${r.embedded} failed=${r.failed}`);
       const e = r.eval;
       console.log(`[settings] 检索回归：${e.status}${e.status === 'error' ? `（${e.error}）` : ''}`);

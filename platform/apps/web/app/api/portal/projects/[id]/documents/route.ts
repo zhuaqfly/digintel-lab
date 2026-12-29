@@ -5,10 +5,10 @@ import { saveUploadedFiles } from '@/lib/uploads';
 
 export const POST = handle(async (req, ctx) => {
   const { id } = await ctx.params;
-  await requirePortalAccess(id);
+  const { user } = await requirePortalAccess(id);
 
   const form = await req.formData().catch(() => null);
   if (!form) throw new ApiError(400, 'BAD_FORM', '请使用 multipart/form-data 上传');
-  const documents = await saveUploadedFiles(form, id);
+  const documents = await saveUploadedFiles(form, id, user.id);
   return json({ documents }, { status: 201 });
 });

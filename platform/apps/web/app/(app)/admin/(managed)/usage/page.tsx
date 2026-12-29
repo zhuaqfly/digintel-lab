@@ -9,7 +9,7 @@ interface Usage {
   byDay: { date: string; requests: number; cost: number }[];
   byUser: { userId: string; name: string; requests: number; cost: number }[];
   byModel: { model: string; requests: number; cost: number }[];
-  byPurpose: { chat: number; eval: number; orchestration: number; extract: number; other: number };
+  byPurpose: { chat: number; eval: number; orchestration: number; extract: number; embedding: number; other: number };
   bySkill: { skillId: string; requests: number; promptTokens: number; completionTokens: number; cost: number }[];
 }
 type Range = '7d' | '30d';
@@ -28,6 +28,7 @@ const PURPOSE_LABELS: [keyof Usage['byPurpose'], string][] = [
   ['eval', '评测'],
   ['orchestration', '编排'],
   ['extract', '提取'],
+  ['embedding', '向量化'],
   ['other', '其他'],
 ];
 
