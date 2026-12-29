@@ -200,7 +200,7 @@ export default function ProjectJourney({ types, projects, mode, selectedId, onSe
               {t.name}
               {mode === 'select' && t.gate && !t.gate.ok ? (
                 <span className="badge ml-2 bg-amber-50 text-amber-700" title={t.gate.reasons.join('\n')}>
-                  Skill 评测门禁未通过
+                  评测门禁未通过
                 </span>
               ) : null}
             </div>

@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import type { ContentCatalog, SkillMeta } from '@digintel/core';
 
 // 纯函数测试：同文件内的 loadGateContext 依赖数据库，由冒烟覆盖
 vi.mock('@digintel/db', () => ({ prisma: {}, Prisma: {} }));
+// evaluateProjectTypeGate 用真实能力目录（platform/capabilities）取阶段快照
+process.env.DIGINTEL_CAPABILITIES_DIR = fileURLToPath(new URL('../../../capabilities/', import.meta.url));
 
-import { checkHintSkillGate, formatGateReasons } from '@/lib/project-type-gate';
+import type { EvalBrief } from '@/lib/capability-catalog';
+import { evaluateProjectTypeGate, checkHintSkillGate, formatGateReasons } from '@/lib/project-type-gate';
+import { getRegistry } from '@/lib/registry';
 import type { StageSnapshot } from '@/lib/stages';
 
 const skill = (id: string, version = '1.0.0'): SkillMeta =>
@@ -58,6 +63,22 @@ describe('checkHintSkillGate（项目类型模板硬门禁）', () => {
 
   it('formatGateReasons 汇总为面向用户的说明', () => {
     const msg = formatGateReasons('顶层规划', ['原因一', '原因二']);
-    expect(msg).toBe('项目类型「顶层规划」的 Skill 评测门禁未通过，暂不能启动项目，请先修复并通过评测：原因一；原因二');
+    expect(msg).toBe('项目类型「顶层规划」的评测门禁未通过，暂不能启动项目，请先修复并通过评测或检索回归：原因一；原因二');
+  });
+});
+
+describe('evaluateProjectTypeGate（知识检索回归门禁并入项目类型门禁）', () => {
+  it('检索回归未通过 → 追加 skillId = null、hint = retrieval 的失败项；无用例时不追加', async () => {
+    const { registry } = await getRegistry();
+    const type = [...registry.projectTypes.values()].find((t) => t.status === 'active');
+    if (!type) return;
+    const base = { catalog: catalog([]), latestEvals: new Map<string, EvalBrief>(), config };
+    const blocked = await evaluateProjectTypeGate(registry, type, { ...base, retrieval: { latest: null, caseCount: 7 } });
+    expect(blocked.ok).toBe(false);
+    const last = blocked.failures[blocked.failures.length - 1];
+    expect(last).toEqual({ skillId: null, hint: 'retrieval', reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归' });
+    expect(blocked.reasons[blocked.reasons.length - 1]).toBe(last.reason);
+    const noop = await evaluateProjectTypeGate(registry, type, { ...base, retrieval: { latest: null, caseCount: 0 } });
+    expect(noop.failures.some((f) => f.hint === 'retrieval')).toBe(false);
   });
 });

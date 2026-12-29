@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@digintel/db', () => ({ prisma: {}, Prisma: {} }));
 
 import { ApiError } from '@/lib/api';
-import { DEFAULT_GRAY_PERCENT, evaluateGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S } from './marketplace';
+import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S } from './marketplace';
 import { envDefaults, mergeSettings } from './settings';
 
 const config = { minScore: 3, maxFailed: 0 };
@@ -42,6 +42,36 @@ describe('evaluateGate', () => {
     const r = evaluateGate({ ...base, issues: [{ code: 'AGENT_NOT_FOUND', file: 'agents/research-analyst/AGENT.md', message: 'x' }], config });
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/research-analyst/);
+  });
+});
+
+describe('evaluateRetrievalGate（知识检索回归门禁）', () => {
+  /** 检索回归运行：均分 = 通过占比 × 5 */
+  const run = (passed: number, failed: number) => ({ id: 'r1', passed, failed, avgScore: (passed / (passed + failed)) * 5, skillVersion: null });
+
+  it('无用例 → 不设门禁；有用例但尚无运行记录 → 不通过', () => {
+    expect(evaluateRetrievalGate({ latest: null, caseCount: 0 }, config)).toEqual({ ok: true });
+    const r = evaluateRetrievalGate({ latest: null, caseCount: 7 }, config);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/尚无运行记录/);
+  });
+
+  it('用例数与最近一次运行不一致（增删用例后未重跑）→ 不通过', () => {
+    const r = evaluateRetrievalGate({ latest: run(5, 0), caseCount: 7 }, config);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/用例已变更.*5 条.*7 条/);
+  });
+
+  it('失败数 / 均分按与 Skill 评测相同的阈值判定', () => {
+    const failed = evaluateRetrievalGate({ latest: run(6, 1), caseCount: 7 }, config);
+    expect(failed.ok).toBe(false);
+    expect(failed.reason).toMatch(/未通过用例 1 条/);
+    // 放宽失败数上限后，均分不足仍不通过（3/7 通过 ≈ 2.14）
+    const low = evaluateRetrievalGate({ latest: run(3, 4), caseCount: 7 }, { minScore: 3, maxFailed: 4 });
+    expect(low.ok).toBe(false);
+    expect(low.reason).toMatch(/均分 2\.14 低于门禁 3/);
+    expect(evaluateRetrievalGate({ latest: run(7, 0), caseCount: 7 }, config)).toEqual({ ok: true });
+    expect(evaluateRetrievalGate({ latest: run(6, 1), caseCount: 7 }, { minScore: 3, maxFailed: 1 })).toEqual({ ok: true });
   });
 });
 

@@ -124,7 +124,7 @@ export default function NewProjectPage() {
   const gateBlocked = !!gate && !gate.ok;
   const gateBanner = gateBlocked ? (
     <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-      <div className="font-semibold">该项目类型暂不能启动：Skill 评测门禁未通过，请先修复并通过评测</div>
+      <div className="font-semibold">该项目类型暂不能启动：评测门禁未通过，请先修复并通过 Skill 评测或知识检索回归</div>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         {(gate?.reasons ?? []).map((r) => (
           <li key={r}>{r}</li>
@@ -239,7 +239,7 @@ export default function NewProjectPage() {
                             {t.name}
                             {!t.gate.ok ? (
                               <span className="badge ml-2 bg-amber-50 text-amber-700" title={t.gate.reasons.join('\n')}>
-                                Skill 评测门禁未通过
+                                评测门禁未通过
                               </span>
                             ) : null}
                           </div>
@@ -271,7 +271,7 @@ export default function NewProjectPage() {
                             {t.name}
                             {!t.gate.ok ? (
                               <span className="badge ml-2 bg-amber-50 text-amber-700" title={t.gate.reasons.join('\n')}>
-                                Skill 评测门禁未通过
+                                评测门禁未通过
                               </span>
                             ) : null}
                           </div>
@@ -365,7 +365,7 @@ export default function NewProjectPage() {
                 下一步
               </button>
             ) : (
-              <button type="button" className="btn btn-primary" onClick={submit} disabled={submitting || gateBlocked} title={gateBlocked ? 'Skill 评测门禁未通过，暂不能创建' : undefined}>
+              <button type="button" className="btn btn-primary" onClick={submit} disabled={submitting || gateBlocked} title={gateBlocked ? '评测门禁未通过，暂不能创建' : undefined}>
                 {submitting ? '创建中…' : '创建项目'}
               </button>
             )}

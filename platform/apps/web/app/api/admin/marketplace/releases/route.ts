@@ -3,7 +3,7 @@
 import { prisma } from '@digintel/db';
 import { ApiError, handle, json, parseWith, readJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
-import { createDraftRelease, evaluateGate, loadGateConfig, serializeRelease, transitionRelease, type EvalSummaryRow } from '@/lib/marketplace';
+import { createDraftRelease, evaluateGate, evaluateRetrievalGate, loadGateConfig, loadRetrievalGateInput, serializeRelease, transitionRelease, type EvalSummaryRow } from '@/lib/marketplace';
 import { startReleaseJob } from '@/lib/marketplace-jobs';
 import { getRegistry } from '@/lib/registry';
 import { z } from 'zod';
@@ -68,8 +68,12 @@ export const POST = handle(async (req) => {
     if (latest) evalRun = { id: latest.id, passed: latest.passed, failed: latest.failed, avgScore: latest.avgScore, skillVersion: latest.skillVersion };
   }
 
-  const gate = evaluateGate({ kind: input.kind, capabilityId: input.capabilityId, version: meta.version, latestEval: evalRun, issues, config: await loadGateConfig() });
+  const config = await loadGateConfig();
+  const gate = evaluateGate({ kind: input.kind, capabilityId: input.capabilityId, version: meta.version, latestEval: evalRun, issues, config });
   if (!gate.ok) throw new ApiError(422, 'EVAL_GATE_FAILED', gate.reason ?? '发布门禁未通过');
+  // 知识检索回归门禁与能力自身门禁并列：未通过时任何发布都受阻
+  const retrieval = evaluateRetrievalGate(await loadRetrievalGateInput(), config);
+  if (!retrieval.ok) throw new ApiError(422, 'EVAL_GATE_FAILED', retrieval.reason ?? '知识检索回归门禁未通过');
 
   const draft = await createDraftRelease({
     kind: input.kind,

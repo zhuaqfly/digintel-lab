@@ -2,7 +2,7 @@
 import { aggregateRetrieval, evaluateRetrievalCase, type RetrievalCase, type RetrievalCaseResult, type RetrievalEvalSummary, type RetrievalHit } from '@digintel/eval';
 import { searchKnowledge } from './search';
 
-/** 检索回归在 EvalRun 中的 skillId（非真实 Skill：Skill 门禁按 Skill id 查最近评测，天然忽略它） */
+/** 检索回归在 EvalRun 中的 skillId（非真实 Skill：Skill 门禁按 Skill id 查最近评测，天然忽略它；检索门禁见 lib/marketplace 的 evaluateRetrievalGate） */
 export const RETRIEVAL_EVAL_ID = 'retrieval';
 /** EvalRun.model：记录检索方式 */
 export const RETRIEVAL_EVAL_MODEL = 'keyword';

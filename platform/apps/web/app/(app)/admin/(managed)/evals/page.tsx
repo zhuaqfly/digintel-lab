@@ -1,7 +1,7 @@
 'use client';
 
 // 评测回归（工具页，不占菜单）：从能力目录详情抽屉或发布管理进入；运行单个 Skill（SSE 逐例推送）、批量回归、用例结果表、均分趋势与历史；支持 ?skill= 预选
-// 知识检索回归（卡片）：问题 → 期望命中的知识标题，不调用模型、不占门禁，由 /api/eval/retrieval 单独管理
+// 知识检索回归（卡片）：问题 → 期望命中的知识标题，不调用模型；纳入门禁（未通过时阻断全部项目类型启动与能力发布，阈值同 Skill 评测），由 /api/eval/retrieval 单独管理
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { RetrievalCase, RetrievalCaseResult } from '@digintel/eval';
@@ -37,6 +37,13 @@ interface SkillStatus {
 interface RetrievalState {
   cases: RetrievalCase[];
   runs: RetrievalRunRow[];
+}
+/** 知识检索回归门禁：最近运行 / 当前用例数 / 是否过门禁 / 被阻断的 active 项目类型（未通过时为全部） */
+interface RetrievalGateStatus {
+  latest: { passed: number; failed: number; avgScore: number; skillVersion: string | null } | null;
+  caseCount: number;
+  gate: { ok: boolean; reason?: string };
+  blockedTypes: { id: string; name: string }[];
 }
 /** 检索回归表格行：有运行记录时取逐例结果，否则列用例（passed = null 表示尚未运行） */
 interface RetrievalRow {
@@ -81,15 +88,17 @@ export default function EvalsPage() {
   const [progress, setProgress] = useState('');
   const [status, setStatus] = useState<SkillStatus[]>([]);
   const [retrieval, setRetrieval] = useState<RetrievalState | null>(null);
+  const [retrievalGate, setRetrievalGate] = useState<RetrievalGateStatus | null>(null);
   const [retrievalError, setRetrievalError] = useState('');
   const [retrievalRunning, setRetrievalRunning] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [s, r] = await Promise.all([api<{ skills: SkillRow[]; coverage: Coverage; status: SkillStatus[] }>('/api/eval/skills'), api<{ runs: RunRow[] }>('/api/eval/runs')]);
+      const [s, r] = await Promise.all([api<{ skills: SkillRow[]; coverage: Coverage; status: SkillStatus[]; retrievalGate: RetrievalGateStatus }>('/api/eval/skills'), api<{ runs: RunRow[] }>('/api/eval/runs')]);
       setSkills(s.skills);
       setCoverage(s.coverage);
       setStatus(s.status);
+      setRetrievalGate(s.retrievalGate);
       // ?skill= 预选（仅当该 Skill 有用例）；否则保持当前选择或取第一个
       const wanted = new URLSearchParams(window.location.search).get('skill');
       setSkillId((k) => k || (wanted && s.skills.some((x) => x.id === wanted) ? wanted : '') || s.skills[0]?.id || '');
@@ -116,6 +125,18 @@ export default function EvalsPage() {
     void loadRetrieval();
   }, [loadRetrieval]);
 
+  /** 评测或检索回归完成后刷新门禁状态（Skill 门禁列 + 检索门禁徽标）；失败不影响已完成的评测结果 */
+  const refreshGate = useCallback(
+    () =>
+      api<{ status: SkillStatus[]; retrievalGate: RetrievalGateStatus }>('/api/eval/skills')
+        .then((s) => {
+          setStatus(s.status);
+          setRetrievalGate(s.retrievalGate);
+        })
+        .catch(() => undefined),
+    [],
+  );
+
   /** 运行知识检索回归（不调用模型，一次返回全部用例结果） */
   async function runRetrieval() {
     if (retrievalRunning) return;
@@ -124,6 +145,7 @@ export default function EvalsPage() {
     try {
       const { run } = await api<{ run: RetrievalRunRow }>('/api/eval/retrieval', { method: 'POST' });
       setRetrieval((r) => ({ cases: r?.cases ?? [], runs: [run, ...(r?.runs ?? []).filter((x) => x.id !== run.id)] }));
+      void refreshGate();
     } catch (e) {
       setRetrievalError(e instanceof Error ? e.message : '运行失败');
     } finally {
@@ -135,9 +157,7 @@ export default function EvalsPage() {
   async function runOne(id: string, onCase?: (c: CaseRow) => void): Promise<RunRow> {
     const run = await streamEvalRun(id, onCase);
     setRuns((r) => [run, ...r.filter((x) => x.id !== run.id)]);
-    void api<{ status: SkillStatus[] }>('/api/eval/skills')
-      .then((s) => setStatus(s.status))
-      .catch(() => undefined);
+    void refreshGate();
     return run;
   }
 
@@ -201,7 +221,7 @@ export default function EvalsPage() {
       </Link>
       <PageHeader
         title="评测回归"
-        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，项目类型模板也以同一判定阻断新项目（见下表「阻断的项目类型」）；本页用于不发布也回归、批量跑全部 Skill 与排查用例。知识检索回归在下方卡片单独运行，不占门禁。"
+        subtitle="按用例运行 Skill：确定性断言全过且 rubric 加权均分 ≥ 3 为通过；发布管理（能力发布）发版时自动评测并以最近一次结果作为门禁，项目类型模板也以同一判定阻断新项目（见下表「阻断的项目类型」）；本页用于不发布也回归、批量跑全部 Skill 与排查用例。知识检索回归在下方卡片单独运行，与 Skill 评测共用门禁阈值：未通过时阻断全部项目类型启动与能力发布。"
       />
       {coverage ? (
         <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
@@ -289,6 +309,13 @@ export default function EvalsPage() {
             {retrieval ? <span className="ml-2 font-normal text-slate-500">{retrieval.cases.length} 条用例</span> : null}
           </span>
           <span className="flex flex-wrap items-center gap-2 text-slate-500">
+            {retrievalGate ? (
+              retrievalGate.gate.ok ? (
+                <span className="badge bg-emerald-50 text-emerald-700" title={retrievalGate.caseCount ? '最近一次检索回归满足门禁阈值' : '尚无检索回归用例，不设门禁'}>{retrievalGate.caseCount ? '门禁通过' : '无用例 · 不设门禁'}</span>
+              ) : (
+                <span className="badge bg-red-50 text-red-700" title={retrievalGate.gate.reason}>门禁未通过</span>
+              )
+            ) : null}
             {latestRetrieval ? (
               <span className={latestRetrieval.failed ? 'text-red-700' : 'text-emerald-700'}>
                 最近 {latestRetrieval.passed}/{latestRetrieval.passed + latestRetrieval.failed} 通过 · {new Date(latestRetrieval.createdAt).toLocaleString('zh-CN')}
@@ -311,7 +338,12 @@ export default function EvalsPage() {
             </button>
           </span>
         </div>
-        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数后在此回归。不调用模型。</p>
+        <p className="px-2 text-xs text-slate-500">问题 → 期望在检索结果（topK 内）中命中的知识标题（capabilities/evals/retrieval/*.yaml）；按已保存的检索配置在全局范围检索，调整同义词 / 条目类型权重 / 检索条数后在此回归。不调用模型。纳入门禁：与 Skill 评测共用阈值，且用例增删后须重新运行。</p>
+        {retrievalGate && !retrievalGate.gate.ok ? (
+          <p className="mt-1 px-2 text-xs text-red-700">
+            {retrievalGate.gate.reason}。能力发布已被阻断{retrievalGate.blockedTypes.length ? `，${retrievalGate.blockedTypes.map((t) => t.name).join('、')}（${retrievalGate.blockedTypes.length} 个项目类型）暂不能启动项目` : ''}，请修复后重新运行检索回归。
+          </p>
+        ) : null}
         {retrievalError ? <p className="mt-1 px-2 text-xs text-red-700">{retrievalError}</p> : null}
         {retrievalRows.length ? (
           <div className="overflow-x-auto">

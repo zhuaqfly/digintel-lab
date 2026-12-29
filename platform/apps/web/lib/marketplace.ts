@@ -1,8 +1,10 @@
-// 能力市场：发布门禁（评测结果）、发布状态机（draft → gray → active → rolled_back / retired）、灰度分桶
+// 能力市场：发布门禁（评测结果 + 知识检索回归）、发布状态机（draft → gray → active → rolled_back / retired）、灰度分桶
 import { prisma } from '@digintel/db';
+import { loadRetrievalCases } from '@digintel/eval';
 import { ApiError, toJson } from '@/lib/api';
 import { scanCapabilityRefs } from '@/lib/capability-catalog';
-import { loadEvalCaseCounts } from '@/lib/eval-cases';
+import { loadEvalCaseCounts, retrievalCasesDir } from '@/lib/eval-cases';
+import { RETRIEVAL_EVAL_ID } from '@/lib/kb/retrieval-eval';
 import { getRegistry } from '@/lib/registry';
 import { getSettings } from '@/lib/settings';
 
@@ -71,6 +73,37 @@ export function evaluateGate(input: GateInput): GateResult {
   if (evalRun.failed > config.maxFailed) return { ok: false, reason: `评测未通过用例 ${evalRun.failed} 条（门禁要求 ≤ ${config.maxFailed}）` };
   if (evalRun.avgScore < config.minScore) return { ok: false, reason: `评测均分 ${evalRun.avgScore.toFixed(2)} 低于门禁 ${config.minScore}` };
   return { ok: true };
+}
+
+export interface RetrievalGateInput {
+  /** 最近一次知识检索回归运行（EvalRun.skillId = retrieval） */
+  latest: EvalSummaryRow | null;
+  /** 当前检索回归用例数；0 = 尚无用例，不设门禁 */
+  caseCount: number;
+}
+
+/**
+ * 知识检索回归门禁（与 Skill 评测共用阈值）：无用例放行；否则须有运行记录、用例数与最近一次运行一致（增删用例后须重跑）、
+ * 失败数 ≤ maxFailed、均分 ≥ minScore。未通过时阻断全部项目类型启动与所有能力发布。
+ */
+export function evaluateRetrievalGate(input: RetrievalGateInput, config: GateConfig): GateResult {
+  if (input.caseCount === 0) return { ok: true };
+  const run = input.latest;
+  if (!run) return { ok: false, reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归' };
+  const runTotal = run.passed + run.failed;
+  if (runTotal !== input.caseCount) return { ok: false, reason: `知识检索回归用例已变更（最近一次运行 ${runTotal} 条，当前 ${input.caseCount} 条），请重新运行检索回归` };
+  if (run.failed > config.maxFailed) return { ok: false, reason: `知识检索回归未通过用例 ${run.failed} 条（门禁要求 ≤ ${config.maxFailed}）` };
+  if (run.avgScore < config.minScore) return { ok: false, reason: `知识检索回归均分 ${run.avgScore.toFixed(2)} 低于门禁 ${config.minScore}` };
+  return { ok: true };
+}
+
+/** 检索门禁输入：最近一次检索回归运行 + 当前用例数 */
+export async function loadRetrievalGateInput(): Promise<RetrievalGateInput> {
+  const [latest, cases] = await Promise.all([
+    prisma.evalRun.findFirst({ where: { skillId: RETRIEVAL_EVAL_ID }, orderBy: { createdAt: 'desc' }, select: { id: true, passed: true, failed: true, avgScore: true, skillVersion: true } }),
+    loadRetrievalCases(retrievalCasesDir()),
+  ]);
+  return { latest, caseCount: cases.length };
 }
 
 // ── 状态机 ───────────────────────────────────────────────────────────────────

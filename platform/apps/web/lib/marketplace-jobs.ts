@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { ApiError } from '@/lib/api';
 import { loadEvalCaseCounts } from '@/lib/eval-cases';
 import { runSkillEval, saveEvalRun } from '@/lib/evals';
-import { createDraftRelease, evaluateGate, loadGateConfig, transitionRelease, type EvalSummaryRow, type ReleaseKind } from '@/lib/marketplace';
+import { createDraftRelease, evaluateGate, evaluateRetrievalGate, loadGateConfig, loadRetrievalGateInput, transitionRelease, type EvalSummaryRow, type ReleaseKind } from '@/lib/marketplace';
 
 export type ReleaseJobStatus = 'running' | 'done' | 'failed';
 /** eval：评测目录版本（skill）；gate：发布门禁；release：创建发布记录并流转 */
@@ -192,10 +192,14 @@ export function createReleaseJobStore(execute: JobExecutor, maxFinished = 50, pe
   return { start, list, runningOf, clearFinished };
 }
 
-/** 任务执行：skill 先评测目录版本（逐例回写进度）并落库，再过门禁、创建发布并流转；agent 直接过门禁 */
+/** 任务执行：先过知识检索回归门禁（未通过时不必花费评测调用）；skill 再评测目录版本（逐例回写进度）并落库，过能力门禁后创建发布并流转；agent 直接过能力门禁 */
 export const executeReleaseJob: JobExecutor = async (job, input, update) => {
   const meta = input.kind === 'skill' ? input.catalog.skills.get(input.capabilityId) : input.catalog.agents.get(input.capabilityId);
   if (!meta) throw new ApiError(404, 'CAPABILITY_NOT_FOUND', `${input.kind === 'skill' ? 'Skill' : 'Agent'} 不存在：${input.capabilityId}`);
+
+  const config = await loadGateConfig();
+  const retrieval = evaluateRetrievalGate(await loadRetrievalGateInput(), config);
+  if (!retrieval.ok) throw new ApiError(422, 'EVAL_GATE_FAILED', retrieval.reason ?? '知识检索回归门禁未通过');
 
   let evalRun: EvalSummaryRow | null = null;
   if (input.kind === 'skill') {
@@ -219,7 +223,7 @@ export const executeReleaseJob: JobExecutor = async (job, input, update) => {
   }
 
   update({ phase: 'gate' });
-  const gate = evaluateGate({ kind: input.kind, capabilityId: input.capabilityId, version: meta.version, latestEval: evalRun, issues: input.issues, config: await loadGateConfig() });
+  const gate = evaluateGate({ kind: input.kind, capabilityId: input.capabilityId, version: meta.version, latestEval: evalRun, issues: input.issues, config });
   if (!gate.ok) throw new ApiError(422, 'EVAL_GATE_FAILED', gate.reason ?? '发布门禁未通过');
 
   update({ phase: 'release' });

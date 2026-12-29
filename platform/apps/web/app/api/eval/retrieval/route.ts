@@ -1,4 +1,4 @@
-// 知识检索回归（仅管理员）：GET 用例 + 历史运行；POST 按当前检索配置运行全部用例并落 EvalRun（skillId = retrieval，不参与 Skill 门禁）
+// 知识检索回归（仅管理员）：GET 用例 + 历史运行；POST 按当前检索配置运行全部用例并落 EvalRun（skillId = retrieval，不参与 Skill 门禁，但作为独立门禁阻断项目类型启动与能力发布）
 import { loadRetrievalCases } from '@digintel/eval';
 import { prisma } from '@digintel/db';
 import { ApiError, handle, json } from '@/lib/api';
