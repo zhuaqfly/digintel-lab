@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@digintel/db', () => ({ prisma: {}, Prisma: {} }));
 
 import { ApiError } from '@/lib/api';
-import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, nextReleaseStatus, RELEASE_STATUS as S, retrievalConfigFingerprint, retrievalCorpusFingerprint } from './marketplace';
+import { DEFAULT_GRAY_PERCENT, evaluateGate, evaluateRetrievalGate, hashString, inGray, isRetrievalRunStale, nextReleaseStatus, RELEASE_STATUS as S, retrievalConfigFingerprint, retrievalCorpusFingerprint } from './marketplace';
 import { RETRIEVAL_CONFIG_PREFIX, retrievalHitIds, retrievalRunStamp } from '@/lib/kb/retrieval-eval';
 import { envDefaults, mergeSettings } from './settings';
 
@@ -82,6 +82,20 @@ describe('evaluateRetrievalGate（知识检索回归门禁）', () => {
     const legacy = evaluateRetrievalGate(input(run(7, 0, RETRIEVAL_CONFIG_PREFIX + FP)), config);
     expect(legacy.ok).toBe(false);
     expect(legacy.reason).toMatch(/命中的知识条目/);
+  });
+
+  it('isRetrievalRunStale：无运行 / 用例数 / 配置 / 命中条目指纹不一致才算过期；质量不达标（失败数 / 均分）不算，无用例不算', () => {
+    expect(isRetrievalRunStale(input(null, 0))).toBe(false);
+    expect(isRetrievalRunStale(input(null))).toBe(true);
+    expect(isRetrievalRunStale(input(run(5, 0)))).toBe(true);
+    expect(isRetrievalRunStale(input(run(7, 0, retrievalRunStamp('00000000', KB))))).toBe(true);
+    expect(isRetrievalRunStale(input(run(7, 0, retrievalRunStamp(FP, '00000000'))))).toBe(true);
+    // 内容未变但失败数超限 / 均分不足：门禁不通过，但重跑结果相同，启动不重复运行
+    expect(isRetrievalRunStale(input(run(5, 2)))).toBe(false);
+    expect(evaluateRetrievalGate(input(run(5, 2)), config).ok).toBe(false);
+    expect(isRetrievalRunStale(input(run(7, 0)))).toBe(false);
+    // 过期原因均提示服务下次启动会自动重跑
+    expect(evaluateRetrievalGate(input(run(5, 0)), config).reason).toMatch(/服务下次启动时也会自动重跑/);
   });
 
   it('失败数 / 均分按与 Skill 评测相同的阈值判定', () => {

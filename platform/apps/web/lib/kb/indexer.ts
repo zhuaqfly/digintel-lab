@@ -286,29 +286,38 @@ export async function reindexKnowledgeItem(item: { id: string; source: string })
 
 let globalIndexed: Promise<void> | null = null;
 
-/** 全局知识变更后自动重跑检索回归（动态加载评测模块，避免索引器静态依赖评测 / 模型代码）；失败只告警，门禁保持阻断 */
-async function rerunRetrievalEvalQuietly(): Promise<void> {
+/** 全局检索范围（projectId 为空）内全部条目的 [id, 内容哈希] 快照：索引前后不一致即知识有新增 / 修改 / 删除（含清理掉的孤儿） */
+async function globalKnowledgeSnapshot(): Promise<string> {
+  const rows = await prisma.knowledgeItem.findMany({ where: { projectId: null }, select: { id: true, contentHash: true }, orderBy: { id: 'asc' } });
+  return JSON.stringify(rows);
+}
+
+/** 全局知识变更后自动重跑检索回归（动态加载评测模块，避免索引器静态依赖评测 / 模型代码）；无变化时跳过；失败只告警，门禁保持阻断 */
+async function rerunRetrievalEvalQuietly(knowledgeChanged: boolean): Promise<void> {
   try {
-    const r = await (await import('@/lib/evals')).rerunRetrievalEval();
+    const r = await (await import('@/lib/evals')).rerunRetrievalEval({ knowledgeChanged });
     if (r.status === 'done') console.log(`[kb] 检索回归自动重跑：passed=${r.run.passed} failed=${r.run.failed}`);
+    else if (r.status === 'unchanged') console.log('[kb] 全局知识与检索配置无变化，跳过检索回归重跑');
     else if (r.status === 'error') console.warn('[kb] 检索回归自动重跑失败（门禁保持阻断，请在评测页手动运行）：', r.error);
   } catch (e) {
     console.warn('[kb] 检索回归自动重跑失败（门禁保持阻断，请在评测页手动运行）：', e instanceof Error ? e.message : e);
   }
 }
 
-/** 进程内执行一次全局索引（方法论 + 知识库文件）并清理孤儿条目，随后自动重跑检索回归；失败只告警，不阻断启动 */
+/** 进程内执行一次全局索引（方法论 + 知识库文件）并清理孤儿条目，知识内容有变化时自动重跑检索回归；失败只告警，不阻断启动 */
 export function ensureGlobalKnowledgeIndexed(catalog: ContentCatalog, registry: Registry): Promise<void> {
   globalIndexed ??= (async () => {
     const t0 = Date.now();
+    const before = await globalKnowledgeSnapshot();
     const skills = await indexMethodology(catalog, registry);
     const files = await indexKnowledgeFiles();
     // 索引后清理孤儿条目（Skill / 知识库文件已移除、资料已删除），避免过期内容继续参与全局检索
     const pruned = await pruneStaleKnowledgeItems(catalog);
-    console.log(`[kb] 全局知识索引完成：skills=${skills} files=${files} (${Date.now() - t0}ms)`);
+    const changed = before !== (await globalKnowledgeSnapshot());
+    console.log(`[kb] 全局知识索引完成：skills=${skills} files=${files} (${Date.now() - t0}ms)${changed ? '' : '，内容无变化'}`);
     if (pruned.global + pruned.documents > 0) console.log(`[kb] 清理过期知识条目：global=${pruned.global} documents=${pruned.documents}`);
-    // 新部署可能新增 / 修改 / 删除了知识条目：自动重跑检索回归，使门禁按最新内容判定，无需手动运行
-    await rerunRetrievalEvalQuietly();
+    // 新部署可能新增 / 修改 / 删除了知识条目：自动重跑检索回归，使门禁按最新内容判定；无变化时跳过（用例 / 配置变更导致的过期仍会重跑）
+    await rerunRetrievalEvalQuietly(changed);
   })().catch((e) => {
     globalIndexed = null;
     console.warn('[kb] 全局知识索引失败（已跳过，不阻断启动）：', e instanceof Error ? e.message : e);

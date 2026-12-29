@@ -107,21 +107,40 @@ export function retrievalCorpusFingerprint(items: CorpusFingerprintItem[]): stri
   return hashString(JSON.stringify(sorted.map((i) => [i.id, i.title, i.contentHash]))).toString(16).padStart(8, '0');
 }
 
+/** 运行后自动重跑的提示：知识 / 用例 / 检索配置变更导致的阻断，除手动运行外服务下次启动（全局索引后）也会自动重跑 */
+const RERUN_HINT = '请重新运行检索回归（服务下次启动时也会自动重跑）';
+
 /**
- * 知识检索回归门禁（与 Skill 评测共用阈值）：无用例放行；否则须有运行记录、用例数与最近一次运行一致（增删用例后须重跑）、
- * 运行时的检索配置指纹与当前一致（修改检索条数 / 同义词 / 类型权重后须重跑）、运行时命中条目的内容指纹与当前一致（命中的知识条目被修改 / 删除后须重跑）、
- * 失败数 ≤ maxFailed、均分 ≥ minScore。未通过时阻断全部项目类型启动与所有能力发布。
+ * 最近一次检索回归已过期的原因（有效时返回 null）：无运行记录、用例数与最近一次运行不一致（增删用例后须重跑）、
+ * 运行时检索配置指纹与当前不一致（修改检索条数 / 同义词 / 类型权重后须重跑）、运行时命中条目的内容指纹与当前不一致（命中的知识条目被修改 / 删除后须重跑）。
+ * 启动索引后的自动重跑据此判断是否仍需运行；质量判定（失败数 / 均分）不算过期——内容未变时重跑结果相同。
+ */
+export function retrievalStaleReason(input: RetrievalGateInput): string | null {
+  const run = input.latest;
+  if (!run) return '知识检索回归尚无运行记录，请先在评测页运行检索回归（服务启动时也会自动运行）';
+  const runTotal = run.passed + run.failed;
+  if (runTotal !== input.caseCount) return `知识检索回归用例已变更（最近一次运行 ${runTotal} 条，当前 ${input.caseCount} 条），${RERUN_HINT}`;
+  // 运行戳形如 cfg:<检索配置指纹>|kb:<命中条目内容指纹>；缺少 kb 段的旧运行无法证明命中条目未变更，按已变更处理
+  const [cfgPart, kbPart] = (run.skillVersion ?? '').split(RETRIEVAL_STAMP_SEPARATOR);
+  if (cfgPart !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return `知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重）与当前不一致，${RERUN_HINT}`;
+  if (kbPart !== RETRIEVAL_CORPUS_PREFIX + input.corpusFingerprint) return `知识检索回归命中的知识条目在运行后已被修改或删除（或旧运行缺少内容指纹记录），${RERUN_HINT}`;
+  return null;
+}
+
+/** 最近一次检索回归是否已过期（见 retrievalStaleReason）；无用例视为未过期 */
+export function isRetrievalRunStale(input: RetrievalGateInput): boolean {
+  return input.caseCount > 0 && retrievalStaleReason(input) !== null;
+}
+
+/**
+ * 知识检索回归门禁（与 Skill 评测共用阈值）：无用例放行；否则最近一次运行须未过期（见 retrievalStaleReason），
+ * 且失败数 ≤ maxFailed、均分 ≥ minScore。未通过时阻断全部项目类型启动与所有能力发布。
  */
 export function evaluateRetrievalGate(input: RetrievalGateInput, config: GateConfig): GateResult {
   if (input.caseCount === 0) return { ok: true };
-  const run = input.latest;
-  if (!run) return { ok: false, reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归' };
-  const runTotal = run.passed + run.failed;
-  if (runTotal !== input.caseCount) return { ok: false, reason: `知识检索回归用例已变更（最近一次运行 ${runTotal} 条，当前 ${input.caseCount} 条），请重新运行检索回归` };
-  // 运行戳形如 cfg:<检索配置指纹>|kb:<命中条目内容指纹>；缺少 kb 段的旧运行无法证明命中条目未变更，按已变更处理
-  const [cfgPart, kbPart] = (run.skillVersion ?? '').split(RETRIEVAL_STAMP_SEPARATOR);
-  if (cfgPart !== RETRIEVAL_CONFIG_PREFIX + input.fingerprint) return { ok: false, reason: '知识检索回归的检索配置（检索条数 / 同义词 / 条目类型权重）与当前不一致，请重新运行检索回归' };
-  if (kbPart !== RETRIEVAL_CORPUS_PREFIX + input.corpusFingerprint) return { ok: false, reason: '知识检索回归命中的知识条目在运行后已被修改或删除（或旧运行缺少内容指纹记录），请重新运行检索回归' };
+  const stale = retrievalStaleReason(input);
+  if (stale) return { ok: false, reason: stale };
+  const run = input.latest!;
   if (run.failed > config.maxFailed) return { ok: false, reason: `知识检索回归未通过用例 ${run.failed} 条（门禁要求 ≤ ${config.maxFailed}）` };
   if (run.avgScore < config.minScore) return { ok: false, reason: `知识检索回归均分 ${run.avgScore.toFixed(2)} 低于门禁 ${config.minScore}` };
   return { ok: true };

@@ -76,7 +76,7 @@ describe('evaluateProjectTypeGate（知识检索回归门禁并入项目类型�
     const blocked = await evaluateProjectTypeGate(registry, type, { ...base, retrieval: { latest: null, caseCount: 7, fingerprint: '1a2b3c4d', corpusFingerprint: '9f8e7d6c' } });
     expect(blocked.ok).toBe(false);
     const last = blocked.failures[blocked.failures.length - 1];
-    expect(last).toEqual({ skillId: null, hint: 'retrieval', reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归' });
+    expect(last).toEqual({ skillId: null, hint: 'retrieval', reason: '知识检索回归尚无运行记录，请先在评测页运行检索回归（服务启动时也会自动运行）' });
     expect(blocked.reasons[blocked.reasons.length - 1]).toBe(last.reason);
     const noop = await evaluateProjectTypeGate(registry, type, { ...base, retrieval: { latest: null, caseCount: 0, fingerprint: '1a2b3c4d', corpusFingerprint: '9f8e7d6c' } });
     expect(noop.failures.some((f) => f.hint === 'retrieval')).toBe(false);

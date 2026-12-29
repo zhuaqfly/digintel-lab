@@ -10,7 +10,7 @@ import { getSettings, llmConfigFrom } from '@/lib/settings';
 import { getRegistry } from '@/lib/registry';
 import { evalCasesDir, loadEvalCaseCounts, retrievalCasesDir } from '@/lib/eval-cases';
 import { RETRIEVAL_EVAL_ID, RETRIEVAL_EVAL_MODEL, retrievalHitIds, retrievalRunStamp, runRetrievalEval, serializeRetrievalRun, type RetrievalRunRow } from '@/lib/kb/retrieval-eval';
-import { loadRetrievalFingerprints } from '@/lib/marketplace';
+import { isRetrievalRunStale, loadRetrievalFingerprints, loadRetrievalGateInput } from '@/lib/marketplace';
 
 export { evalCasesDir, isTransientLlmError };
 
@@ -150,14 +150,19 @@ export async function runAndSaveRetrievalEval(cases: RetrievalCase[], signal?: A
   return serializeRetrievalRun(await saveRetrievalEvalRun(summary, retrievalRunStamp(fingerprint, corpusFingerprint)));
 }
 
-/** 自动重跑结果：skipped = 尚无检索回归用例；done = 已生成运行记录；error = 运行或落库失败（门禁保持阻断，需管理员在评测页手动重跑） */
-export type RetrievalRerunResult = { status: 'skipped' } | { status: 'done'; run: RetrievalRunRow } | { status: 'error'; error: string };
+/** 自动重跑结果：skipped = 尚无检索回归用例；unchanged = 启动索引时知识与用例 / 配置均无变化，最近一次运行仍有效；done = 已生成运行记录；error = 运行或落库失败（门禁保持阻断，需管理员在评测页手动重跑） */
+export type RetrievalRerunResult = { status: 'skipped' } | { status: 'unchanged' } | { status: 'done'; run: RetrievalRunRow } | { status: 'error'; error: string };
 
-/** 全局知识（重新）索引 / 清理失效条目后自动重跑检索回归，使门禁按最新内容判定而无需手动运行；不抛出（索引已完成，失败只返回原因） */
-export async function rerunRetrievalEval(): Promise<RetrievalRerunResult> {
+/**
+ * 全局知识（重新）索引 / 清理失效条目后自动重跑检索回归，使门禁按最新内容判定而无需手动运行；不抛出（索引已完成，失败只返回原因）。
+ * knowledgeChanged = false（启动索引前后全局条目无新增 / 修改 / 删除）且最近一次运行未过期（用例数 / 检索配置 / 命中条目指纹一致，见 isRetrievalRunStale）时跳过，避免每次启动都新增运行记录；
+ * 质量不达标（失败数 / 均分）不算过期——内容未变时重跑结果相同。
+ */
+export async function rerunRetrievalEval(opts: { knowledgeChanged?: boolean } = {}): Promise<RetrievalRerunResult> {
   try {
     const cases = await loadRetrievalCases(retrievalCasesDir());
     if (!cases.length) return { status: 'skipped' };
+    if (opts.knowledgeChanged === false && !isRetrievalRunStale(await loadRetrievalGateInput())) return { status: 'unchanged' };
     return { status: 'done', run: await runAndSaveRetrievalEval(cases) };
   } catch (e) {
     return { status: 'error', error: e instanceof Error ? e.message : String(e) };
