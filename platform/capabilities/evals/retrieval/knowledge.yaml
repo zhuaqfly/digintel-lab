@@ -1,25 +1,89 @@
 # 知识检索回归用例：问题 → 期望 / 不得出现在检索结果（topK 内）中的知识标题
 # 在 /admin/evals「知识检索回归」运行；调整同义词 / 条目类型权重 / topK 后用它验证排序没有退化
 # expect_titles：任一命中的标题包含该子串（不区分大小写）即满足，全部满足且 exclude_titles 均未出现才通过
+# 用例设计：覆盖每类知识（方法论 / 案例 / 基准 / 行业）中有代表性的条目；同义说法（口语化提问）也能命中；
+# 易混条目用 exclude_titles 防止串台（如 制造业 vs 零售业、方法论 vs 同名基准）；多期望用例验证多个相关条目同时进入结果
 cases:
+  # ── 方法论（能力目录 Skill）──
   - name: 数据治理方法论检索
     query: 怎么搭建数据治理组织
     expect_titles: [数据治理体系建设]
-  - name: 零售数据治理案例检索
-    query: 零售集团的数据治理体系是怎么建设的
-    expect_titles: [零售集团数据治理体系建设案例]
-  - name: AI 视觉质检案例检索
-    query: 制造企业AI视觉质检落地
-    expect_titles: [视觉质检]
-  - name: DCMM 行业基准检索
-    query: DCMM行业基准是多少
-    expect_titles: ["（DCMM）行业基准"]
-  - name: AI 应用成熟度基准检索
-    query: 企业AI应用成熟度分几级
-    expect_titles: [AI 应用成熟度行业基准]
-  - name: 行业画像检索
-    query: 制造业数字化转型的特点
-    expect_titles: [制造业数字化画像]
   - name: POC 设计方法论检索
     query: POC方案怎么设计
     expect_titles: [POC方案设计与验证]
+  - name: 差距分析方法论检索
+    query: 现状与目标之间的差距怎么分析
+    expect_titles: [差距分析]
+  - name: 成熟度评估方法论检索
+    query: 数字化成熟度评估分几级、怎么做
+    expect_titles: [成熟度评估]
+    exclude_titles: ["（DCMM）行业基准"]
+  - name: DCMM 评估方法论检索
+    query: DCMM 贯标评估的流程和评分卡
+    expect_titles: [DCMM 数据管理能力成熟度评估]
+  - name: 战略屋方法论检索
+    query: 战略屋怎么画、怎么对齐转型战略
+    expect_titles: [转型战略对齐与战略屋]
+  - name: 项目立项方法论检索
+    query: 转型项目立项书和项目章程怎么写
+    expect_titles: [转型项目立项与章程]
+  - name: 高层访谈提纲方法论检索
+    query: 高管访谈提纲怎么设计
+    expect_titles: [高层访谈提纲设计]
+  - name: 路线图方法论检索
+    query: 三年数字化转型路线图怎么排
+    expect_titles: [实施路线图规划]
+  - name: 应用组合方法论检索
+    query: 应用系统整合和技术债怎么梳理
+    expect_titles: [应用组合优化]
+  - name: 数据资产盘点方法论检索
+    query: 数据资产怎么盘点
+    expect_titles: [数据资产盘点]
+  - name: 流程重组方法论检索
+    query: BPR 业务流程重组怎么做
+    expect_titles: [业务流程重组与优化设计]
+  - name: 规模化推广方法论检索
+    query: 试点成功之后怎么规模化推广
+    expect_titles: [规模化推广]
+  - name: AI 场景优先级方法论检索
+    query: AI 场景优先级怎么排序
+    expect_titles: [场景优先级排序]
+  - name: 价值度量方法论检索
+    query: 数字化转型的价值怎么度量
+    expect_titles: [价值度量体系]
+  - name: 架构蓝图方法论检索
+    query: 企业架构蓝图包含哪些架构视图
+    expect_titles: [企业架构蓝图设计]
+  - name: 技术架构方法论检索
+    query: 技术架构设计要输出哪些内容
+    expect_titles: [技术架构设计]
+  # ── 案例 ──
+  - name: 零售数据治理案例检索
+    query: 零售集团的数据治理体系是怎么建设的
+    expect_titles: [零售集团数据治理体系建设案例]
+    exclude_titles: [制造业数字化画像, 制造企业 AI 视觉质检落地案例]
+  - name: AI 视觉质检案例检索
+    query: 制造企业AI视觉质检落地
+    expect_titles: [视觉质检]
+    exclude_titles: [零售集团数据治理体系建设案例]
+  # ── 基准 ──
+  - name: DCMM 行业基准检索
+    query: DCMM行业基准是多少
+    expect_titles: ["（DCMM）行业基准"]
+    exclude_titles: [零售集团数据治理体系建设案例]
+  - name: AI 应用成熟度基准检索
+    query: 企业AI应用成熟度分几级
+    expect_titles: [AI 应用成熟度行业基准]
+  # ── 行业 ──
+  - name: 制造业画像检索
+    query: 制造业 MES 和供应链管理的数字化特点
+    expect_titles: [制造业数字化画像]
+    exclude_titles: [零售业数字化画像]
+  - name: 零售业画像检索
+    query: 零售业全渠道和会员运营有什么特点
+    expect_titles: [零售业数字化画像]
+    exclude_titles: [制造业数字化画像]
+  # ── 多期望：相关条目同时进入结果 ──
+  - name: 数据治理与数据资产组合检索
+    query: 数据治理体系建设和数据资产盘点怎么衔接
+    expect_titles: [数据治理体系建设, 数据资产盘点]
