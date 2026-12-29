@@ -38,6 +38,11 @@ interface ReindexResponse {
   parseStatus: string | null;
   parseError: string | null;
 }
+/** POST /api/admin/knowledge/prune：清理失效条目的统计 */
+interface PruneResponse {
+  global: number;
+  documents: number;
+}
 interface DetailChunk {
   id: string;
   seq: number;
@@ -62,6 +67,7 @@ export default function KnowledgePage() {
   const [data, setData] = useState<ListResponse | null>(null);
   const [error, setError] = useState('');
   const [rebuilding, setRebuilding] = useState<string | null>(null);
+  const [pruning, setPruning] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [tick, setTick] = useState(0);
   /** 当前展开详情的条目：data 为 null 且 error 为空表示加载中 */
@@ -101,6 +107,23 @@ export default function KnowledgePage() {
     }
   }
 
+  /** 立即清理失效条目：来源已不在能力目录 / 知识库文件、或对应资料已删除的条目；完成后刷新列表 */
+  async function pruneStale() {
+    if (pruning) return;
+    setPruning(true);
+    setMessage(null);
+    try {
+      const r = await api<PruneResponse>('/api/admin/knowledge/prune', { method: 'POST' });
+      const n = r.global + r.documents;
+      setMessage(n === 0 ? { kind: 'ok', text: '没有需要清理的失效条目' } : { kind: 'ok', text: `已清理 ${n} 个失效条目（全局 ${r.global} / 项目资料 ${r.documents}）` });
+      setTick((t) => t + 1);
+    } catch (e) {
+      setMessage({ kind: 'err', text: e instanceof Error ? e.message : '清理失败' });
+    } finally {
+      setPruning(false);
+    }
+  }
+
   /** 展开 / 收起条目详情：正文长度、哈希与分块列表 */
   async function toggleDetail(it: ItemRow) {
     if (detail?.id === it.id) {
@@ -122,7 +145,7 @@ export default function KnowledgePage() {
 
   return (
     <div>
-      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档），按已保存的检索配置参与关键词检索；点击标题预览正文与分块，单条重建按来源重新解析并强制重建分块；来源已失效的条目在服务启动时自动清理。" />
+      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档），按已保存的检索配置参与关键词检索；点击标题预览正文与分块，单条重建按来源重新解析并强制重建分块；失效条目（来源已移除 / 资料已删除）在服务启动时自动清理，也可随时手动清理。" />
       <div className="toolbar mt-4">
         <input
           className="input w-64"
@@ -155,6 +178,9 @@ export default function KnowledgePage() {
         <button type="button" className="btn btn-ghost" onClick={() => setTick((t) => t + 1)}>
           <RefreshCw size={14} />
           刷新
+        </button>
+        <button type="button" className="btn btn-ghost" disabled={pruning} title="删除来源已失效（Skill / 知识库文件已移除、资料已删除）的知识条目，分块随之删除" onClick={() => void pruneStale()}>
+          {pruning ? '清理中…' : '清理失效条目'}
         </button>
       </div>
 

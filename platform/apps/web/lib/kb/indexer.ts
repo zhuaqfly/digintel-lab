@@ -246,6 +246,11 @@ export async function pruneOrphanKnowledgeItems(currentSources: string[]): Promi
   return { global: staleGlobals.length, documents: staleDocs.length };
 }
 
+/** 按当前能力目录与知识库文件清理孤儿条目（启动索引与管理员手动清理共用） */
+export async function pruneStaleKnowledgeItems(catalog: ContentCatalog): Promise<{ global: number; documents: number }> {
+  return pruneOrphanKnowledgeItems(globalKnowledgeSources(catalog, await listKnowledgeFiles()));
+}
+
 export interface ReindexResult {
   /** 重建后的条目（资料解析失败时为原条目） */
   item: KnowledgeItem;
@@ -288,7 +293,7 @@ export function ensureGlobalKnowledgeIndexed(catalog: ContentCatalog, registry: 
     const skills = await indexMethodology(catalog, registry);
     const files = await indexKnowledgeFiles();
     // 索引后清理孤儿条目（Skill / 知识库文件已移除、资料已删除），避免过期内容继续参与全局检索
-    const pruned = await pruneOrphanKnowledgeItems(globalKnowledgeSources(catalog, await listKnowledgeFiles()));
+    const pruned = await pruneStaleKnowledgeItems(catalog);
     console.log(`[kb] 全局知识索引完成：skills=${skills} files=${files} (${Date.now() - t0}ms)`);
     if (pruned.global + pruned.documents > 0) console.log(`[kb] 清理过期知识条目：global=${pruned.global} documents=${pruned.documents}`);
   })().catch((e) => {
