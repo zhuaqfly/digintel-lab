@@ -12,7 +12,7 @@ export function uploadsRoot(): string {
   return process.env.DIGINTEL_UPLOAD_DIR ?? path.resolve(process.cwd(), '../../var/uploads');
 }
 
-const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 /** 保存 multipart 表单中的 files 到项目目录，落库并解析入索引（内部资料与客户门户共用）；userId = 上传人（向量化用量记到该用户） */
 export async function saveUploadedFiles(form: FormData, projectId: string, userId?: string): Promise<Document[]> {

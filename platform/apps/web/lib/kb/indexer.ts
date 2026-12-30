@@ -1,17 +1,17 @@
-// 知识索引：项目资料（document）/ 方法论（skill）/ 知识库样例（file）/ 手动条目（manual）→ KnowledgeItem + KnowledgeChunk；支持按条目重建
+// 知识索引：项目资料（document）/ 方法论（skill）/ 知识库样例（file）/ 手动条目（manual，可直接粘贴正文或上传文件解析）→ KnowledgeItem + KnowledgeChunk；支持按条目重建
 import { createHash, randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { prisma, type Document, type KnowledgeItem } from '@digintel/db';
 import type { ContentCatalog, Registry, SkillMeta } from '@digintel/core';
-import { ApiError } from '../api';
+import { ApiError, parseWith, readJson } from '../api';
 import { chunkText } from './chunk';
 import { extractText } from './parse';
 import { redactText } from './redact';
 import { capabilitiesDir, getRegistry } from '../registry';
 import { getSettings } from '../settings';
-import { uploadsRoot } from '../uploads';
+import { MAX_UPLOAD_BYTES, uploadsRoot } from '../uploads';
 import { backfillChunkEmbeddings, embedItemChunks } from './vectors';
 
 export type KnowledgeKind = 'methodology' | 'case' | 'benchmark' | 'industry' | 'document';
@@ -305,19 +305,79 @@ export async function reindexKnowledgeItem(item: { id: string; source: string })
   throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', `无法识别的知识来源：${item.source}`);
 }
 
-/** 手动条目的新建 / 编辑入参（接口校验）：类型不含项目资料，项目资料只能来自上传文档 */
+/** 手动条目的新建 / 编辑入参（接口校验）：类型不含项目资料，项目资料只能来自上传文档；projectId 有值 = 项目私有（仅该项目检索命中），空 = 全局共享 */
 export const ManualItemSchema = z.object({
   title: z.string().trim().min(1).max(200),
   kind: z.enum(MANUAL_KINDS),
   content: z.string().trim().min(1).max(200_000),
   domainId: z.string().trim().max(100).nullable().optional(),
+  projectId: z.string().trim().max(100).nullable().optional(),
   tags: z.array(z.string().trim().min(1).max(50)).max(20).default([]),
 });
 export type ManualItemInput = z.infer<typeof ManualItemSchema>;
 
+/** 手动条目可上传的文件类型（服务端抽取文本为正文） */
+export const MANUAL_UPLOAD_EXTS = ['.md', '.txt', '.docx', '.pdf'];
+
+/** 手动条目上传文件 → 正文：抽取文本后按当前脱敏设置脱敏（遮蔽片段数记到 redactCount）；格式不支持 / 解析失败 / 无文本 422 */
+export async function parseKnowledgeUpload(name: string, bytes: Uint8Array): Promise<{ content: string; redactCount: number }> {
+  const ext = path.extname(name).toLowerCase();
+  if (!MANUAL_UPLOAD_EXTS.includes(ext)) throw new ApiError(422, 'KNOWLEDGE_FILE_UNSUPPORTED', `不支持的文件类型（仅支持 ${MANUAL_UPLOAD_EXTS.join(' / ')}）：${name}`);
+  const r = await extractText(name, bytes);
+  if (r.status !== 'ok') throw new ApiError(422, 'KNOWLEDGE_FILE_PARSE_FAILED', `文件解析失败：${r.error ?? r.status}`);
+  const redacted = redactText(r.text, (await getSettings()).knowledge);
+  const content = redacted.text.trim();
+  if (!content) throw new ApiError(422, 'KNOWLEDGE_FILE_EMPTY', `文件未抽取到文本内容：${name}`);
+  return { content, redactCount: redacted.count };
+}
+
+/**
+ * 读取并校验手动条目的新建 / 编辑入参：application/json 直接按 schema 校验；multipart/form-data 时字段 title / kind / domainId / projectId / tags（逗号分隔）
+ * 同 JSON，另可带 file（md / txt / docx / pdf，服务端解析并脱敏后作为正文，标题留空时取文件名）；正文与文件同时提供 422；所属项目须存在
+ */
+export async function readManualItemInput(req: Request): Promise<{ input: ManualItemInput; redactCount: number }> {
+  if (!req.headers.get('content-type')?.includes('multipart/form-data')) {
+    const input = parseWith(ManualItemSchema, await readJson(req));
+    await assertProjectExists(input.projectId);
+    return { input, redactCount: 0 };
+  }
+  const form = await req.formData();
+  const file = form.get('file');
+  const field = (key: string) => {
+    const v = form.get(key);
+    return typeof v === 'string' ? v : '';
+  };
+  let content = field('content');
+  let redactCount = 0;
+  let upload: File | null = null;
+  if (file instanceof File) {
+    if (content.trim()) throw new ApiError(422, 'KNOWLEDGE_FILE_AND_CONTENT', '正文与文件只能二选一');
+    if (file.size > MAX_UPLOAD_BYTES) throw new ApiError(413, 'TOO_LARGE', `文件 ${file.name} 超过 20MB`);
+    upload = file;
+    ({ content, redactCount } = await parseKnowledgeUpload(file.name, new Uint8Array(await file.arrayBuffer())));
+  }
+  const input = parseWith(ManualItemSchema, {
+    title: field('title').trim() || (upload ? upload.name.replace(/\.[^.]+$/, '') : ''),
+    kind: field('kind'),
+    content,
+    domainId: field('domainId') || null,
+    projectId: field('projectId') || null,
+    tags: field('tags').split(/[,，]/).map((t) => t.trim()).filter(Boolean),
+  });
+  await assertProjectExists(input.projectId);
+  return { input, redactCount };
+}
+
+/** 所属项目须存在（留空 / null = 全局共享） */
+async function assertProjectExists(projectId: string | null | undefined): Promise<void> {
+  if (!projectId) return;
+  const project = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true } });
+  if (!project) throw new ApiError(422, 'PROJECT_NOT_FOUND', `未知的项目：${projectId}`);
+}
+
 /**
  * 手动条目（管理员在知识条目页新建 / 编辑）：新建按 source = manual:<uuid> 入库；编辑仅限手动条目（其它来源 422），
- * 正文未变时只更新标题 / 类型 / 主题域 / 标签（不重建分块、不重新向量化），正文变化时按新正文重建。
+ * 正文未变时只更新标题 / 类型 / 主题域 / 所属项目 / 标签（不重建分块、不重新向量化），正文变化时按新正文重建。
  */
 export async function saveManualKnowledgeItem(input: ManualItemInput, opts: { id?: string; userId?: string } = {}) {
   if (!opts.id) {
@@ -326,18 +386,18 @@ export async function saveManualKnowledgeItem(input: ManualItemInput, opts: { id
   const existing = await prisma.knowledgeItem.findUnique({ where: { id: opts.id } });
   if (!existing) throw new ApiError(404, 'KNOWLEDGE_ITEM_NOT_FOUND', '知识条目不存在或已删除');
   if (!existing.source.startsWith(MANUAL_SOURCE_PREFIX)) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '只能编辑手动创建的知识条目；来自能力目录 / 知识库文件 / 上传资料的条目请修改来源后重建');
-  const meta = { title: input.title, kind: input.kind, domainId: input.domainId ?? null, tags: input.tags ?? [] };
+  const meta = { title: input.title, kind: input.kind, domainId: input.domainId ?? null, projectId: input.projectId ?? null, tags: input.tags ?? [] };
   if (existing.contentHash === hashText(input.content)) return prisma.knowledgeItem.update({ where: { id: existing.id }, data: meta });
-  return upsertKnowledgeItem({ ...input, source: existing.source, projectId: existing.projectId }, { force: true, userId: opts.userId });
+  return upsertKnowledgeItem({ ...input, source: existing.source }, { force: true, userId: opts.userId });
 }
 
 /** 删除手动条目（分块随条目级联删除）；非手动条目 422 */
-export async function deleteManualKnowledgeItem(id: string): Promise<{ title: string; source: string; kind: string }> {
+export async function deleteManualKnowledgeItem(id: string): Promise<{ title: string; source: string; kind: string; projectId: string | null }> {
   const existing = await prisma.knowledgeItem.findUnique({ where: { id } });
   if (!existing) throw new ApiError(404, 'KNOWLEDGE_ITEM_NOT_FOUND', '知识条目不存在或已删除');
   if (!existing.source.startsWith(MANUAL_SOURCE_PREFIX)) throw new ApiError(422, 'KNOWLEDGE_SOURCE_INVALID', '只能删除手动创建的知识条目；来自能力目录 / 知识库文件的条目请删除来源后清理失效条目，项目资料请删除对应文档');
   await prisma.knowledgeItem.delete({ where: { id } });
-  return { title: existing.title, source: existing.source, kind: existing.kind };
+  return { title: existing.title, source: existing.source, kind: existing.kind, projectId: existing.projectId };
 }
 
 let globalIndexed: Promise<void> | null = null;

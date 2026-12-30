@@ -1,10 +1,11 @@
-// 知识条目总览（仅管理员）：GET 按关键词（标题 / 来源 / 标签）与类型筛选，分页，附各类型条数、主题域名称与可选主题域列表（新建手动条目用）；
-// POST 新建手动知识条目（source = manual:<uuid>，不参与失效清理），随后自动重跑检索回归；记审计日志 knowledge.create_item
+// 知识条目总览（仅管理员）：GET 按关键词（标题 / 来源 / 标签）与类型筛选，分页，附各类型条数、主题域名称、可选主题域与项目列表（新建手动条目用）；
+// POST 新建手动知识条目（source = manual:<uuid>，不参与失效清理；JSON 直填正文或 multipart 上传 md / txt / docx / pdf 解析为正文），
+// 可选所属项目（有值 = 项目私有，仅该项目检索命中）；全局条目新建后自动重跑检索回归；记审计日志 knowledge.create_item
 import { Prisma, prisma } from '@digintel/db';
 import { z } from 'zod';
-import { ApiError, handle, json, parseWith, readJson, toJson } from '@/lib/api';
+import { ApiError, handle, json, parseWith, toJson } from '@/lib/api';
 import { requireAdmin } from '@/lib/auth/server';
-import { ManualItemSchema, saveManualKnowledgeItem } from '@/lib/kb/indexer';
+import { readManualItemInput, saveManualKnowledgeItem } from '@/lib/kb/indexer';
 import { rerunRetrievalEval } from '@/lib/evals';
 import { compareDomains } from '@/lib/journey';
 import { getRegistry } from '@/lib/registry';
@@ -34,7 +35,7 @@ export const GET = handle(async (req) => {
     ...(q.q ? { OR: [{ title: { contains: q.q, mode: 'insensitive' } }, { source: { contains: q.q, mode: 'insensitive' } }, { tags: { has: q.q } }] } : {}),
     ...(q.kind ? { kind: q.kind } : {}),
   };
-  const [{ registry }, rows, total, counts] = await Promise.all([
+  const [{ registry }, rows, total, counts, projects] = await Promise.all([
     getRegistry(),
     prisma.knowledgeItem.findMany({
       where,
@@ -45,6 +46,7 @@ export const GET = handle(async (req) => {
     }),
     prisma.knowledgeItem.count({ where }),
     prisma.knowledgeItem.groupBy({ by: ['kind'], _count: { _all: true } }),
+    prisma.project.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true } }),
   ]);
   return json({
     items: rows.map((r) => ({
@@ -63,17 +65,18 @@ export const GET = handle(async (req) => {
     total,
     counts: Object.fromEntries(counts.map((c) => [c.kind, c._count._all])),
     domains: [...registry.domains.values()].sort((a, b) => compareDomains({ name: a.name, sortOrder: a.sort_order }, { name: b.name, sortOrder: b.sort_order })).map((d) => ({ id: d.id, name: d.name })),
+    projects,
   });
 });
 
 export const POST = handle(async (req) => {
   const admin = await requireAdmin();
-  const body = parseWith(ManualItemSchema, await readJson(req));
-  await assertDomainAllowed(body.domainId);
-  const item = await saveManualKnowledgeItem(body, { userId: admin.id });
+  const { input, redactCount } = await readManualItemInput(req);
+  await assertDomainAllowed(input.domainId);
+  const item = await saveManualKnowledgeItem(input, { userId: admin.id });
   const chunks = await prisma.knowledgeChunk.count({ where: { itemId: item.id } });
-  // 手动条目为全局知识（参与全局检索），新建后自动重跑检索回归（失败时 status = error 并带原因，门禁保持阻断）
-  const retrievalEval = await rerunRetrievalEval();
-  await prisma.auditLog.create({ data: { userId: admin.id, action: 'knowledge.create_item', target: item.id, detail: toJson({ source: item.source, kind: item.kind, title: item.title, chunks, retrievalEval }) } });
-  return json({ ok: true, id: item.id, title: item.title, chunks, retrievalEval }, { status: 201 });
+  // 全局手动条目参与全局检索：新建后自动重跑检索回归（失败时 status = error 并带原因，门禁保持阻断）；项目私有条目不在回归范围内，跳过
+  const retrievalEval = item.projectId ? null : await rerunRetrievalEval();
+  await prisma.auditLog.create({ data: { userId: admin.id, action: 'knowledge.create_item', target: item.id, detail: toJson({ source: item.source, kind: item.kind, title: item.title, projectId: item.projectId, chunks, redactCount, retrievalEval }) } });
+  return json({ ok: true, id: item.id, title: item.title, chunks, redactCount, retrievalEval }, { status: 201 });
 });
