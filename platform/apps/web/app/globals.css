@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
+/* 设计令牌：品牌色 + 画布底色（各组件类只引用这些变量，换色只改这里） */
 :root {
-  --brand: #1d4ed8;
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --app-bg: #f4f5f8;
 }
 
 html,
@@ -9,8 +12,19 @@ body {
   height: 100%;
 }
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-[var(--app-bg)] text-sm text-slate-800 antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: rgb(37 99 235 / 0.18);
 }
 
 @layer base {
@@ -18,56 +32,73 @@ body {
   th {
     white-space: nowrap;
   }
+  /* 复选框 / 单选框跟随品牌色 */
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply h-3.5 w-3.5 accent-blue-600;
+  }
+  /* 细滚动条（侧栏 / 主内容区） */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
 }
 
 /* 组件类放在 components 层：工具类（w-auto / px-2 / text-xs 等）可按需覆盖默认尺寸 */
 @layer components {
-  /* 按钮：统一形状与尺寸，仅按语义区分颜色 */
+  /* 按钮：统一 36px 高、8px 圆角、轻阴影；仅按语义区分颜色 */
   .btn {
-    @apply inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-50;
   }
-  /* 表格行内的小号按钮 */
+  /* 表格行内 / 卡片头的小号按钮 */
   .btn-sm {
-    @apply px-2 py-1 text-xs;
+    @apply h-7 gap-1 rounded-md px-2.5 text-xs;
   }
   /* 主操作：新建 / 保存 / 查询 / 推荐发布 */
   .btn-primary {
-    @apply bg-blue-700 text-white hover:bg-blue-800;
+    @apply bg-blue-600 text-white shadow-sm shadow-blue-600/25 hover:bg-blue-700 active:bg-blue-800;
   }
   /* 推进到全量：直接全量 / 灰度转全量 */
   .btn-success {
-    @apply bg-emerald-600 text-white hover:bg-emerald-700;
+    @apply bg-emerald-600 text-white shadow-sm shadow-emerald-600/25 hover:bg-emerald-700;
   }
   /* 次要操作：刷新 / 取消 / 查看 / 测试 */
   .btn-ghost {
-    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+    @apply border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 active:bg-slate-100;
   }
   /* 回退类操作：回滚 */
   .btn-warning {
-    @apply border border-amber-300 bg-white text-amber-700 hover:bg-amber-50;
+    @apply border border-amber-200 bg-amber-50 text-amber-700 shadow-sm hover:border-amber-300 hover:bg-amber-100;
   }
   /* 破坏性操作：停用 / 驳回 / 跳过 */
   .btn-danger {
-    @apply border border-red-300 bg-white text-red-600 hover:bg-red-50;
+    @apply border border-red-200 bg-white text-red-600 shadow-sm hover:border-red-300 hover:bg-red-50;
+  }
+  /* 行内图标按钮：折叠 / 展开 / 关闭 */
+  .icon-btn {
+    @apply inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40;
   }
 
-  /* 表单控件：默认占满所在列（表单栅格内使用） */
+  /* 表单控件：36px 高、浅边框 + 聚焦蓝色描边；默认占满所在列（表单栅格内使用） */
   .input {
-    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+    @apply h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-[3px] focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:hover:border-slate-200;
+  }
+  textarea.input {
+    @apply h-auto resize-y py-2 leading-relaxed;
   }
   .select {
-    @apply w-full appearance-none rounded-md border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+    @apply h-9 w-full appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-9 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-[3px] focus:ring-blue-500/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.5rem center;
+    background-position: right 0.6rem center;
     background-size: 1rem;
   }
-  /* 工具栏搜索框：固定宽度，不随容器拉伸 */
+  /* 工具栏搜索框：左侧放大镜，固定宽度，不随容器拉伸 */
   .search {
-    @apply w-64 max-w-full rounded-md border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
+    @apply h-9 w-64 max-w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-[3px] focus:ring-blue-500/15;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: left 0.5rem center;
+    background-position: left 0.7rem center;
     background-size: 1rem;
   }
   /* 工具栏：搜索 / 筛选控件靠左，主操作按钮用 ml-auto 靠右 */
@@ -76,33 +107,63 @@ body {
   }
   /* 分段筛选：一组互斥选项，选中项设置 aria-pressed="true" */
   .segmented {
-    @apply inline-flex flex-wrap items-center rounded-md bg-slate-100 p-0.5 text-xs;
+    @apply inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-slate-200/60 p-1 text-[13px];
   }
   .segmented > button,
   .segmented > a {
-    @apply rounded px-2.5 py-1 font-medium text-slate-600 transition hover:text-slate-900;
+    @apply rounded-md px-3 py-1 font-medium text-slate-500 transition hover:text-slate-800;
   }
   .segmented > button[aria-pressed="true"],
   .segmented > a[aria-pressed="true"] {
     @apply bg-white text-slate-900 shadow-sm;
   }
+
+  /* 卡片：12px 圆角、1px 浅边框、双层柔和阴影；配套头 / 体 / 脚三段 */
   .card {
-    @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+    @apply rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_1px_3px_rgb(15_23_42/0.06)];
   }
-  .label {
-    @apply mb-1 block text-xs font-medium text-slate-600;
+  .card-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5;
   }
-  /* 徽标 / chip：短标签，内部不折行（多个 chip 由容器的 flex-wrap 换行） */
-  .badge {
-    @apply inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium;
+  .card-title {
+    @apply text-sm font-semibold text-slate-900;
+  }
+  .card-desc {
+    @apply mt-0.5 text-xs text-slate-500;
+  }
+  .card-body {
+    @apply p-5;
+  }
+  .card-footer {
+    @apply flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50/60 px-5 py-3;
   }
 
-  /* 页头：标题 + 一行说明占满整行（不设最大宽度），操作靠右 */
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+  }
+  /* 表单字段：标签在上、控件在下，下方可附一行说明 */
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+  }
+  .field-hint {
+    @apply mt-1.5 text-xs leading-relaxed text-slate-400;
+  }
+  /* 必填星号 */
+  .field-required {
+    @apply ml-0.5 text-red-500;
+  }
+
+  /* 徽标 / chip：短标签，内部不折行（多个 chip 由容器的 flex-wrap 换行） */
+  .badge {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium leading-4 ring-1 ring-inset ring-slate-900/5;
+  }
+
+  /* 页头：标题 + 一两行说明，操作靠右 */
   .page-title {
-    @apply text-xl font-semibold text-slate-900;
+    @apply text-[22px] font-semibold tracking-tight text-slate-900;
   }
   .page-subtitle {
-    @apply mt-0.5 text-sm text-slate-500;
+    @apply mt-1 max-w-4xl text-[13px] leading-relaxed text-slate-500;
   }
   /* 页签内的数量角标：跟在文字后面，选中态用品牌色 */
   .tab-count {
@@ -111,21 +172,56 @@ body {
   .segmented > *[aria-pressed="true"] .tab-count {
     @apply bg-blue-100 text-blue-700;
   }
-  /* 数据表格：放在 .card 内（p-2），表头浅灰、行分隔线、悬停高亮 */
+
+  /* 数据表格：放在 .card 内（外层 p-2 或直接贴边均可），表头浅灰、行分隔线、悬停高亮 */
   .table {
-    @apply w-full text-xs;
+    @apply w-full text-[13px];
+    font-variant-numeric: tabular-nums;
   }
   .table th {
-    @apply px-2 py-1.5 text-left font-medium text-slate-500;
+    @apply border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 text-left text-xs font-semibold text-slate-500;
   }
   .table td {
-    @apply px-2 py-1.5 align-top text-slate-700;
+    @apply border-b border-slate-100 px-4 py-2.5 align-middle text-slate-700;
   }
-  .table tbody tr {
-    @apply border-t border-slate-100;
+  .table tbody tr:last-child td {
+    @apply border-b-0;
   }
   .table tbody tr:hover {
-    @apply bg-slate-50;
+    @apply bg-slate-50/70;
+  }
+
+  /* 分页：表格卡片底部，左侧总数 / 区间，右侧每页条数 + 页码 */
+  .pagination {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-500;
+  }
+  .page-btn {
+    @apply inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[13px] font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
+  }
+  .page-btn[aria-current="page"] {
+    @apply bg-blue-600 text-white hover:bg-blue-600;
+  }
+
+  /* 操作提示：成功 / 错误 / 信息 */
+  .alert {
+    @apply flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-[13px];
+  }
+  .alert-ok {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-800;
+  }
+  .alert-err {
+    @apply border-red-200 bg-red-50 text-red-700;
+  }
+  .alert-info {
+    @apply border-blue-200 bg-blue-50 text-blue-800;
+  }
+
+  /* 空状态：圆形图标 + 标题 + 说明 */
+  .empty-state {
+    @apply flex flex-col items-center justify-center px-6 py-12 text-center;
+  }
+  .empty-icon {
+    @apply flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400;
   }
 }
 

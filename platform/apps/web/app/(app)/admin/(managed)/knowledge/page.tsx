@@ -1,11 +1,12 @@
 'use client';
 
 // 知识条目总览（仅管理员）：方法论 / 案例 / 基准 / 行业 / 项目资料，按类型 / 主题域 / 分块数 / 所属项目查看；搜索、筛选、单条重建、点击标题预览正文与分块；支持 ?q= 预设搜索词
-// 手动条目：工具栏「新建知识条目」录入案例 / 基准 / 行业 / 方法论（source = manual:<uuid>），正文可直接粘贴或上传 md / txt / docx / pdf 由服务端解析（经脱敏）；
+// 手动条目：页头「新建知识条目」录入案例 / 基准 / 行业 / 方法论（source = manual:<uuid>），正文可直接粘贴或上传 md / txt / docx / pdf 由服务端解析（经脱敏）；
 // 可选所属项目（有值 = 项目私有，仅该项目检索命中；留空 = 全局共享）；详情行可编辑 / 删除；不来自文件，不参与失效清理
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { BookOpen, Loader2, Pencil, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { EmptyState, FileUpload, FormField, Notice, Pagination } from '@/components/ui';
 import { api } from '@/lib/eval-run-client';
 
 const KINDS: { key: string; label: string; badge: string }[] = [
@@ -20,6 +21,8 @@ const kindOf = (k: string) => KINDS.find((x) => x.key === k);
 const MANUAL_KINDS = KINDS.filter((k) => k.key !== 'document');
 /** 来源是否为手动录入（manual:<uuid>） */
 const isManual = (source: string) => source.startsWith('manual:');
+/** 来源列显示：前缀 + id 前 8 位（完整值见单元格 title），避免整列被 UUID 撑高 */
+const shortSource = (s: string) => (s.length > 24 && s.includes(':') ? `${s.slice(0, s.indexOf(':') + 9)}…` : s);
 /** 标签输入：中英文逗号分隔 */
 const parseTags = (s: string) => [...new Set(s.split(/[,，]/).map((t) => t.trim()).filter(Boolean))];
 
@@ -253,15 +256,29 @@ export default function KnowledgePage() {
 
   const total = data?.total ?? 0;
   const allCount = Object.values(data?.counts ?? {}).reduce((s, n) => s + n, 0);
-  const from = total === 0 ? 0 : offset + 1;
-  const to = Math.min(offset + limit, total);
 
   return (
     <div>
-      <PageHeader title="知识条目" subtitle="全部知识条目（方法论来自能力目录、案例 / 基准 / 行业来自知识库文件、项目资料来自上传文档，也可在此手动新建：直接粘贴正文或上传 md / txt / docx / pdf 解析入库，可选所属项目——选了项目则为项目私有、只在所属项目检索中命中，留空全局共享），按已保存的检索配置参与关键词检索；点击标题预览正文与分块，单条重建按来源重新解析并强制重建分块；手动条目可编辑 / 删除且不会因来源失效被清理，其它失效条目（来源已移除 / 资料已删除）在服务启动时自动清理，也可随时手动清理。" />
-      <div className="toolbar mt-4">
+      <PageHeader
+        title="知识条目"
+        subtitle="方法论 / 案例 / 基准 / 行业与项目资料的统一总览：可在此手动新建（粘贴正文或上传 md / txt / docx / pdf 解析入库，可选所属项目），点击标题预览正文与分块，支持单条重建与失效清理。"
+        actions={
+          <>
+            <button type="button" className="btn btn-ghost" disabled={pruning} title="删除来源已失效（Skill / 知识库文件已移除、资料已删除）的知识条目，分块随之删除" onClick={() => void pruneStale()}>
+              <Trash2 size={14} />
+              {pruning ? '清理中…' : '清理失效条目'}
+            </button>
+            <button type="button" className="btn btn-primary" title="手动录入案例 / 基准 / 行业 / 方法论条目（粘贴正文或上传文件解析；可设为项目私有）" onClick={() => { setForm(emptyForm()); setMessage(null); }}>
+              <Plus size={16} />
+              新建知识条目
+            </button>
+          </>
+        }
+      />
+
+      <div className="toolbar mt-5">
         <input
-          className="input w-64"
+          className="search w-72"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
@@ -271,11 +288,12 @@ export default function KnowledgePage() {
             }
           }}
           placeholder="搜索标题 / 来源 / 标签"
+          aria-label="搜索知识条目"
         />
         <button type="button" className="btn btn-ghost" onClick={() => { setQuery(q.trim()); setOffset(0); }}>
           搜索
         </button>
-        <select className="select w-auto" value={kind} onChange={(e) => { setKind(e.target.value); setOffset(0); }}>
+        <select className="select w-auto" value={kind} onChange={(e) => { setKind(e.target.value); setOffset(0); }} aria-label="按类型筛选">
           <option value="">全部类型（{allCount}）</option>
           {KINDS.map((k) => (
             <option key={k.key} value={k.key}>
@@ -283,182 +301,206 @@ export default function KnowledgePage() {
             </option>
           ))}
         </select>
-        <select className="select w-auto" value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setOffset(0); }}>
-          <option value={20}>每页 20 条</option>
-          <option value={50}>每页 50 条</option>
-          <option value={100}>每页 100 条</option>
-        </select>
         <button type="button" className="btn btn-ghost" onClick={() => setTick((t) => t + 1)}>
           <RefreshCw size={14} />
           刷新
         </button>
-        <button type="button" className="btn btn-primary" title="手动录入案例 / 基准 / 行业 / 方法论条目（粘贴正文或上传文件解析；可设为项目私有）" onClick={() => { setForm(emptyForm()); setMessage(null); }}>
-          <Plus size={14} />
-          新建知识条目
-        </button>
-        <button type="button" className="btn btn-ghost" disabled={pruning} title="删除来源已失效（Skill / 知识库文件已移除、资料已删除）的知识条目，分块随之删除" onClick={() => void pruneStale()}>
-          {pruning ? '清理中…' : '清理失效条目'}
-        </button>
       </div>
 
+      {message ? (
+        <Notice className="mt-4" kind={message.kind} onClose={() => setMessage(null)}>
+          {message.text}
+        </Notice>
+      ) : null}
+      {error ? <Notice className="mt-4" kind="err">{error}</Notice> : null}
+
       {form ? (
-        <div className="card mt-4 space-y-2 text-sm">
-          <div className="font-medium text-slate-800">{form.id ? '编辑手动条目' : '新建知识条目'}</div>
-          <div className="grid gap-2 md:grid-cols-4">
-            <input className="input" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="标题（参与检索计分；上传文件时可留空，取文件名）" />
-            <select className="select" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
-              {MANUAL_KINDS.map((k) => (
-                <option key={k.key} value={k.key}>
-                  {k.label}
-                </option>
-              ))}
-            </select>
-            <select className="select" value={form.domainId} onChange={(e) => setForm({ ...form, domainId: e.target.value })}>
-              <option value="">不归属主题域</option>
-              {(data?.domains ?? []).map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-            <select className="select" value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} title="选择项目后该条目为项目私有，只在所属项目的检索中命中；留空则全局共享">
-              <option value="">全局共享（不属于项目）</option>
-              {(data?.projects ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+        <div className="card mt-4">
+          <div className="card-header">
+            <div>
+              <div className="card-title">{form.id ? '编辑手动条目' : '新建知识条目'}</div>
+              <div className="card-desc">上传文件由服务端解析为正文（自动脱敏），或直接粘贴 Markdown 正文；选择所属项目后该条目为项目私有</div>
+            </div>
           </div>
-          <input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="标签（逗号分隔）" />
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span>或上传文件作为正文（md / txt / docx / pdf，服务端解析并脱敏，最大 20MB）：</span>
-            <input type="file" accept=".md,.txt,.docx,.pdf" onChange={(e) => setForm({ ...form, file: e.target.files?.[0] ?? null })} />
-            {form.file ? (
-              <button type="button" className="btn btn-ghost" onClick={() => setForm({ ...form, file: null })}>
-                移除文件
-              </button>
-            ) : null}
+          <div className="card-body space-y-5">
+            <div className="grid gap-x-4 gap-y-4 md:grid-cols-2 xl:grid-cols-4">
+              <FormField label="标题" required={!form.file} className="md:col-span-2" hint="参与检索计分；上传文件时可留空，取文件名">
+                <input className="input" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="例如：财务共享中心访谈纪要" />
+              </FormField>
+              <FormField label="类型">
+                <select className="select" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+                  {MANUAL_KINDS.map((k) => (
+                    <option key={k.key} value={k.key}>
+                      {k.label}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="主题域">
+                <select className="select" value={form.domainId} onChange={(e) => setForm({ ...form, domainId: e.target.value })}>
+                  <option value="">不归属主题域</option>
+                  {(data?.domains ?? []).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="所属项目" className="md:col-span-2" hint="选择项目后该条目为项目私有，只在所属项目的检索中命中；留空则全局共享">
+                <select className="select" value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })}>
+                  <option value="">全局共享（不属于项目）</option>
+                  {(data?.projects ?? []).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="标签" className="md:col-span-2" hint="多个标签用逗号分隔">
+                <input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="例如：财务共享, 访谈纪要" />
+              </FormField>
+            </div>
+            <FormField label="上传文件作为正文" hint={form.file ? '已选择文件，保存时由服务端解析为正文；正文框不可同时填写' : '支持 md / txt / docx / pdf，最大 20MB；服务端解析并脱敏'}>
+              <FileUpload file={form.file} accept=".md,.txt,.docx,.pdf" onChange={(f) => setForm({ ...form, file: f })} />
+            </FormField>
+            <FormField label="或直接粘贴正文" hint="支持 Markdown；入库后按分块参与检索">
+              <textarea
+                className="input min-h-44 font-mono text-[13px]"
+                rows={8}
+                disabled={!!form.file}
+                value={form.content}
+                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                placeholder={form.file ? `已选择文件「${form.file.name}」，正文框不可同时填写` : '在此粘贴条目正文…'}
+              />
+            </FormField>
           </div>
-          <textarea className="input min-h-40 font-mono" rows={8} disabled={!!form.file} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder={form.file ? `已选择文件「${form.file.name}」，保存时由服务端解析为正文；正文框不可同时填写` : '正文（Markdown；入库后按分块参与检索）'} />
-          <div className="flex gap-2">
-            <button type="button" className="btn btn-primary" disabled={saving || (!form.title.trim() && !form.file) || (!form.file && !form.content.trim())} onClick={() => void saveForm()}>
-              {saving ? '保存中…' : '保存'}
-            </button>
+          <div className="card-footer">
             <button type="button" className="btn btn-ghost" onClick={() => setForm(null)}>
               取消
+            </button>
+            <button type="button" className="btn btn-primary" disabled={saving || (!form.title.trim() && !form.file) || (!form.file && !form.content.trim())} onClick={() => void saveForm()}>
+              <Save size={14} />
+              {saving ? '保存中…' : '保存'}
             </button>
           </div>
         </div>
       ) : null}
 
-      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {message ? <p className={'mt-3 rounded border px-3 py-2 text-sm ' + (message.kind === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700')}>{message.text}</p> : null}
-
-      <div className="card mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-500">
-            <tr>
-              <th className="px-3 py-2 font-medium">类型</th>
-              <th className="px-3 py-2 font-medium">标题</th>
-              <th className="px-3 py-2 font-medium">来源</th>
-              <th className="px-3 py-2 font-medium">主题域</th>
-              <th className="px-3 py-2 font-medium">分块</th>
-              <th className="px-3 py-2 font-medium">所属项目</th>
-              <th className="px-3 py-2 font-medium">入库时间</th>
-              <th className="px-3 py-2 font-medium">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data === null ? (
+      <div className="card mt-4 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="table">
+            <thead>
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-slate-500">
-                  加载中…
-                </td>
+                <th>类型</th>
+                <th>标题</th>
+                <th>来源</th>
+                <th>主题域</th>
+                <th className="text-right">分块</th>
+                <th>所属项目</th>
+                <th>入库时间</th>
+                <th className="text-right">操作</th>
               </tr>
-            ) : data.items.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-slate-500">
-                  暂无知识条目
-                </td>
-              </tr>
-            ) : (
-              data.items.map((it) => (
-                <Fragment key={it.id}>
-                  <tr className="border-t border-slate-100 align-top hover:bg-slate-50">
-                    <td className="whitespace-nowrap px-3 py-2">
-                      <span className={'badge ' + (kindOf(it.kind)?.badge ?? 'bg-slate-100 text-slate-700')}>{kindOf(it.kind)?.label ?? it.kind}</span>
-                    </td>
-                    <td className="max-w-md px-3 py-2">
-                      <button type="button" className="text-left text-slate-800 hover:underline" title="查看正文与分块" onClick={() => void toggleDetail(it)}>
-                        {it.title}
-                      </button>
-                      {it.tags.length ? <div className="mt-0.5 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="badge bg-slate-50 text-slate-500">{t}</span>)}</div> : null}
-                    </td>
-                    <td className="max-w-xs break-all px-3 py-2 font-mono text-xs text-slate-500" title={it.source}>{isManual(it.source) ? <span className="font-sans text-slate-600">手动录入</span> : it.source}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.domainName ?? '—'}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.chunks}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-slate-600">{it.projectName ?? '—'}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{new Date(it.createdAt).toLocaleString('zh-CN', { hour12: false })}</td>
-                    <td className="whitespace-nowrap px-3 py-2">
-                      <button type="button" className="btn btn-ghost" disabled={rebuilding !== null} title={isManual(it.source) ? '按已保存的正文重新分块' : '按来源重新解析并强制重建分块'} onClick={() => void rebuild(it)}>
-                        {rebuilding === it.id ? '重建中…' : '重建'}
-                      </button>
-                      {isManual(it.source) ? (
-                        <>
-                          <button type="button" className="btn btn-ghost" title="编辑标题 / 类型 / 主题域 / 标签 / 正文" onClick={() => void openEdit(it)}>
-                            <Pencil size={14} />
-                            编辑
+            </thead>
+            <tbody>
+              {data === null ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">
+                    <Loader2 size={18} className="mx-auto animate-spin" />
+                    <span className="mt-2 block">加载中…</span>
+                  </td>
+                </tr>
+              ) : data.items.length === 0 ? (
+                <tr>
+                  <td colSpan={8}>
+                    <EmptyState
+                      icon={<BookOpen className="h-5 w-5" />}
+                      title={query || kind ? '没有符合条件的知识条目' : '暂无知识条目'}
+                      description={query || kind ? '试试更换关键词或清除类型筛选' : '点击右上角「新建知识条目」手动录入，或从能力目录 / 项目资料自动生成'}
+                      action={
+                        query || kind ? (
+                          <button type="button" className="btn btn-ghost" onClick={() => { setQ(''); setQuery(''); setKind(''); setOffset(0); }}>
+                            清除筛选
                           </button>
-                          <button type="button" className="btn btn-ghost" title="删除该手动条目（分块随之删除）" onClick={() => void removeManual(it)}>
-                            <Trash2 size={14} />
-                            删除
-                          </button>
-                        </>
-                      ) : null}
-                    </td>
-                  </tr>
-                  {detail?.id === it.id ? (
-                    <tr className="border-t border-slate-100 bg-slate-50/60">
-                      <td colSpan={8} className="px-3 py-2">
-                        {detail.error ? (
-                          <span className="text-sm text-red-700">{detail.error}</span>
-                        ) : !detail.data ? (
-                          <span className="text-xs text-slate-500">加载中…</span>
                         ) : (
-                          <div className="space-y-2 text-xs text-slate-600">
-                            <div>
-                              正文 {detail.data.item.contentLength} 字符 · 哈希 <span className="font-mono">{detail.data.item.contentHash.slice(0, 12)}</span> · {detail.data.chunks.length} 个分块
-                            </div>
-                            <ol className="space-y-1">
-                              {detail.data.chunks.map((c) => (
-                                <ChunkRow key={c.id} chunk={c} />
-                              ))}
-                            </ol>
-                          </div>
-                        )}
+                          <button type="button" className="btn btn-primary" onClick={() => { setForm(emptyForm()); setMessage(null); }}>
+                            <Plus size={14} />
+                            新建知识条目
+                          </button>
+                        )
+                      }
+                    />
+                  </td>
+                </tr>
+              ) : (
+                data.items.map((it) => (
+                  <Fragment key={it.id}>
+                    <tr className="align-top">
+                      <td className="whitespace-nowrap">
+                        <span className={'badge ' + (kindOf(it.kind)?.badge ?? 'bg-slate-100 text-slate-700')}>{kindOf(it.kind)?.label ?? it.kind}</span>
+                      </td>
+                      <td className="max-w-md">
+                        <button type="button" className="text-left font-medium text-slate-900 transition hover:text-blue-700" title="查看正文与分块" onClick={() => void toggleDetail(it)}>
+                          {it.title}
+                        </button>
+                        {it.tags.length ? <div className="mt-1 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="badge bg-slate-50 text-slate-500">{t}</span>)}</div> : null}
+                      </td>
+                      <td className="whitespace-nowrap font-mono text-xs text-slate-500" title={it.source}>{isManual(it.source) ? <span className="font-sans text-slate-600">手动录入</span> : shortSource(it.source)}</td>
+                      <td className="whitespace-nowrap text-slate-600">{it.domainName ?? '—'}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums text-slate-600">{it.chunks}</td>
+                      <td className="max-w-[14rem] truncate text-slate-600" title={it.projectName ?? undefined}>{it.projectName ?? '—'}</td>
+                      <td className="whitespace-nowrap text-xs text-slate-500">{new Date(it.createdAt).toLocaleString('zh-CN', { hour12: false })}</td>
+                      <td className="whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button type="button" className="btn btn-ghost btn-sm" disabled={rebuilding !== null} title={isManual(it.source) ? '按已保存的正文重新分块' : '按来源重新解析并强制重建分块'} onClick={() => void rebuild(it)}>
+                            {rebuilding === it.id ? '重建中…' : '重建'}
+                          </button>
+                          {isManual(it.source) ? (
+                            <>
+                              <button type="button" className="btn btn-ghost btn-sm" title="编辑标题 / 类型 / 主题域 / 标签 / 正文" onClick={() => void openEdit(it)}>
+                                <Pencil size={13} />
+                                编辑
+                              </button>
+                              <button type="button" className="btn btn-ghost btn-sm text-red-600 hover:border-red-200 hover:bg-red-50 hover:text-red-700" title="删除该手动条目（分块随之删除）" onClick={() => void removeManual(it)}>
+                                <Trash2 size={13} />
+                                删除
+                              </button>
+                            </>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
-                  ) : null}
-                </Fragment>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-        <span>
-          第 {from}–{to} 条，共 {total} 条
-        </span>
-        <div className="flex gap-2">
-          <button type="button" className="btn btn-ghost" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>
-            上一页
-          </button>
-          <button type="button" className="btn btn-ghost" disabled={offset + limit >= total} onClick={() => setOffset(offset + limit)}>
-            下一页
-          </button>
+                    {detail?.id === it.id ? (
+                      <tr className="bg-slate-50/60">
+                        <td colSpan={8} className="px-5 py-3">
+                          {detail.error ? (
+                            <span className="text-sm text-red-700">{detail.error}</span>
+                          ) : !detail.data ? (
+                            <span className="flex items-center gap-2 text-xs text-slate-500">
+                              <Loader2 size={14} className="animate-spin" />
+                              加载中…
+                            </span>
+                          ) : (
+                            <div className="space-y-2 text-xs text-slate-600">
+                              <div>
+                                正文 {detail.data.item.contentLength} 字符 · 哈希 <span className="font-mono">{detail.data.item.contentHash.slice(0, 12)}</span> · {detail.data.chunks.length} 个分块
+                              </div>
+                              <ol className="space-y-1">
+                                {detail.data.chunks.map((c) => (
+                                  <ChunkRow key={c.id} chunk={c} />
+                                ))}
+                              </ol>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
+        <Pagination total={total} offset={offset} limit={limit} onPageChange={setOffset} onLimitChange={(n) => { setLimit(n); setOffset(0); }} />
       </div>
     </div>
   );
@@ -474,7 +516,7 @@ function ChunkRow({ chunk }: { chunk: DetailChunk }) {
       <span className="w-14 shrink-0 text-slate-400">{chunk.text.length} 字</span>
       <span className={'min-w-0 flex-1 whitespace-pre-wrap break-words font-mono ' + (long && !expanded ? 'line-clamp-2' : '')}>{chunk.text}</span>
       {long ? (
-        <button type="button" className="btn btn-ghost shrink-0" onClick={() => setExpanded((v) => !v)}>
+        <button type="button" className="btn btn-ghost btn-sm shrink-0" onClick={() => setExpanded((v) => !v)}>
           {expanded ? '收起' : '展开'}
         </button>
       ) : null}

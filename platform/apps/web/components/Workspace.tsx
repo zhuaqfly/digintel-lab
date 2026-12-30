@@ -594,10 +594,10 @@ export function Workspace({ projectId }: { projectId: string }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-lg font-semibold">{detail.project.name}</h1>
-          <p className="text-xs text-slate-500">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="page-title">{detail.project.name}</h1>
+          <p className="page-subtitle">
             {detail.project.typeName} · {detail.project.status}
             {Object.values(detail.project.clientProfile ?? {}).slice(0, 2).filter(Boolean).length ? ` · ${Object.values(detail.project.clientProfile).filter(Boolean).slice(0, 2).join(' / ')}` : ''}
             {detail.project.enterpriseId ? (

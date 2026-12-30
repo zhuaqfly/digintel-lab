@@ -241,8 +241,8 @@ export default function EvalsPage() {
         </p>
       ) : null}
       {status.length ? (
-        <div className="card mt-3 p-2">
-          <div className="mb-1 flex items-center justify-between px-2 text-xs">
+        <div className="card mt-3 overflow-hidden">
+          <div className="card-header text-xs">
             <span className="font-medium text-slate-700">Skill 评测与项目类型门禁</span>
             <span className="text-slate-500">
               {status.filter((s) => s.gate.ok).length} / {status.length} 个 Skill 过门禁 · {status.filter((s) => s.blockedTypes.length).length} 个 Skill 阻断了项目类型（修复并通过评测后自动解除）
@@ -302,8 +302,8 @@ export default function EvalsPage() {
           </div>
         </div>
       ) : null}
-      <div className="card mt-3 p-2">
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-2 text-xs">
+      <div className="card mt-3 overflow-hidden">
+        <div className="card-header text-xs">
           <span className="font-medium text-slate-700">
             知识检索回归
             {retrieval ? <span className="ml-2 font-normal text-slate-500">{retrieval.cases.length} 条用例</span> : null}

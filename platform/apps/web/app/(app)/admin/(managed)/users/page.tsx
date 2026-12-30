@@ -3,6 +3,7 @@
 // 用户管理：筛选 / 新建 / 改名 / 重置密码 / 启停 / 分配租户 / 设管理员（仅管理员可见，守卫在 (app)/admin/layout）
 import { useCallback, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { EmptyState, Notice } from '@/components/ui';
 import Link from 'next/link';
 
 interface UserRow {
@@ -90,12 +91,14 @@ export default function UsersPage() {
   return (
     <div>
       <PageHeader title="用户管理" subtitle="停用的用户立即失效（已登录会话下次请求即被拒绝）；管理员可跨租户，普通用户仅访问本租户数据。" />
-      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{notice}</p> : null}
+      {error ? <Notice className="mt-4" kind="err">{error}</Notice> : null}
+      {notice ? <Notice className="mt-4" kind="ok">{notice}</Notice> : null}
 
-      <div className="card mt-4 p-3">
-        <div className="label">新建用户</div>
-        <div className="mt-1 grid gap-2 md:grid-cols-6">
+      <div className="card mt-4">
+        <div className="card-header">
+          <div className="card-title">新建用户</div>
+        </div>
+        <div className="card-body grid gap-3 md:grid-cols-6">
           <input className="input" placeholder="姓名" value={form.name} maxLength={50} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input className="input" placeholder="邮箱" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <input className="input" placeholder="初始密码（≥6 位）" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
@@ -132,15 +135,17 @@ export default function UsersPage() {
         <span className="text-xs text-slate-400">{users.length} 个用户</span>
       </div>
 
-      <table className="card mt-3 w-full border-collapse text-xs">
+      <div className="card mt-4 overflow-hidden">
+        <div className="overflow-x-auto">
+      <table className="table">
         <thead>
-          <tr className="bg-slate-50 text-left text-slate-500">
-            <th className="border-b border-slate-200 px-3 py-2">用户</th>
-            <th className="border-b border-slate-200 px-3 py-2">租户</th>
-            <th className="border-b border-slate-200 px-3 py-2">管理员</th>
-            <th className="border-b border-slate-200 px-3 py-2">状态</th>
-            <th className="border-b border-slate-200 px-3 py-2">最近登录</th>
-            <th className="border-b border-slate-200 px-3 py-2">操作</th>
+          <tr>
+            <th>用户</th>
+            <th>租户</th>
+            <th>管理员</th>
+            <th>状态</th>
+            <th>最近登录</th>
+            <th>操作</th>
           </tr>
         </thead>
         <tbody>
@@ -185,7 +190,9 @@ export default function UsersPage() {
           ))}
         </tbody>
       </table>
-      {users.length === 0 ? <p className="mt-3 text-xs text-slate-400">没有符合条件的用户</p> : null}
+      {users.length === 0 ? <EmptyState title="没有符合条件的用户" description="试试切换租户或更换关键词" /> : null}
+        </div>
+      </div>
       <p className="mt-3 text-xs text-slate-400">租户的新建 / 停用请前往 <Link href="/admin/tenants" className="text-blue-700 hover:underline">租户管理</Link>。</p>
     </div>
   );
