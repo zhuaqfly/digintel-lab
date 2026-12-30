@@ -49,7 +49,8 @@ export default async function OntologyModelPage({ searchParams }: { searchParams
       {tab === 'objects' ? <ObjectCatalog schema={schema} /> : null}
 
       {tab === 'relations' ? (
-        <div className="card overflow-x-auto p-2">
+        <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="table">
             <thead>
               <tr>
@@ -84,11 +85,13 @@ export default async function OntologyModelPage({ searchParams }: { searchParams
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : null}
 
       {tab === 'constraints' ? (
-        <div className="card overflow-x-auto p-2">
+        <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="table">
             <thead>
               <tr>
@@ -118,11 +121,13 @@ export default async function OntologyModelPage({ searchParams }: { searchParams
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : null}
 
       {tab === 'revisions' ? (
-        <div className="card p-2">
+        <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="table">
             <thead>
               <tr>
@@ -141,6 +146,7 @@ export default async function OntologyModelPage({ searchParams }: { searchParams
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : null}
     </div>

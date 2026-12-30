@@ -4,6 +4,7 @@
 // Skill 发布为服务端异步任务（评测 → 门禁 → 发布）：提交后即可离开本页，「发布任务」按轮询显示进度与结果，完成后自动刷新列表；阶段 / 专业域归属与详情见「能力目录」
 import Link from 'next/link';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { Notice } from '@/components/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Kind = 'skill' | 'agent';
@@ -260,7 +261,7 @@ export default function MarketplacePage() {
         {evaluable < skills.length ? <span className="text-amber-700">（{skills.length - evaluable} 个 Skill 尚无用例，无法通过发布门禁）</span> : null}
       </p>
       {error ? (
-        <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <Notice className="mt-4" kind="err">
           {error}
           {errorSkill ? (
             <>
@@ -268,9 +269,9 @@ export default function MarketplacePage() {
               <Link href={`/admin/evals?skill=${errorSkill}`} className="underline">去评测「{nameOf('skill', errorSkill)}」</Link>
             </>
           ) : null}
-        </p>
+        </Notice>
       ) : null}
-      {notice ? <p className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{notice}</p> : null}
+      {notice ? <Notice className="mt-4" kind="ok">{notice}</Notice> : null}
 
       {jobs.length > 0 ? (
         <section className="mt-4 rounded border border-slate-200 bg-white">
@@ -362,14 +363,16 @@ export default function MarketplacePage() {
             <span className="ml-1 font-normal text-slate-400">{g.rows.length}</span>
             <span className="ml-2 text-xs font-normal text-slate-400">{LIVE_HINT[g.status]}</span>
           </h2>
-          <table className="mt-1 w-full border-collapse text-xs">
+          <div className="card mt-2 overflow-hidden">
+            <div className="overflow-x-auto">
+          <table className="table">
             <thead>
-              <tr className="bg-slate-50 text-left text-slate-500">
-                <th className="border border-slate-200 px-2 py-1">能力</th>
-                <th className="border border-slate-200 px-2 py-1">在用版本</th>
-                <th className="border border-slate-200 px-2 py-1">目录版本</th>
-                <th className="border border-slate-200 px-2 py-1">最近评测</th>
-                <th className="border border-slate-200 px-2 py-1">操作</th>
+              <tr>
+                <th className="">能力</th>
+                <th className="">在用版本</th>
+                <th className="">目录版本</th>
+                <th className="">最近评测</th>
+                <th className="">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -381,24 +384,24 @@ export default function MarketplacePage() {
                 const rowBusy = !!busy || !!running;
                 return (
                   <tr key={`${c.kind}:${c.capabilityId}`} className="align-top">
-                    <td className="border border-slate-200 px-2 py-1">
+                    <td className="">
                       <div className="font-medium text-slate-800">{c.name}</div>
                       <div className="text-slate-400">
                         <span className="badge mr-1 bg-slate-100 text-slate-600">{c.kind}</span>
                         {c.capabilityId}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap border border-slate-200 px-2 py-1 text-slate-600">
+                    <td className="whitespace-nowrap text-slate-600">
                       {c.active ? <div>全量 <span className="badge bg-emerald-50 text-emerald-700">v{c.active.version}</span></div> : null}
                       {c.gray ? <div>灰度 <span className="badge bg-amber-50 text-amber-700">v{c.gray.version} · {c.gray.grayPercent}%</span></div> : null}
                       {c.draft ? <div>草稿 <span className="badge bg-slate-100 text-slate-600">v{c.draft.version}</span></div> : null}
                       {!c.active && !c.gray && !c.draft ? <span className="text-slate-400">无发布记录</span> : null}
                     </td>
-                    <td className="whitespace-nowrap border border-slate-200 px-2 py-1 text-slate-600">
+                    <td className="whitespace-nowrap text-slate-600">
                       {c.catalogVersion}
                       {canPublish && (c.active || c.gray) ? <span className="badge ml-1 bg-amber-50 text-amber-700">待发布</span> : null}
                     </td>
-                    <td className="border border-slate-200 px-2 py-1">
+                    <td className="">
                       {c.kind === 'agent' ? (
                         <span className="text-slate-400">无评测集 · 以目录检查为门禁</span>
                       ) : c.evalCases === 0 ? (
@@ -423,7 +426,7 @@ export default function MarketplacePage() {
                         </>
                       )}
                     </td>
-                    <td className="border border-slate-200 px-2 py-1">
+                    <td className="">
                       {running ? (
                         <div className="flex items-center gap-2 text-indigo-700">
                           <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
@@ -460,6 +463,8 @@ export default function MarketplacePage() {
               })}
             </tbody>
           </table>
+            </div>
+          </div>
         </section>
       ))}
       {groups.length === 0 ? <p className="mt-4 text-xs text-slate-400">没有符合条件的能力</p> : null}

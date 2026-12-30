@@ -9,6 +9,7 @@ import { OrchestrationPanel } from '@/components/OrchestrationPanel';
 import { QualityIssues } from '@/components/QualityIssues';
 import { ReviewPanel } from '@/components/ReviewPanel';
 import { TeamPanel } from '@/components/TeamPanel';
+import { Notice } from '@/components/ui';
 import type { QualityIssue } from '@/lib/quality';
 import type { ArtifactStatus } from '@/lib/review';
 import type { MemberRow } from '@/lib/members';
@@ -642,8 +643,8 @@ export function Workspace({ projectId }: { projectId: string }) {
         </div>
       </div>
 
-      {error ? <p className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</p> : null}
+      {error ? <Notice className="mb-3" kind="err">{error}</Notice> : null}
+      {notice ? <Notice className="mb-3" kind="warn">{notice}</Notice> : null}
 
       <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)_320px]">
         {/* 左：阶段与活动 */}

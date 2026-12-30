@@ -2,7 +2,7 @@
 
 // 通用 UI 组件：表单字段 / 文件上传 / 分页 / 操作提示 / 空状态（样式类见 globals.css）
 import { useRef, useState, type ReactNode } from 'react';
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, FileText, Inbox, Info, UploadCloud, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, FileText, Inbox, Info, UploadCloud, X } from 'lucide-react';
 import { cx } from '@/lib/cx';
 
 /** 表单字段：标签在上、控件在下，可附一行说明；required 只显示星号（校验由调用方负责） */
@@ -178,11 +178,11 @@ export function Pagination({ total, offset, limit, onPageChange, onLimitChange, 
   );
 }
 
-/** 操作提示：成功 / 错误 / 信息，可关闭 */
-export function Notice({ kind, children, onClose, className }: { kind: 'ok' | 'err' | 'info'; children: ReactNode; onClose?: () => void; className?: string }) {
-  const Icon = kind === 'ok' ? CheckCircle2 : kind === 'err' ? AlertCircle : Info;
+/** 操作提示：成功 / 错误 / 警告 / 信息，可关闭 */
+export function Notice({ kind, children, onClose, className }: { kind: 'ok' | 'err' | 'warn' | 'info'; children: ReactNode; onClose?: () => void; className?: string }) {
+  const Icon = kind === 'ok' ? CheckCircle2 : kind === 'err' ? AlertCircle : kind === 'warn' ? AlertTriangle : Info;
   return (
-    <div className={cx('alert', kind === 'ok' ? 'alert-ok' : kind === 'err' ? 'alert-err' : 'alert-info', className)} role={kind === 'err' ? 'alert' : 'status'}>
+    <div className={cx('alert', `alert-${kind}`, className)} role={kind === 'err' ? 'alert' : 'status'}>
       <Icon className="mt-px h-4 w-4 shrink-0" />
       <span className="min-w-0 flex-1 leading-5 [overflow-wrap:anywhere]">{children}</span>
       {onClose ? (

@@ -3,6 +3,7 @@
 // 客户门户视图：客户视角的简洁布局（不含内部导航）；项目卡片、阶段进度、已审批交付物确认与资料上传
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Notice } from '@/components/ui';
 
 export const PORTAL_STAGE_LABEL: Record<string, string> = { pending: '未开始', active: '进行中', done: '已完成', skipped: '已跳过' };
 
@@ -58,7 +59,7 @@ export function PortalView({ title, children }: { title: string; children: React
       <div className="mb-4 flex items-center justify-between">
         <div>
           <div className="text-[11px] uppercase tracking-wide text-blue-700">客户门户</div>
-          <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
+          <h1 className="page-title">{title}</h1>
         </div>
       </div>
       {children}
@@ -137,8 +138,8 @@ export function PortalProjectPanel({ detail: initial }: { detail: PortalDetail }
 
   return (
     <div className="space-y-4">
-      {error ? <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {msg ? <p className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{msg}</p> : null}
+      {error ? <Notice kind="err">{error}</Notice> : null}
+      {msg ? <Notice kind="ok">{msg}</Notice> : null}
 
       <section className="card p-4">
         <h2 className="text-sm font-semibold text-slate-800">项目信息</h2>

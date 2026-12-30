@@ -3,6 +3,7 @@
 // 系统概览：运行环境 / 模型配置状态 / 能力目录 / 业务计数 / 最近审计
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { Notice } from '@/components/ui';
 
 interface Overview {
   version: string;
@@ -50,7 +51,7 @@ export default function AdminOverviewPage() {
       .catch((e) => setError(e instanceof Error ? e.message : '加载失败'));
   }, []);
 
-  if (error) return <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>;
+  if (error) return <Notice kind="err">{error}</Notice>;
   if (!data) return <p className="text-sm text-slate-500">加载中…</p>;
 
   return (

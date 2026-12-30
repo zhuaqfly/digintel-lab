@@ -3,6 +3,7 @@
 // 租户管理：单库 tenantId 行级隔离；新建 / 改名 / 停用租户（用户归属调整在「用户管理」中完成）
 import { useCallback, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { EmptyState, Notice } from '@/components/ui';
 import Link from 'next/link';
 
 interface TenantRow {
@@ -67,24 +68,35 @@ export default function TenantsPage() {
           </>
         }
       />
-      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{notice}</p> : null}
+      {error ? <Notice className="mt-4" kind="err">{error}</Notice> : null}
+      {notice ? <Notice className="mt-4" kind="ok">{notice}</Notice> : null}
 
-      <div className="card mt-4 flex flex-wrap items-end gap-2 p-3">
-        <div className="w-64 max-w-full">
-          <div className="label">新建租户</div>
-          <input className="input" placeholder="租户名称" value={newName} maxLength={50} onChange={(e) => setNewName(e.target.value)} />
+      <div className="card mt-4">
+        <div className="card-header">
+          <div>
+            <div className="card-title">新建租户</div>
+            <div className="card-desc">租户用于隔离用户与项目；创建后可在下方改名或停用</div>
+          </div>
         </div>
-        <button type="button" className="btn btn-primary" disabled={!!busy || !newName.trim()} onClick={() => void act('tenant:create', '/api/admin/tenants', 'POST', { name: newName.trim() }, `租户「${newName.trim()}」已创建`).then(() => setNewName(''))}>
-          新建
-        </button>
+        <form
+          className="card-body flex flex-wrap items-center gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (newName.trim() && !busy) void act('tenant:create', '/api/admin/tenants', 'POST', { name: newName.trim() }, `租户「${newName.trim()}」已创建`).then(() => setNewName(''));
+          }}
+        >
+          <input className="input w-72 max-w-full" placeholder="租户名称" aria-label="租户名称" value={newName} maxLength={50} onChange={(e) => setNewName(e.target.value)} />
+          <button type="submit" className="btn btn-primary" disabled={!!busy || !newName.trim()}>
+            新建
+          </button>
+        </form>
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         {tenants.map((t) => {
           const suspended = t.status === 'suspended';
           return (
-            <div key={t.id} className="card p-3 text-xs">
+            <div key={t.id} className="card p-4 text-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <input className="input w-40 py-1 text-sm font-semibold text-slate-800" value={names[t.id] ?? t.name} disabled={!!busy} onChange={(e) => setNames({ ...names, [t.id]: e.target.value })} />
@@ -103,7 +115,7 @@ export default function TenantsPage() {
             </div>
           );
         })}
-        {tenants.length === 0 ? <p className="text-xs text-slate-400">尚无租户</p> : null}
+        {tenants.length === 0 ? <div className="card md:col-span-2"><EmptyState title="尚无租户" description="在上方输入租户名称创建第一个租户" /></div> : null}
       </div>
     </div>
   );

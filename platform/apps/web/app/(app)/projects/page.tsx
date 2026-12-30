@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { Notice } from '@/components/ui';
 import ProjectJourney, { domainColor, type JourneyProject, type JourneyType } from '@/components/projects/project-journey';
 import { compareDomains } from '@/lib/journey';
 
@@ -90,7 +91,7 @@ export default function ProjectsPage() {
         }
       />
 
-      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <Notice className="mt-4" kind="err">{error}</Notice> : null}
 
       {/* 状态 KPI：点击筛选下方卡片 */}
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">

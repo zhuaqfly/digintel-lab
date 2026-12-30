@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { RetrievalCase, RetrievalCaseResult } from '@digintel/eval';
 import { api, streamEvalRun, type CaseRow, type RunRow } from '@/lib/eval-run-client';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { Notice } from '@/components/ui';
 import type { RetrievalRunRow } from '@/lib/kb/retrieval-eval';
 
 interface SkillRow {
@@ -394,8 +395,8 @@ export default function EvalsPage() {
           </div>
         ) : null}
       </div>
-      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      {skills.length === 0 ? <p className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">目录中尚无评测用例（capabilities/evals/*.yaml），请先补充用例。</p> : null}
+      {error ? <Notice className="mt-4" kind="err">{error}</Notice> : null}
+      {skills.length === 0 ? <Notice className="mt-4" kind="warn">目录中尚无评测用例（capabilities/evals/*.yaml），请先补充用例。</Notice> : null}
       <div className="toolbar mt-4">
         <select className="select w-auto max-w-sm" value={skillId} onChange={(e) => setSkillId(e.target.value)} disabled={running}>
           {skills.map((s) => (

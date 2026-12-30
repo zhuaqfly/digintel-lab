@@ -3,6 +3,7 @@
 // 模型与成本看板：按日成本折线 + 用途 / 用户 / 模型汇总表（数据来自 /api/admin/usage）
 import { useCallback, useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { Notice } from '@/components/ui';
 
 interface Usage {
   total: { requests: number; promptTokens: number; completionTokens: number; cost: number; avgLatencyMs: number };
@@ -99,7 +100,7 @@ export default function UsagePage() {
           ))}
         </div>
       </div>
-      {error ? <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <Notice className="mt-4" kind="err">{error}</Notice> : null}
       {u ? (
         <>
           <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-5">
@@ -110,46 +111,92 @@ export default function UsagePage() {
               ['成本', money(u.total.cost)],
               ['平均耗时', `${u.total.avgLatencyMs} ms`],
             ].map(([k, v]) => (
-              <div key={k} className="rounded border border-slate-200 bg-white p-3">
+              <div key={k} className="card p-4">
                 <div className="text-xs text-slate-500">{k}</div>
-                <div className="text-lg font-semibold text-slate-900">{v}</div>
+                <div className="mt-1 text-xl font-semibold tracking-tight text-slate-900 tabular-nums">{v}</div>
               </div>
             ))}
           </div>
-          <div className="mt-4 rounded border border-slate-200 bg-white p-3">
-            <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="card mt-4 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span>每日成本（{PURPOSE_LABELS.map(([k, label]) => `${label} ${u.byPurpose[k]} 次`).join(' · ')}）</span>
               <span>成本按模型单价估算，mock 与未定价模型计 0</span>
             </div>
             <CostChart days={fillDays(u.byDay, data!.range)} />
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="rounded border border-slate-200 bg-white p-3">
-              <div className="mb-2 text-xs font-semibold text-slate-500">按用户</div>
-              <table className="w-full text-xs">
-                <thead><tr className="text-left text-slate-500"><th className="py-1">用户</th><th className="py-1">请求数</th><th className="py-1">成本</th></tr></thead>
+            <div className="card overflow-hidden">
+              <div className="card-header">
+                <span className="card-title">按用户</span>
+              </div>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>用户</th>
+                    <th className="text-right">请求数</th>
+                    <th className="text-right">成本</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  {u.byUser.map((x) => (<tr key={x.userId} className="border-t border-slate-100"><td className="py-1 text-slate-800">{x.name}</td><td className="whitespace-nowrap py-1">{num(x.requests)}</td><td className="whitespace-nowrap py-1">{money(x.cost)}</td></tr>))}
+                  {u.byUser.map((x) => (
+                    <tr key={x.userId}>
+                      <td className="text-slate-800">{x.name}</td>
+                      <td className="text-right">{num(x.requests)}</td>
+                      <td className="text-right">{money(x.cost)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-            <div className="rounded border border-slate-200 bg-white p-3">
-              <div className="mb-2 text-xs font-semibold text-slate-500">按模型</div>
-              <table className="w-full text-xs">
-                <thead><tr className="text-left text-slate-500"><th className="py-1">模型</th><th className="py-1">请求数</th><th className="py-1">成本</th></tr></thead>
+            <div className="card overflow-hidden">
+              <div className="card-header">
+                <span className="card-title">按模型</span>
+              </div>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>模型</th>
+                    <th className="text-right">请求数</th>
+                    <th className="text-right">成本</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  {u.byModel.map((x) => (<tr key={x.model} className="border-t border-slate-100"><td className="py-1 text-slate-800">{x.model}</td><td className="whitespace-nowrap py-1">{num(x.requests)}</td><td className="whitespace-nowrap py-1">{money(x.cost)}</td></tr>))}
+                  {u.byModel.map((x) => (
+                    <tr key={x.model}>
+                      <td className="font-mono text-xs text-slate-800">{x.model}</td>
+                      <td className="text-right">{num(x.requests)}</td>
+                      <td className="text-right">{money(x.cost)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
           </div>
-          <div className="mt-4 rounded border border-slate-200 bg-white p-3">
-            <div className="mb-2 text-xs font-semibold text-slate-500">按 Skill（评测用量）</div>
-            {u.bySkill.length === 0 ? <p className="text-xs text-slate-400">尚无按 Skill 记录的用量（新评测运行后产生）</p> : (
-              <table className="w-full text-xs">
-                <thead><tr className="text-left text-slate-500"><th className="py-1">Skill</th><th className="py-1">请求数</th><th className="py-1">输入 token</th><th className="py-1">输出 token</th><th className="py-1">成本</th></tr></thead>
+          <div className="card mt-4 overflow-hidden">
+            <div className="card-header">
+              <span className="card-title">按 Skill（评测用量）</span>
+            </div>
+            {u.bySkill.length === 0 ? <p className="px-5 py-6 text-xs text-slate-400">尚无按 Skill 记录的用量（新评测运行后产生）</p> : (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Skill</th>
+                    <th className="text-right">请求数</th>
+                    <th className="text-right">输入 token</th>
+                    <th className="text-right">输出 token</th>
+                    <th className="text-right">成本</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  {u.bySkill.map((x) => (<tr key={x.skillId} className="border-t border-slate-100"><td className="py-1 text-slate-800">{x.skillId}</td><td className="whitespace-nowrap py-1">{num(x.requests)}</td><td className="whitespace-nowrap py-1">{num(x.promptTokens)}</td><td className="whitespace-nowrap py-1">{num(x.completionTokens)}</td><td className="whitespace-nowrap py-1">{money(x.cost)}</td></tr>))}
+                  {u.bySkill.map((x) => (
+                    <tr key={x.skillId}>
+                      <td className="font-mono text-xs text-slate-800">{x.skillId}</td>
+                      <td className="text-right">{num(x.requests)}</td>
+                      <td className="text-right">{num(x.promptTokens)}</td>
+                      <td className="text-right">{num(x.completionTokens)}</td>
+                      <td className="text-right">{money(x.cost)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             )}
