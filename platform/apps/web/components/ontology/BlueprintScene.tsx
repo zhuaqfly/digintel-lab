@@ -1,17 +1,27 @@
 'use client';
 
-// 战略蓝图（企业转型总览页顶部的统领区）：把本体图层叠成可旋转的 3D 蓝图——纯 CSS 3D（不依赖 three.js），
+// 战略蓝图（企业转型总览页的导航中枢）：把本体图层叠成可旋转的 3D 蓝图——纯 CSS 3D（不依赖 three.js），
 // 俯视 / 等轴 / 侧视三种预设视角，鼠标移动有视差、可拖拽旋转；层与层之间的光束是转型主线上的联系（数字为关系数），
-// 度量层作为贯穿各层的纵向轴。悬停 / 点击某个图层，右侧「蓝图解读」显示该层的对象构成；三个视角入口跳到页面各节
+// 度量层作为贯穿各层的纵向轴。悬停图层只在右侧「蓝图解读」预览，点击图层则固定解读（鼠标移开不变），
+// 解读里可下钻：类型 → 对象 → 在图谱中打开；三个视角入口打开页面下方的对应视角内容
 import { Fragment, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import { blueprint, type Blueprint, type BlueprintLayer, type BlueprintLink, type BlueprintType } from './blueprint';
 import { maturitySummary } from './MaturityTab';
 import { fmt, type Payload } from './types';
 
+/** 页面的三个视角（与 page.tsx 的视角切换一致） */
+export type LensKey = 'maturity' | 'analysis' | 'graph';
+export const LENSES: [LensKey, string, string][] = [
+  ['maturity', '成熟度视角', '现状与目标'],
+  ['analysis', '优先级视角', '先做什么'],
+  ['graph', '图谱视角', '对象与关系'],
+];
 interface Props {
   payload: Payload;
-  /** 跳到页面某一节（成熟度 / 优先级 / 图谱） */
-  onOpenSection: (id: string) => void;
+  /** 当前打开的视角（用于高亮入口） */
+  lens: LensKey;
+  /** 打开某个视角；图谱视角可带图层过滤或直接选中的节点 */
+  onOpenLens: (lens: LensKey, opts?: { layer?: string; node?: string }) => void;
 }
 
 /** 图层平面的宽 / 深、层间距、玻璃厚度（px） */
@@ -31,24 +41,21 @@ const VIEW_LABELS: [ViewKey, string][] = [
   ['iso', '等轴'],
   ['side', '侧视'],
 ];
-/** 页面下方的三个视角入口：节 id、名称、一句话 */
-const LENSES: [string, string, string][] = [
-  ['sec-maturity', '成熟度视角', '现状与目标'],
-  ['sec-analysis', '优先级视角', '先做什么、值不值'],
-  ['sec-graph', '图谱视角', '对象与关系'],
-];
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 /** 让文字始终朝向读者的反旋转（抵消场景的 rotateX / rotateZ） */
 const billboard = (rx: number, rz: number) => `rotateZ(${-rz}deg) rotateX(${-rx}deg)`;
 
-export function BlueprintScene({ payload, onOpenSection }: Props) {
+export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
   const data = useMemo(() => blueprint(payload), [payload]);
   const [view, setView] = useState<ViewKey | null>('iso');
   const [base, setBase] = useState<{ rx: number; rz: number }>(VIEWS.iso);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  /** 悬停预览的图层 / 点击固定的图层（固定优先：固定后鼠标移到别的层，解读不变） */
   const [hover, setHover] = useState<string | null>(null);
-  const [active, setActive] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
+  /** 解读面板里展开到对象清单的类型 */
+  const [openType, setOpenType] = useState<string | null>(null);
   const [fit, setFit] = useState(1);
   const [reduced, setReduced] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -57,7 +64,7 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
   const moved = useRef(false);
 
   const angle = { rx: clamp(base.rx + parallax.y * 8, 12, 80), rz: base.rz + parallax.x * 8 };
-  const focusKey = hover ?? active;
+  const focusKey = pinned ?? hover;
   const focus = data.layers.find((l) => l.key === focusKey) ?? null;
 
   // 按容器宽度缩放场景；尊重「减少动态效果」系统偏好（关闭视差与浮动）
@@ -105,6 +112,29 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
     drag.current = null;
     setDragging(false);
   };
+  /** 点击图层：固定解读（再点同一层取消）；点到图层上的对象瓦片时直接展开到该类型 */
+  const pinLayer = (key: string, type?: string) => {
+    if (pinned === key && !type) {
+      setPinned(null);
+      setOpenType(null);
+      return;
+    }
+    setPinned(key);
+    setOpenType(type ?? null);
+  };
+  const unpin = () => {
+    setPinned(null);
+    setOpenType(null);
+  };
+  // 固定后按 Esc 取消
+  useEffect(() => {
+    if (!pinned) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') unpin();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pinned]);
 
   const zOf = (key: string) => {
     const i = data.layers.findIndex((l) => l.key === key);
@@ -133,7 +163,7 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
             <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-cyan-300/80">Strategic Blueprint · 战略蓝图</div>
             <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">一张蓝图统领转型：{payload.enterprise.name} 从动因到交付</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
-              本体的六个图层叠成战略蓝图：层上是企业的转型对象（实心为本企业、空心为参考库模板），层间光束是转型主线上的联系；悬停或点击图层看解读，拖拽或切换视角从不同维度观察。
+              本体的六个图层叠成战略蓝图：层上是企业的转型对象（实心为本企业、空心为参考库模板），层间光束是转型主线上的联系。悬停图层预览解读，点击图层固定解读并下钻到对象，再从右侧或下方视角栏进入成熟度 / 优先级 / 图谱。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -153,7 +183,7 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
                 </button>
               ))}
             </span>
-            <span className="text-[11px] text-slate-500">拖拽旋转 · 悬停图层看解读</span>
+            <span className="text-[11px] text-slate-500">拖拽旋转 · 悬停预览 · 点击固定</span>
           </div>
         </header>
 
@@ -168,6 +198,10 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
               onPointerLeave={() => setParallax({ x: 0, y: 0 })}
+              onClick={(e) => {
+                // 点到图层以外的空白处取消固定（拖动过的不算点击）
+                if (!moved.current && !(e.target as HTMLElement).closest('[data-layer]')) unpin();
+              }}
             >
               <div className={`absolute inset-0 ${reduced ? '' : 'blueprint-float'}`} style={{ transformStyle: 'preserve-3d' }}>
                 <div
@@ -185,11 +219,13 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
                       z={zOf(layer.key)}
                       angle={angle}
                       highlighted={focusKey === layer.key}
+                      hovered={hover === layer.key}
                       dim={focusKey !== null && focusKey !== layer.key}
                       moved={moved}
                       onEnter={() => setHover(layer.key)}
                       onLeave={() => setHover((h) => (h === layer.key ? null : h))}
-                      onClick={() => setActive((a) => (a === layer.key ? null : layer.key))}
+                      onClick={(type) => pinLayer(layer.key, type)}
+                      onUnpin={unpin}
                     />
                   ))}
                   {data.links.map((link) => (
@@ -216,20 +252,39 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
           </div>
 
           <aside className="flex min-w-0 flex-col gap-3">
-            <section className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
-              <div className="flex items-center justify-between gap-2">
+            <section className="flex max-h-[470px] flex-col rounded-xl border border-white/10 bg-white/[0.04]">
+              <div className="flex items-center justify-between gap-2 px-4 pt-4">
                 <h3 className="text-sm font-semibold text-white">{focus ? `L${focus.index} ${focus.name}` : '蓝图解读'}</h3>
-                <span className="text-[11px] text-slate-500">{focus ? (active === focus.key ? '已固定 · 再点一次取消' : '点击图层可固定') : '悬停或点击左侧图层'}</span>
+                {focus ? (
+                  pinned === focus.key ? (
+                    <button type="button" onClick={unpin} className="shrink-0 rounded-md border border-cyan-300/40 px-2 py-0.5 text-[11px] text-cyan-200 hover:bg-cyan-300/10" title="取消固定（Esc）">
+                      已固定 · 取消
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => pinLayer(focus.key)} className="shrink-0 rounded-md border border-white/15 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-white/10">
+                      点击固定
+                    </button>
+                  )
+                ) : (
+                  <span className="text-[11px] text-slate-500">悬停预览 · 点击固定</span>
+                )}
               </div>
-              {focus ? <LayerDetail layer={focus} onOpenGraph={() => onOpenSection('sec-graph')} /> : <Overview data={data} payload={payload} onOpenSection={onOpenSection} />}
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+                {focus ? (
+                  <LayerDetail layer={focus} payload={payload} pinned={pinned === focus.key} openType={openType} onToggleType={(key) => setOpenType((t) => (t === key ? null : key))} onOpenLens={onOpenLens} />
+                ) : (
+                  <Overview data={data} payload={payload} lens={lens} onOpenLens={onOpenLens} />
+                )}
+              </div>
             </section>
             <div className="grid grid-cols-3 gap-2">
               {LENSES.map(([id, label, sub]) => (
                 <button
                   key={id}
                   type="button"
-                  onClick={() => onOpenSection(id)}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition hover:border-cyan-300/40 hover:bg-white/[0.08]"
+                  aria-pressed={lens === id}
+                  onClick={() => onOpenLens(id)}
+                  className={`rounded-xl border px-3 py-2.5 text-left transition hover:border-cyan-300/40 hover:bg-white/[0.08] ${lens === id ? 'border-cyan-300/50 bg-white/[0.1]' : 'border-white/10 bg-white/[0.04]'}`}
                 >
                   <div className="text-xs font-semibold text-white">{label}</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">{sub}</div>
@@ -244,11 +299,19 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
           {data.spine.map((s, i) => (
             <Fragment key={s.key}>
               {i > 0 ? <span className="blueprint-line h-px w-5 shrink-0" /> : null}
-              <span className="flex shrink-0 items-baseline gap-1.5 rounded-md px-1.5 py-1" title={s.sub ?? s.label}>
+              <button
+                type="button"
+                className="flex shrink-0 items-baseline gap-1.5 rounded-md px-1.5 py-1 transition hover:bg-white/10"
+                title={`${s.sub ?? s.label} · 点击在图谱中查看`}
+                onClick={() => {
+                  const layer = SPINE_LAYER[s.key];
+                  onOpenLens('graph', layer ? { layer } : undefined);
+                }}
+              >
                 <span className="text-xs text-slate-300">{s.label}</span>
                 <span className="text-sm font-semibold tabular-nums text-white">{s.count}</span>
                 {s.ref ? <span className="text-[10px] tabular-nums text-slate-500" title="参考库模板数">+{s.ref}</span> : null}
-              </span>
+              </button>
             </Fragment>
           ))}
         </div>
@@ -257,44 +320,65 @@ export function BlueprintScene({ payload, onOpenSection }: Props) {
   );
 }
 
+/** 转型主线各环节所在的图层（点击环节在图谱中按该层查看） */
+const SPINE_LAYER: Record<string, string> = {
+  driver: 'driver',
+  assessment: 'driver',
+  goal: 'driver',
+  capability: 'business',
+  foundation: 'solution',
+  initiative: 'change',
+  project: 'change',
+  deliverable: 'consulting',
+};
+
 /** 图层：一块玻璃板（带四个侧面）+ 上的对象瓦片 + 始终朝向读者的层标签 */
 function Plane({
   layer,
   z,
   angle,
   highlighted,
+  hovered,
   dim,
   moved,
   onEnter,
   onLeave,
   onClick,
+  onUnpin,
 }: {
   layer: BlueprintLayer;
   z: number;
   angle: { rx: number; rz: number };
   highlighted: boolean;
+  hovered: boolean;
   dim: boolean;
   moved: MutableRefObject<boolean>;
   onEnter: () => void;
   onLeave: () => void;
-  onClick: () => void;
+  /** 点击图层（点到对象瓦片时带该类型 key） */
+  onClick: (type?: string) => void;
+  onUnpin: () => void;
 }) {
   const a = layer.accent;
   const cols = layer.types.length <= 3 ? 3 : 4;
+  const lit = highlighted || hovered;
   const face = 'absolute transition-opacity duration-300';
-  const faceStyle = { background: 'linear-gradient(180deg, rgba(51,65,85,0.95), rgba(15,23,42,0.7))', boxShadow: `inset 0 0 0 1px ${a}55`, opacity: dim ? 0.3 : highlighted ? 1 : 0.8 };
+  const faceStyle = { background: 'linear-gradient(180deg, rgba(51,65,85,0.95), rgba(15,23,42,0.7))', boxShadow: `inset 0 0 0 1px ${a}55`, opacity: dim ? 0.3 : lit ? 1 : 0.8 };
   return (
     <div
       data-layer={layer.key}
       role="button"
       tabIndex={0}
-      aria-label={`L${layer.index} ${layer.name}，本企业 ${layer.count} 个对象${layer.ref ? `，参考库 ${layer.ref} 个模板` : ''}，查看解读`}
+      aria-pressed={highlighted}
+      aria-label={`L${layer.index} ${layer.name}，本企业 ${layer.count} 个对象${layer.ref ? `，参考库 ${layer.ref} 个模板` : ''}，点击固定解读`}
       className="absolute cursor-pointer outline-none"
       style={{ left: -W / 2, top: -D / 2, width: W, height: D, transform: `translateZ(${z}px)`, transformStyle: 'preserve-3d' }}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
-      onClick={() => {
-        if (!moved.current) onClick();
+      onClick={(e) => {
+        if (moved.current) return;
+        const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-type]');
+        onClick(tile?.dataset.type ?? undefined);
       }}
       onFocus={onEnter}
       onBlur={onLeave}
@@ -302,6 +386,8 @@ function Plane({
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick();
+        } else if (e.key === 'Escape') {
+          onUnpin();
         }
       }}
     >
@@ -309,9 +395,9 @@ function Plane({
       <div
         className="absolute inset-0 rounded-xl transition-opacity duration-300"
         style={{
-          opacity: dim ? 0.4 : highlighted ? 1 : 0.75,
+          opacity: dim ? 0.4 : lit ? 1 : 0.75,
           background: `linear-gradient(135deg, ${a}3d, ${a}1f 45%, rgba(15,23,42,0.72))`,
-          boxShadow: highlighted ? `inset 0 0 0 1px ${a}, 0 0 36px ${a}66, inset 0 0 80px ${a}26` : `inset 0 0 0 1px ${a}73, 0 0 24px ${a}33, inset 0 0 60px ${a}14`,
+          boxShadow: lit ? `inset 0 0 0 1px ${a}, 0 0 36px ${a}66, inset 0 0 80px ${a}26` : `inset 0 0 0 1px ${a}73, 0 0 24px ${a}33, inset 0 0 60px ${a}14`,
           backgroundImage: `linear-gradient(${a}2e 1px, transparent 1px), linear-gradient(90deg, ${a}2e 1px, transparent 1px), linear-gradient(135deg, ${a}3d, ${a}1f 45%, rgba(15,23,42,0.72))`,
           backgroundSize: '30px 30px, 30px 30px, 100% 100%',
         }}
@@ -344,7 +430,7 @@ function Tile({ t }: { t: BlueprintType }) {
   const dots = t.heat?.slice(0, 12) ?? Array.from({ length: Math.min(t.count, 12) }, () => t.color);
   const refDots = Math.min(t.ref, 6);
   return (
-    <div className="min-w-0 rounded-md border px-2 py-1.5" style={{ borderColor: `${t.color}59`, background: 'rgba(15,23,42,0.82)', boxShadow: `inset 2px 0 0 ${t.color}` }}>
+    <div data-type={t.key} title={`${t.name}：本企业 ${t.count} 个${t.ref ? `，参考库 ${t.ref} 个模板` : ''} · 点击在解读中展开`} className="min-w-0 rounded-md border px-2 py-1.5" style={{ borderColor: `${t.color}59`, background: 'rgba(15,23,42,0.82)', boxShadow: `inset 2px 0 0 ${t.color}` }}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate text-[11px] text-slate-300">{t.name}</span>
         <span className="text-base font-semibold leading-none tabular-nums text-white">{t.count}</span>
@@ -412,43 +498,117 @@ function Axis({ name, count, zBottom, zTop, zs, angle }: { name: string; count: 
   );
 }
 
-/** 固定 / 悬停图层的解读：说明 + 各类型对象数（参考库模板数、成熟度均值）+ 跳到图谱 */
-function LayerDetail({ layer, onOpenGraph }: { layer: BlueprintLayer; onOpenGraph: () => void }) {
+/** 图层的解读：说明 + 与其它层的主线联系 + 各类型对象（点击展开到对象清单，点对象在图谱中打开）+ 在图谱中按此层查看 */
+function LayerDetail({
+  layer,
+  payload,
+  pinned,
+  openType,
+  onToggleType,
+  onOpenLens,
+}: {
+  layer: BlueprintLayer;
+  payload: Payload;
+  pinned: boolean;
+  openType: string | null;
+  onToggleType: (key: string) => void;
+  onOpenLens: Props['onOpenLens'];
+}) {
+  const links = useMemo(() => blueprint(payload).links.filter((l) => l.from === layer.key || l.to === layer.key), [payload, layer.key]);
+  const layerName = (key: string) => payload.schema.layers.find((l) => l.key === key)?.name ?? key;
   return (
     <div className="mt-2">
       <p className="text-xs leading-relaxed text-slate-400">{layer.description}</p>
-      <div className="mt-3 grid grid-cols-2 gap-1.5">
-        {layer.types.map((t) => (
-          <div key={t.key} className="rounded-md border border-white/10 bg-slate-900/60 px-2 py-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[11px] text-slate-300">
-                <i className="inline-block h-2 w-2 rounded-sm" style={{ background: t.color }} />
-                {t.name}
-              </span>
-              <span className="text-sm font-semibold tabular-nums text-white">{t.count}</span>
-            </div>
-            <div className="mt-0.5 text-[10px] tabular-nums text-slate-500">
-              {t.ref ? `参考库 ${t.ref} 个模板` : ''}
-              {t.maturity ? ` · 现状 ${t.maturity.current.toFixed(1)} → 目标 ${t.maturity.target.toFixed(1)}` : ''}
-              {!t.ref && !t.maturity ? (t.count ? '全部为本企业对象' : '尚无对象') : ''}
-            </div>
-          </div>
-        ))}
+
+      {links.length ? (
+        <div className="mt-3">
+          <div className="text-[11px] font-medium tracking-wider text-slate-500">与其它层的主线联系</div>
+          <ul className="mt-1 space-y-1">
+            {links.map((l) => {
+              const inbound = l.to === layer.key;
+              return (
+                <li key={l.key} className="flex items-center justify-between gap-2 rounded-md border border-white/10 bg-slate-900/60 px-2 py-1 text-[11px]">
+                  <span className="min-w-0 truncate text-slate-300">
+                    <span className="text-slate-500">{inbound ? '←' : '→'}</span> {l.label}
+                    <span className="text-slate-500">
+                      （{inbound ? '来自' : '流向'}
+                      {layerName(inbound ? l.from : l.to)}）
+                    </span>
+                  </span>
+                  <b className="shrink-0 tabular-nums text-white">{l.count}</b>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-3">
+        <div className="text-[11px] font-medium tracking-wider text-slate-500">对象构成 · 点击类型展开清单</div>
+        <ul className="mt-1 space-y-1">
+          {layer.types.map((t) => {
+            const open = openType === t.key;
+            // 本企业对象排前，参考库模板排后，各按名称排序
+            const nodes = payload.graph.nodes
+              .filter((n) => n.type === t.key)
+              .sort((a, b) => Number(a.enterpriseId === null) - Number(b.enterpriseId === null) || a.name.localeCompare(b.name, 'zh-CN'));
+            const shown = nodes.slice(0, 30);
+            return (
+              <li key={t.key} className="rounded-md border border-white/10 bg-slate-900/60">
+                <button type="button" onClick={() => onToggleType(t.key)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left hover:bg-white/5" style={{ opacity: t.count + t.ref === 0 ? 0.6 : 1 }}>
+                  <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-slate-300">
+                    <i className="inline-block h-2 w-2 shrink-0 rounded-sm" style={{ background: t.color }} />
+                    <span className="truncate">{t.name}</span>
+                  </span>
+                  <span className="flex shrink-0 items-baseline gap-1 tabular-nums">
+                    {t.maturity ? <span className="text-[10px] text-slate-500">{t.maturity.current.toFixed(1)} → {t.maturity.target.toFixed(1)}</span> : null}
+                    {t.ref ? <span className="text-[10px] text-slate-500">+{t.ref} 参考</span> : null}
+                    <b className="text-sm font-semibold text-white">{t.count}</b>
+                    <span className="ml-0.5 text-[10px] text-slate-500">{open ? '▴' : '▾'}</span>
+                  </span>
+                </button>
+                {open ? (
+                  <ul className="max-h-40 space-y-0.5 overflow-y-auto border-t border-white/10 px-2 py-1.5">
+                    {shown.map((n) => (
+                      <li key={n.id}>
+                        <button
+                          type="button"
+                          onClick={() => onOpenLens('graph', { node: n.id })}
+                          className="flex w-full items-center justify-between gap-2 rounded px-1.5 py-0.5 text-left text-[11px] hover:bg-white/10"
+                          title="在图谱中打开"
+                        >
+                          <span className={`min-w-0 truncate ${n.enterpriseId === null ? 'text-slate-500' : 'text-slate-200'}`}>{n.name}</span>
+                          <span className="shrink-0 text-[10px] text-slate-500">
+                            {n.enterpriseId === null ? '模板' : n.maturity ? `L${Math.max(1, Math.min(5, Math.floor(n.maturity.current)))}` : ''}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                    {nodes.length > shown.length ? <li className="px-1.5 pt-0.5 text-[10px] text-slate-500">还有 {nodes.length - shown.length} 个，在图谱中查看全部</li> : null}
+                    {nodes.length === 0 ? <li className="px-1.5 py-0.5 text-[10px] text-slate-500">尚无对象</li> : null}
+                  </ul>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </div>
+
       <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-500">
         <span className="tabular-nums">
           本企业 {layer.count} 个对象{layer.ref ? ` · 参考库 ${layer.ref} 个模板` : ''}
+          {pinned ? '' : ' · 悬停预览中'}
         </span>
-        <button type="button" onClick={onOpenGraph} className="font-medium text-cyan-300 hover:underline">
-          在图谱中查看 →
+        <button type="button" onClick={() => onOpenLens('graph', { layer: layer.key })} className="shrink-0 font-medium text-cyan-300 hover:underline">
+          在图谱中查看此层 →
         </button>
       </div>
     </div>
   );
 }
 
-/** 整体解读：成熟度、优先级、价值与回报、校验的关键数（点任一项跳到对应节） */
-function Overview({ data, payload, onOpenSection }: { data: Blueprint; payload: Payload; onOpenSection: (id: string) => void }) {
+/** 整体解读：成熟度、优先级、价值与回报、校验的关键数（点任一项打开对应视角） */
+function Overview({ data, payload, lens, onOpenLens }: { data: Blueprint; payload: Payload; lens: LensKey; onOpenLens: Props['onOpenLens'] }) {
   const maturity = maturitySummary(payload);
   const m = payload.views.matrix;
   const v = payload.views.value.summary;
@@ -456,23 +616,26 @@ function Overview({ data, payload, onOpenSection }: { data: Blueprint; payload: 
   const broken = v.outcomes - v.addressed;
   const quick = m.filter((e) => e.quadrant === '速赢').length;
   const key = m.filter((e) => e.quadrant === '重点攻关').length;
-  const cells: [string, string, string, string, string][] = [
-    ['sec-maturity', '整体成熟度', maturity?.assessed ? maturity.current.toFixed(1) : '—', maturity?.assessed ? `${maturity.level} · ${maturity.assessed} 个能力已评估` : '尚无能力参与评估', 'text-sky-300'],
-    ['sec-analysis', '优先推进', String(quick + key), `速赢 ${quick} · 重点攻关 ${key}`, 'text-emerald-300'],
-    ['sec-analysis', '价值链断点', String(broken), broken ? `${broken} 项成效没有举措贡献` : '每项成效都有举措贡献', broken ? 'text-rose-300' : 'text-emerald-300'],
-    ['sec-analysis', '组合 NPV（万元）', fmt(roi.npv), `投资 ${fmt(roi.investment)} · 年净收益 ${fmt(roi.annualNet)}`, 'text-cyan-300'],
-    ['sec-analysis', '交付物已出文件', `${v.delivered} / ${v.deliverables}`, v.deliverables ? `共 ${v.projects} 个项目` : '尚未定义交付物', v.delivered < v.deliverables ? 'text-amber-300' : 'text-emerald-300'],
-    ['sec-graph', '校验问题', String(payload.issues.length), payload.issues.length ? '到「复盘与校验」定位修复' : '整图符合本体规则', payload.issues.length ? 'text-amber-300' : 'text-emerald-300'],
+  const cells: [LensKey, string, string, string, string][] = [
+    ['maturity', '整体成熟度', maturity?.assessed ? maturity.current.toFixed(1) : '—', maturity?.assessed ? `${maturity.level} · ${maturity.assessed} 个能力已评估` : '尚无能力参与评估', 'text-sky-300'],
+    ['analysis', '优先推进', String(quick + key), `速赢 ${quick} · 重点攻关 ${key}`, 'text-emerald-300'],
+    ['analysis', '价值链断点', String(broken), broken ? `${broken} 项成效没有举措贡献` : '每项成效都有举措贡献', broken ? 'text-rose-300' : 'text-emerald-300'],
+    ['analysis', '组合 NPV（万元）', fmt(roi.npv), `投资 ${fmt(roi.investment)} · 年净收益 ${fmt(roi.annualNet)}`, 'text-cyan-300'],
+    ['analysis', '交付物已出文件', `${v.delivered} / ${v.deliverables}`, v.deliverables ? `共 ${v.projects} 个项目` : '尚未定义交付物', v.delivered < v.deliverables ? 'text-amber-300' : 'text-emerald-300'],
+    ['graph', '校验问题', String(payload.issues.length), payload.issues.length ? '到「复盘与校验」定位修复' : '整图符合本体规则', payload.issues.length ? 'text-amber-300' : 'text-emerald-300'],
   ];
   return (
-    <div className="mt-3">
+    <div className="mt-2">
       <p className="text-xs leading-relaxed text-slate-400">
-        蓝图共 {data.layers.length} 个图层、{data.own} 个本企业对象（参考库 {data.total - data.own} 个模板），层间 {data.links.reduce((s, l) => s + l.count, 0)} 条主线联系。
+        蓝图共 {data.layers.length} 个图层、{data.own} 个本企业对象（参考库 {data.total - data.own} 个模板），层间 {data.links.reduce((s, l) => s + l.count, 0)} 条主线联系。点击图层固定解读并下钻到对象，或从下方选择视角：
       </p>
       <div className="mt-3 grid grid-cols-2 gap-1.5">
         {cells.map(([href, label, value, sub, tone], i) => (
-          <button key={i} type="button" onClick={() => onOpenSection(href)} className="rounded-md border border-white/10 bg-slate-900/60 px-2.5 py-2 text-left transition hover:border-cyan-300/40 hover:bg-slate-900/80">
-            <div className="text-[11px] text-slate-400">{label}</div>
+          <button key={i} type="button" onClick={() => onOpenLens(href)} className="rounded-md border border-white/10 bg-slate-900/60 px-2.5 py-2 text-left transition hover:border-cyan-300/40 hover:bg-slate-900/80">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] text-slate-400">{label}</span>
+              {lens === href ? <span className="text-[9px] text-cyan-300">正在看</span> : null}
+            </div>
             <div className={`mt-0.5 text-lg font-semibold leading-none tabular-nums ${tone}`}>{value}</div>
             <div className="mt-1 text-[10px] leading-snug text-slate-500">{sub}</div>
           </button>

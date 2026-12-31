@@ -171,11 +171,31 @@ const SCOPES: [Scope, string][] = [
   ['reference', '仅参考'],
 ];
 
-export function GraphCanvas({ payload, selected, onSelect, onAdd }: { payload: Payload; selected: string | null; onSelect: (id: string | null) => void; onAdd: () => void }) {
+export function GraphCanvas({
+  payload,
+  selected,
+  onSelect,
+  onAdd,
+  layerFilter = null,
+  onClearLayerFilter,
+}: {
+  payload: Payload;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  onAdd: () => void;
+  /** 只看某个本体图层（从战略蓝图点进来）；null 表示不过滤 */
+  layerFilter?: string | null;
+  onClearLayerFilter?: () => void;
+}) {
   const { schema, graph } = payload;
-  const layout = useMemo(() => layoutGraph(payload), [payload]);
+  // 按蓝图图层过滤时只用该层排版（一行），否则过滤后的节点会缩在全图布局的一角看不清
+  const layout = useMemo(
+    () => layoutGraph(layerFilter ? { ...payload, schema: { ...payload.schema, layers: payload.schema.layers.filter((l) => l.key === layerFilter) } } : payload),
+    [payload, layerFilter],
+  );
   const typeName = Object.fromEntries(schema.nodeTypes.map((t) => [t.key, t.name]));
   const relName = Object.fromEntries(schema.relationTypes.map((r) => [r.key, r.name]));
+  const typeLayer = Object.fromEntries(schema.nodeTypes.map((t) => [t.key, t.layer]));
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
@@ -206,13 +226,14 @@ export function GraphCanvas({ payload, selected, onSelect, onAdd }: { payload: P
   }, [vp, layout]);
   const zoomCenter = (factor: number) => setView((v) => zoomAt(v, vp.w / 2, vp.h / 2, factor));
 
-  // 首次拿到容器尺寸（或切换企业）时适应画布
+  // 首次拿到容器尺寸（或切换企业 / 图层过滤）时适应画布
+  const fitKey = `${payload.enterprise.id}|${layerFilter ?? ''}`;
   useEffect(() => {
-    if (vp.w && fittedFor.current !== payload.enterprise.id) {
-      fittedFor.current = payload.enterprise.id;
+    if (vp.w && fittedFor.current !== fitKey) {
+      fittedFor.current = fitKey;
       fit();
     }
-  }, [vp, payload.enterprise.id, fit]);
+  }, [vp, fitKey, fit]);
 
   // 滚轮以鼠标为中心缩放（原生监听以便 preventDefault 阻止页面滚动）
   useEffect(() => {
@@ -265,14 +286,19 @@ export function GraphCanvas({ payload, selected, onSelect, onAdd }: { payload: P
     return set;
   }, [selected, adjacency]);
   const q = query.trim();
-  const visSet = useMemo(() => {
-    const inScope = (n: Node) => (scope === 'enterprise' ? n.enterpriseId !== null : scope === 'reference' ? n.enterpriseId === null : true);
-    return new Set(
-      graph.nodes
-        .filter((n) => inScope(n) && !hidden[n.type] && !(focus && neighborhood && !neighborhood.has(n.id)))
-        .map((n) => n.id),
-    );
-  }, [graph.nodes, scope, hidden, focus, neighborhood]);
+  /** 类型是否被隐藏：图例里手动关掉的，或不在当前蓝图图层过滤范围内的 */
+  const isOff = (type: string) => !!hidden[type] || (layerFilter != null && typeLayer[type] !== layerFilter);
+  const visSet = useMemo(
+    () => {
+      const inScope = (n: Node) => (scope === 'enterprise' ? n.enterpriseId !== null : scope === 'reference' ? n.enterpriseId === null : true);
+      return new Set(
+        graph.nodes
+          .filter((n) => inScope(n) && !hidden[n.type] && !(layerFilter != null && typeLayer[n.type] !== layerFilter) && !(focus && neighborhood && !neighborhood.has(n.id)))
+          .map((n) => n.id),
+      );
+    },
+    [graph.nodes, scope, hidden, layerFilter, focus, neighborhood],
+  );
   const match = (n: Node) => !q || n.name.includes(q) || n.id.includes(q) || (n.summary ?? '').includes(q);
 
   const focusId = hover?.id ?? selected;
@@ -313,7 +339,7 @@ export function GraphCanvas({ payload, selected, onSelect, onAdd }: { payload: P
     if (!r) return;
     setHover({ id, x: e.clientX - r.left, y: e.clientY - r.top });
   };
-  const anyHidden = Object.values(hidden).some(Boolean);
+  const anyHidden = Object.values(hidden).some(Boolean) || layerFilter != null;
   const k = view.k;
 
   return (
@@ -330,8 +356,23 @@ export function GraphCanvas({ payload, selected, onSelect, onAdd }: { payload: P
         <button type="button" className="btn btn-ghost btn-sm" aria-pressed={focus} disabled={!selected} onClick={() => setFocus((f) => !f)} title={selected ? '只显示所选节点的两跳邻域' : '先在图中选中一个节点'}>
           聚焦邻域
         </button>
+        {layerFilter ? (
+          <span className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs text-indigo-900">
+            蓝图图层：{schema.layers.find((l) => l.key === layerFilter)?.name ?? layerFilter}
+            <button type="button" className="text-indigo-500 hover:text-indigo-900" onClick={onClearLayerFilter} title="取消图层过滤" aria-label="取消图层过滤">
+              ×
+            </button>
+          </span>
+        ) : null}
         {anyHidden ? (
-          <button type="button" className="text-xs text-blue-700 hover:underline" onClick={() => setHidden({})}>
+          <button
+            type="button"
+            className="text-xs text-blue-700 hover:underline"
+            onClick={() => {
+              setHidden({});
+              onClearLayerFilter?.();
+            }}
+          >
             显示全部类型
           </button>
         ) : null}
@@ -357,7 +398,7 @@ export function GraphCanvas({ payload, selected, onSelect, onAdd }: { payload: P
                   {types.map((t) => {
                     const total = graph.nodes.filter((n) => n.type === t.key).length;
                     const shown = graph.nodes.filter((n) => n.type === t.key && visSet.has(n.id)).length;
-                    const off = !!hidden[t.key];
+                    const off = isOff(t.key);
                     return (
                       <li key={t.key}>
                         <button

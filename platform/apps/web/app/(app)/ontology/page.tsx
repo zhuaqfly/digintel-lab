@@ -1,27 +1,19 @@
 'use client';
 
-// 企业转型总览：顶部以「战略蓝图」统领（本体图层叠成可旋转的 3D 蓝图，层间光束为转型主线，右侧解读图层与关键数）→ 吸顶锚点导航（滚动时高亮当前节）
-// → 三个视角依次铺开：成熟度评估（主模型 + 辅助模型）/ 优先级分析（优先级、价值、ROI、复盘、校验）/ 企业图谱（可缩放画布 + 右侧检查器）；
-// 本体对象目录见「本体与能力 → 本体模型」。URL 参数：?enterprise= 企业、?tab= 旧页签名（打开后滚动到对应节）、?node= 打开后在图谱中选中的节点（如从项目页的「咨询项目节点」链接过来）
+// 企业转型总览：以「战略蓝图」为统领的导览式页面——顶部 3D 蓝图（本体图层叠成可旋转的蓝图，层间光束为转型主线）是全页的导航中枢：
+// 点击图层 → 右侧「蓝图解读」固定显示该层（再点可展开到对象），从解读面板或吸顶的视角栏打开三个视角之一：成熟度评估 / 优先级分析 / 企业图谱，
+// 同一时刻只展示一个视角的内容（不再三节一起铺开）；从蓝图进入图谱时可按图层过滤。URL 参数：?enterprise= 企业、?tab= 视角名（maturity / analysis / graph）、
+// ?node= 打开后在图谱中选中的节点（如从项目页的「咨询项目节点」链接过来）。本体对象目录见「本体与能力 → 本体模型」
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/PageHeader';
 import { AnalysisTab } from '@/components/ontology/AnalysisPanels';
-import { BlueprintScene } from '@/components/ontology/BlueprintScene';
+import { BlueprintScene, type LensKey, LENSES } from '@/components/ontology/BlueprintScene';
 import { GraphCanvas } from '@/components/ontology/GraphCanvas';
 import { Inspector } from '@/components/ontology/Inspector';
 import { MaturityTab } from '@/components/ontology/MaturityTab';
 import { api, type Payload } from '@/components/ontology/types';
 import { Notice } from '@/components/ui';
-
-/** 旧 ?tab= 页签名 → 对应节的锚点 */
-const LEGACY_TAB: Record<string, string> = { maturity: 'sec-maturity', analysis: 'sec-analysis', graph: 'sec-graph' };
-const SECTIONS = [
-  ['sec-maturity', '成熟度评估'],
-  ['sec-analysis', '优先级分析'],
-  ['sec-graph', '企业图谱'],
-] as const;
-type SectionId = (typeof SECTIONS)[number][0];
 
 interface EnterpriseRef {
   id: string;
@@ -29,18 +21,21 @@ interface EnterpriseRef {
   industry: string;
 }
 
-const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ block: 'start' });
-
 export default function OntologyPage() {
   const [enterprises, setEnterprises] = useState<EnterpriseRef[]>([]);
   const [enterpriseId, setEnterpriseId] = useState('');
   const [payload, setPayload] = useState<Payload | null>(null);
   const [error, setError] = useState('');
-  const [active, setActive] = useState<SectionId>('sec-maturity');
+  const [lens, setLens] = useState<LensKey>('maturity');
+  /** 图谱视角只看某个本体图层（从蓝图图层进入时设置） */
+  const [graphLayer, setGraphLayer] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ layer: string | null } | null>(null);
-  /** 打开后要滚动到的节（来自 ?tab= / ?node=），待数据与画布挂载后执行 */
-  const pendingScroll = useRef('');
+  const lensRef = useRef<HTMLDivElement>(null);
+  /** 打开后要选中的节点（来自 ?node=），待数据就绪后处理 */
+  const pendingNode = useRef<string | null>(null);
+  /** 深链接指定的视角尚未应用（等数据就绪后再切换并滚动） */
+  const pendingLens = useRef<LensKey | null>(null);
 
   /** 载入企业图；selectId 为 undefined 时不改变当前选中，为 null 表示清空，为节点 id 且存在时选中它 */
   const load = useCallback(async (id: string, selectId?: string | null) => {
@@ -55,7 +50,21 @@ export default function OntologyPage() {
     }
   }, []);
 
-  // 首次加载：企业列表 + ?enterprise= 指定的企业（默认第一个）+ ?tab= / ?node= 指定打开后滚动到的节
+  /** 打开一个视角：图谱视角可按图层过滤、可同时选中节点；切换后把视角内容滚到吸顶视角栏下方 */
+  const openLens = useCallback((next: LensKey, opts?: { layer?: string; node?: string }) => {
+    setLens(next);
+    setGraphLayer(next === 'graph' ? (opts?.layer ?? null) : null);
+    if (opts?.node) {
+      setSelected(opts.node);
+      setCreating(null);
+    } else if (opts?.layer) {
+      setSelected(null);
+      setCreating(null);
+    }
+    requestAnimationFrame(() => lensRef.current?.scrollIntoView({ block: 'start' }));
+  }, []);
+
+  // 首次加载：企业列表 + ?enterprise= 指定的企业（默认第一个）+ ?tab= / ?node= 指定的视角与节点
   useEffect(() => {
     api<{ enterprises: EnterpriseRef[] }>('/api/ontology/enterprises')
       .then((d) => {
@@ -66,51 +75,22 @@ export default function OntologyPage() {
         setEnterpriseId(id);
         const node = params.get('node');
         const tab = params.get('tab');
-        pendingScroll.current = node ? 'sec-graph' : LEGACY_TAB[tab ?? ''] ?? '';
+        const wantedLens = node ? 'graph' : LENSES.some(([key]) => key === tab) ? (tab as LensKey) : null;
+        if (wantedLens) pendingLens.current = wantedLens;
+        if (node) pendingNode.current = node;
         if (id) void load(id, node);
       })
       .catch((e) => setError((e as Error).message));
   }, [load]);
 
-  // 数据就绪后执行深链接滚动（锚点导航为吸顶条，各节用 scroll-mt 预留其高度）
+  // 数据就绪后应用深链接的视角（图谱画布等完成布局后再滚动）
   useEffect(() => {
-    if (!payload || !pendingScroll.current) return;
-    const id = pendingScroll.current;
-    pendingScroll.current = '';
-    // 等一帧让图谱画布等完成布局
-    requestAnimationFrame(() => scrollToSection(id));
-  }, [payload]);
-
-  // 滚动高亮：以吸顶导航下沿为基准线，取最后一个「顶部已越过基准线」的节（各节 scroll-mt 与此对齐）
-  useEffect(() => {
-    const scroller: Element | Window = document.getElementById('sec-maturity')?.closest('main') ?? window;
-    const nav = document.querySelector<HTMLElement>('nav[aria-label="页面分节导航"]');
-    const update = () => {
-      const line = (nav?.getBoundingClientRect().bottom ?? 0) + 8;
-      let current: SectionId = SECTIONS[0][0];
-      for (const [id] of SECTIONS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
-      }
-      // 滚到底时最后一节可能不够高、顶部越不过基准线，此时直接视为当前节
-      if (scroller instanceof Element && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) current = SECTIONS[SECTIONS.length - 1][0];
-      setActive(current);
-    };
-    update();
-    scroller.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      scroller.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [payload]);
-
-  /** 从成熟度 / 分析节定位到图谱中的节点：滚到图谱节并打开检查器 */
-  const openNode = (id: string) => {
-    setSelected(id);
-    setCreating(null);
-    scrollToSection('sec-graph');
-  };
+    if (!payload || !pendingLens.current) return;
+    const next = pendingLens.current;
+    pendingLens.current = null;
+    openLens(next, { node: pendingNode.current ?? undefined });
+    pendingNode.current = null;
+  }, [payload, openLens]);
 
   const referenceCount = payload ? payload.graph.nodes.filter((n) => n.enterpriseId === null).length : 0;
 
@@ -120,7 +100,7 @@ export default function OntologyPage() {
         title="企业转型总览"
         subtitle={
           <>
-            以战略蓝图统领：先从 3D 蓝图看企业的转型全貌（动因 → 目标 → 能力 → 数字底座 → 举措与项目 → 度量与交付），再从成熟度、优先级、图谱三个视角逐层解读；对象与规则的定义见
+            以战略蓝图统领导览：点击蓝图中的图层，右侧固定显示该层的解读并可下钻到对象；再从成熟度、优先级、图谱三个视角逐层解读，一次只看一个视角。对象与规则的定义见
             <Link href="/admin/ontology-model" className="ml-1 text-blue-700 hover:underline">
               本体模型
             </Link>
@@ -155,13 +135,13 @@ export default function OntologyPage() {
 
       {payload ? (
         <>
-          <BlueprintScene payload={payload} onOpenSection={scrollToSection} />
+          <BlueprintScene payload={payload} lens={lens} onOpenLens={openLens} />
 
-          <nav aria-label="页面分节导航" className="sticky top-0 z-20 bg-slate-50 py-2">
+          <nav aria-label="视角切换" className="sticky top-0 z-20 bg-slate-50 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="segmented">
-                {SECTIONS.map(([id, label]) => (
-                  <button key={id} type="button" aria-pressed={active === id} onClick={() => scrollToSection(id)}>
+                {LENSES.map(([key, label]) => (
+                  <button key={key} type="button" aria-pressed={lens === key} onClick={() => openLens(key)}>
                     {label}
                   </button>
                 ))}
@@ -172,43 +152,47 @@ export default function OntologyPage() {
             </div>
           </nav>
 
-          <section id="sec-maturity" className="scroll-mt-24">
-            <MaturityTab payload={payload} onOpenNode={openNode} />
-          </section>
-          <section id="sec-analysis" className="scroll-mt-24">
-            <AnalysisTab payload={payload} onOpenNode={openNode} />
-          </section>
-          <section id="sec-graph" className="scroll-mt-24">
-            <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-              <h2 className="text-sm font-semibold text-slate-900">企业图谱</h2>
-              <span className="text-xs text-slate-500">以本体模型为底座查看和编辑企业的转型实例：拖拽平移、滚轮缩放，点击节点在右侧检查器中查看与编辑，右上角可新增节点</span>
-            </div>
-            <GraphCanvas
-              payload={payload}
-              selected={selected}
-              onSelect={(id) => {
-                setSelected(id);
-                if (id) setCreating(null);
-              }}
-              onAdd={() => {
-                setSelected(null);
-                setCreating({ layer: null });
-              }}
-            />
-          </section>
-
-          {selected || creating ? (
-            <Inspector
-              payload={payload}
-              selectedId={selected}
-              creating={creating}
-              onClose={() => {
-                setSelected(null);
-                setCreating(null);
-              }}
-              onSaved={(id, notice) => void load(enterpriseId, id ?? selected).then(() => notice && setError(notice))}
-            />
-          ) : null}
+          <div ref={lensRef} className="scroll-mt-14">
+            {lens === 'maturity' ? <MaturityTab payload={payload} onOpenNode={(id) => openLens('graph', { node: id })} /> : null}
+            {lens === 'analysis' ? <AnalysisTab payload={payload} onOpenNode={(id) => openLens('graph', { node: id })} /> : null}
+            {lens === 'graph' ? (
+              <>
+                <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+                  <h2 className="text-sm font-semibold text-slate-900">企业图谱</h2>
+                  <span className="text-xs text-slate-500">
+                    {graphLayer ? '当前只显示蓝图中选定的图层，可在图谱工具栏取消过滤；' : ''}
+                    以本体模型为底座查看和编辑企业的转型实例：拖拽平移、滚轮缩放，点击节点在右侧检查器中查看与编辑，右上角可新增节点
+                  </span>
+                </div>
+                <GraphCanvas
+                  payload={payload}
+                  selected={selected}
+                  onSelect={(id) => {
+                    setSelected(id);
+                    if (id) setCreating(null);
+                  }}
+                  onAdd={() => {
+                    setSelected(null);
+                    setCreating({ layer: null });
+                  }}
+                  layerFilter={graphLayer}
+                  onClearLayerFilter={() => setGraphLayer(null)}
+                />
+                {selected || creating ? (
+                  <Inspector
+                    payload={payload}
+                    selectedId={selected}
+                    creating={creating}
+                    onClose={() => {
+                      setSelected(null);
+                      setCreating(null);
+                    }}
+                    onSaved={(id, notice) => void load(enterpriseId, id ?? selected).then(() => notice && setError(notice))}
+                  />
+                ) : null}
+              </>
+            ) : null}
+          </div>
         </>
       ) : null}
     </div>
