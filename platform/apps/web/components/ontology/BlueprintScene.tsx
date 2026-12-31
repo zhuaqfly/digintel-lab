@@ -3,13 +3,13 @@
 // 战略蓝图（企业转型总览页的导航中枢）：把本体图层叠成可旋转的 3D 蓝图——纯 CSS 3D（不依赖 three.js），
 // 俯视 / 等轴 / 侧视三种预设视角，鼠标移动有视差、可拖拽旋转；层与层之间的光束是转型主线上的联系（数字为关系数），
 // 度量层作为贯穿各层的纵向轴。悬停图层只在右侧「蓝图解读」预览，点击图层则固定解读（鼠标移开不变），
-// 解读里可下钻：类型 → 对象 → 在图谱中打开；三个视角入口打开页面下方的对应视角内容
+// 解读里可下钻：类型 → 对象 → 在图谱中打开；蓝图的底座是三个观察视角（成熟度 / 优先级 / 图谱），点击才在蓝图下方展开对应内容
 import { Fragment, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import { blueprint, type Blueprint, type BlueprintLayer, type BlueprintLink, type BlueprintType } from './blueprint';
 import { maturitySummary } from './MaturityTab';
 import { fmt, type Payload } from './types';
 
-/** 页面的三个视角（与 page.tsx 的视角切换一致） */
+/** 蓝图底座上的三个观察视角（与 page.tsx 的视角内容一致） */
 export type LensKey = 'maturity' | 'analysis' | 'graph';
 export const LENSES: [LensKey, string, string][] = [
   ['maturity', '成熟度视角', '现状与目标'],
@@ -18,10 +18,10 @@ export const LENSES: [LensKey, string, string][] = [
 ];
 interface Props {
   payload: Payload;
-  /** 当前打开的视角（用于高亮入口） */
-  lens: LensKey;
-  /** 打开某个视角；图谱视角可带图层过滤或直接选中的节点 */
-  onOpenLens: (lens: LensKey, opts?: { layer?: string; node?: string }) => void;
+  /** 当前展开的视角（null = 未展开，蓝图下方不显示视角内容） */
+  lens: LensKey | null;
+  /** 展开某个视角（图谱视角可带图层过滤或直接选中的节点）；传 null 收起 */
+  onOpenLens: (lens: LensKey | null, opts?: { layer?: string; node?: string }) => void;
 }
 
 /** 图层平面的宽 / 深、层间距、玻璃厚度（px） */
@@ -29,6 +29,10 @@ const W = 600;
 const D = 320;
 const GAP = 52;
 const THICK = 10;
+/** 底座（三个观察视角）比图层更宽更深，前沿露出在图层之下 */
+const BASE_W = 680;
+const BASE_D = 440;
+const BASE_THICK = 14;
 /** 预设视角：俯视（看每层布局）/ 等轴（默认，看层叠与光束）/ 侧视（看层级堆叠） */
 const VIEWS = {
   top: { rx: 32, rz: -8 },
@@ -71,7 +75,7 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const update = () => setFit(clamp((el.clientWidth - 24) / 760, 0.45, 1));
+    const update = () => setFit(clamp((el.clientWidth - 24) / 820, 0.45, 1));
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -91,14 +95,17 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
     moved.current = false;
     setDragging(true);
     setParallax({ x: 0, y: 0 });
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // 注意：这里不能立刻 setPointerCapture——捕获后 click 会落到场景容器而不是图层，图层就固定不住；拖动开始后再捕获
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (d) {
       const dx = e.clientX - d.x;
       const dy = e.clientY - d.y;
-      if (Math.abs(dx) + Math.abs(dy) > 4) moved.current = true;
+      if (Math.abs(dx) + Math.abs(dy) > 4 && !moved.current) {
+        moved.current = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
       // 向上拖更俯视、向下拖更侧视；左右拖绕竖轴旋转
       setBase({ rx: clamp(d.rx + dy * 0.3, 12, 80), rz: clamp(d.rz + dx * 0.3, -80, 20) });
       setView(null);
@@ -141,6 +148,28 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
     return i < 0 ? 0 : ((data.layers.length - 1) / 2 - i) * GAP;
   };
 
+  // 底座三个视角的标签：按 3D 锚点每帧同步屏幕位置（直接改样式，不经过 React 状态）
+  const anchorRefs = useRef<(HTMLElement | null)[]>([]);
+  const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    let raf = 0;
+    const sync = () => {
+      const b = box.current?.getBoundingClientRect();
+      if (b) {
+        LENSES.forEach((_, i) => {
+          const a = anchorRefs.current[i];
+          const l = labelRefs.current[i];
+          if (!a || !l) return;
+          const r = a.getBoundingClientRect();
+          l.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px) translate(-50%, -100%)`;
+        });
+      }
+      raf = requestAnimationFrame(sync);
+    };
+    raf = requestAnimationFrame(sync);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   return (
     <section aria-label="战略蓝图" className="relative overflow-hidden rounded-2xl border border-slate-800/70 bg-[#0b1020] p-5 text-slate-200 shadow-[0_24px_60px_-24px_rgb(37_99_235/0.45)]">
       <div
@@ -163,7 +192,7 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
             <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-cyan-300/80">Strategic Blueprint · 战略蓝图</div>
             <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">一张蓝图统领转型：{payload.enterprise.name} 从动因到交付</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-400">
-              本体的六个图层叠成战略蓝图：层上是企业的转型对象（实心为本企业、空心为参考库模板），层间光束是转型主线上的联系。悬停图层预览解读，点击图层固定解读并下钻到对象，再从右侧或下方视角栏进入成熟度 / 优先级 / 图谱。
+              本体的六个图层叠成战略蓝图：层上是企业的转型对象（实心为本企业、空心为参考库模板），层间光束是转型主线上的联系。悬停图层预览解读，点击图层固定解读并下钻到对象；蓝图底座上的三个视角（成熟度 / 优先级 / 图谱）点击后才在下方展开对应内容。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -191,7 +220,7 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
           <div className="min-w-0">
             <div
               ref={box}
-              className="relative h-[470px] cursor-grab touch-pan-y select-none active:cursor-grabbing"
+              className="relative h-[500px] cursor-grab touch-pan-y select-none active:cursor-grabbing"
               style={{ perspective: '1800px' }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -199,19 +228,29 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
               onPointerCancel={endDrag}
               onPointerLeave={() => setParallax({ x: 0, y: 0 })}
               onClick={(e) => {
-                // 点到图层以外的空白处取消固定（拖动过的不算点击）
-                if (!moved.current && !(e.target as HTMLElement).closest('[data-layer]')) unpin();
+                // 统一在场景上处理点击：点到图层 → 固定解读（点到对象瓦片时直接展开该类型）；点到空白处取消固定；拖动过的不算点击
+                if (moved.current) return;
+                const layerEl = (e.target as HTMLElement).closest<HTMLElement>('[data-layer]');
+                if (layerEl?.dataset.layer) {
+                  const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-type]');
+                  pinLayer(layerEl.dataset.layer, tile?.dataset.type);
+                } else {
+                  const lensEl = (e.target as HTMLElement).closest<HTMLElement>('[data-lens]');
+                  if (lensEl?.dataset.lens) onOpenLens(lens === lensEl.dataset.lens ? null : (lensEl.dataset.lens as LensKey));
+                  else unpin();
+                }
               }}
             >
               <div className={`absolute inset-0 ${reduced ? '' : 'blueprint-float'}`} style={{ transformStyle: 'preserve-3d' }}>
                 <div
-                  className="absolute left-1/2 top-[46%]"
+                  className="absolute left-1/2 top-[38%]"
                   style={{
                     transformStyle: 'preserve-3d',
                     transform: `scale(${fit}) rotateX(${angle.rx}deg) rotateZ(${angle.rz}deg)`,
                     transition: dragging ? 'none' : 'transform 600ms cubic-bezier(.2,.8,.2,1)',
                   }}
                 >
+                  <BasePlate z={zOf(data.layers[data.layers.length - 1].key) - 36} lens={lens} dim={focusKey !== null} anchorRefs={anchorRefs} />
                   {data.layers.map((layer) => (
                     <Plane
                       key={layer.key}
@@ -221,10 +260,9 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
                       highlighted={focusKey === layer.key}
                       hovered={hover === layer.key}
                       dim={focusKey !== null && focusKey !== layer.key}
-                      moved={moved}
                       onEnter={() => setHover(layer.key)}
                       onLeave={() => setHover((h) => (h === layer.key ? null : h))}
-                      onClick={(type) => pinLayer(layer.key, type)}
+                      onPick={(type) => pinLayer(layer.key, type)}
                       onUnpin={unpin}
                     />
                   ))}
@@ -234,6 +272,42 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
                   {data.axis ? <Axis name={data.axis.name} count={data.axis.count + data.axis.ref} zBottom={zOf(data.layers[data.layers.length - 1].key)} zTop={zOf(data.layers[0].key)} zs={data.layers.map((l) => zOf(l.key))} angle={angle} /> : null}
                 </div>
               </div>
+              {/* 底座三个视角的标签（覆盖在 3D 之上，位置由锚点同步；点击冒泡到场景统一处理） */}
+              {LENSES.map(([id, label, sub], i) => {
+                const active = lens === id;
+                return (
+                  <div
+                    key={id}
+                    ref={(el) => {
+                      labelRefs.current[i] = el;
+                    }}
+                    data-lens={id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={active}
+                    aria-label={`${label}：${sub}，点击${active ? '收起' : '展开'}`}
+                    className="absolute left-0 top-0 z-10 cursor-pointer rounded-lg border px-3.5 py-2 text-center transition-opacity duration-300"
+                    style={{
+                      opacity: lens !== null && !active ? 0.5 : 1,
+                      borderColor: active ? 'rgba(34,211,238,0.85)' : 'rgba(148,163,184,0.45)',
+                      background: 'rgba(2,6,23,0.94)',
+                      boxShadow: active ? '0 0 18px rgba(34,211,238,0.45)' : '0 0 10px rgba(2,6,23,0.6)',
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenLens(lens === id ? null : id);
+                      }
+                    }}
+                  >
+                    <div className="text-[13px] font-semibold" style={{ color: active ? '#a5f3fc' : '#e2e8f0' }}>
+                      {label}
+                      <span className="ml-1.5 text-[10px] font-normal text-slate-500">{active ? '已展开' : '点击展开'}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-500">{sub}</div>
+                  </div>
+                );
+              })}
             </div>
             <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
               <span className="inline-flex items-center gap-1">
@@ -245,6 +319,9 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
               <span className="inline-flex items-center gap-1">
                 <i className="inline-block h-3 w-[3px] rounded bg-cyan-300/90" /> 层间主线联系，数字为关系数
               </span>
+              <span className="inline-flex items-center gap-1">
+                <i className="inline-block h-3 w-3 rounded-sm border border-slate-400/70 bg-slate-700/60" /> 底座 = 三个观察视角，点击展开
+              </span>
               <span className="ml-auto tabular-nums">
                 蓝图实例化 {data.total ? Math.round((data.own / data.total) * 100) : 0}%（本企业 {data.own} / 含参考库 {data.total} 个对象）
               </span>
@@ -252,7 +329,7 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
           </div>
 
           <aside className="flex min-w-0 flex-col gap-3">
-            <section className="flex max-h-[470px] flex-col rounded-xl border border-white/10 bg-white/[0.04]">
+            <section className="flex max-h-[500px] flex-col rounded-xl border border-white/10 bg-white/[0.04]">
               <div className="flex items-center justify-between gap-2 px-4 pt-4">
                 <h3 className="text-sm font-semibold text-white">{focus ? `L${focus.index} ${focus.name}` : '蓝图解读'}</h3>
                 {focus ? (
@@ -277,20 +354,7 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
                 )}
               </div>
             </section>
-            <div className="grid grid-cols-3 gap-2">
-              {LENSES.map(([id, label, sub]) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={lens === id}
-                  onClick={() => onOpenLens(id)}
-                  className={`rounded-xl border px-3 py-2.5 text-left transition hover:border-cyan-300/40 hover:bg-white/[0.08] ${lens === id ? 'border-cyan-300/50 bg-white/[0.1]' : 'border-white/10 bg-white/[0.04]'}`}
-                >
-                  <div className="text-xs font-semibold text-white">{label}</div>
-                  <div className="mt-0.5 text-[11px] text-slate-500">{sub}</div>
-                </button>
-              ))}
-            </div>
+            <p className="px-1 text-[11px] leading-relaxed text-slate-500">蓝图的底座是三个观察视角：点击底座上的视角，才在蓝图下方展开对应内容（再点一次收起）；解读中的关键数与转型主线环节也可直接打开对应视角。</p>
           </aside>
         </div>
 
@@ -332,7 +396,74 @@ const SPINE_LAYER: Record<string, string> = {
   deliverable: 'consulting',
 };
 
-/** 图层：一块玻璃板（带四个侧面）+ 上的对象瓦片 + 始终朝向读者的层标签 */
+/** 底座：蓝图的基座，三个观察视角（成熟度 / 优先级 / 图谱）是蓝图的内容要素——点击才在蓝图下方展开对应内容。
+ *  3D 平面上「立起来」的标签在浏览器里命中测试不可靠（点不中），所以每段只放一个锚点，真正的标签由场景按锚点的屏幕位置覆盖绘制 */
+function BasePlate({ z, lens, dim, anchorRefs }: { z: number; lens: LensKey | null; dim: boolean; anchorRefs: MutableRefObject<(HTMLElement | null)[]> }) {
+  const segW = BASE_W / LENSES.length;
+  const side = 'absolute';
+  const sideStyle = { background: 'linear-gradient(180deg, rgba(30,41,59,0.95), rgba(2,6,23,0.98))', boxShadow: 'inset 0 0 0 1px rgba(103,232,249,0.2)' };
+  return (
+    <div className="absolute" style={{ left: -BASE_W / 2, top: -BASE_D / 2 + 60, width: BASE_W, height: BASE_D, transform: `translateZ(${z}px)`, transformStyle: 'preserve-3d' }}>
+      {/* 底座面：深色基座 + 细网格 */}
+      <div
+        className="absolute inset-0 rounded-2xl"
+        style={{
+          opacity: dim ? 0.75 : 1,
+          background: 'linear-gradient(180deg, rgba(15,23,42,0.94), rgba(2,6,23,0.97))',
+          boxShadow: 'inset 0 0 0 1px rgba(103,232,249,0.28), 0 0 70px rgba(34,211,238,0.14)',
+          backgroundImage: 'linear-gradient(rgba(103,232,249,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(103,232,249,0.08) 1px, transparent 1px), linear-gradient(180deg, rgba(15,23,42,0.94), rgba(2,6,23,0.97))',
+          backgroundSize: '34px 34px, 34px 34px, 100% 100%',
+        }}
+      />
+      {/* 四个侧面：底座厚度 */}
+      <div className={side} style={{ ...sideStyle, left: 0, right: 0, top: '100%', height: BASE_THICK, transformOrigin: 'top', transform: 'rotateX(90deg)' }} />
+      <div className={side} style={{ ...sideStyle, left: 0, right: 0, bottom: '100%', height: BASE_THICK, transformOrigin: 'bottom', transform: 'rotateX(90deg)' }} />
+      <div className={side} style={{ ...sideStyle, top: 0, bottom: 0, right: '100%', width: BASE_THICK, transformOrigin: 'right', transform: 'rotateY(-90deg)' }} />
+      <div className={side} style={{ ...sideStyle, top: 0, bottom: 0, left: '100%', width: BASE_THICK, transformOrigin: 'left', transform: 'rotateY(90deg)' }} />
+      {/* 三个视角：各占底座三分之一（可点击的面），标签由场景覆盖绘制 */}
+      {LENSES.map(([id], i) => {
+        const active = lens === id;
+        const anyActive = lens !== null;
+        return (
+          <div
+            key={id}
+            data-lens={id}
+            className="absolute cursor-pointer transition-opacity duration-300"
+            style={{
+              left: i * segW + 10,
+              top: 10,
+              width: segW - 20,
+              height: BASE_D - 20,
+              opacity: anyActive && !active ? 0.45 : 1,
+              background: active ? 'rgba(34,211,238,0.14)' : 'rgba(148,163,184,0.04)',
+              boxShadow: `inset 0 0 0 1px ${active ? 'rgba(34,211,238,0.75)' : 'rgba(148,163,184,0.16)'}`,
+            }}
+          >
+            {/* 分隔线 */}
+            {i > 0 ? <i className="absolute inset-y-3 left-0 w-px bg-slate-500/30" /> : null}
+            {/* 视角的标志性图形：用三色小点阵示意该视角看到的内容 */}
+            <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 opacity-70">
+              {Array.from({ length: 6 }, (_, k) => (
+                <i
+                  key={k}
+                  className="inline-block h-2 w-2 rounded-sm"
+                  style={{
+                    background: id === 'maturity' ? ['#f87171', '#fb923c', '#facc15', '#a3e635', '#34d399', '#22d3ee'][k] : id === 'analysis' ? (k < 2 ? '#f87171' : k < 4 ? '#facc15' : '#34d399') : '#22d3ee',
+                    opacity: id === 'graph' ? (k % 2 ? 0.45 : 0.9) : 0.9,
+                  }}
+                />
+              ))}
+            </span>
+            {/* 标签锚点：场景按它的屏幕位置覆盖绘制始终朝向读者的标签 */}
+            <i ref={(el) => { anchorRefs.current[i] = el; }} className="absolute bottom-5 left-1/2 h-px w-px" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 图层：一块玻璃板（带四个侧面）+ 上的对象瓦片 + 始终朝向读者的层标签；鼠标点击由场景统一处理，这里只响应键盘 */
 function Plane({
   layer,
   z,
@@ -340,10 +471,9 @@ function Plane({
   highlighted,
   hovered,
   dim,
-  moved,
   onEnter,
   onLeave,
-  onClick,
+  onPick,
   onUnpin,
 }: {
   layer: BlueprintLayer;
@@ -352,11 +482,10 @@ function Plane({
   highlighted: boolean;
   hovered: boolean;
   dim: boolean;
-  moved: MutableRefObject<boolean>;
   onEnter: () => void;
   onLeave: () => void;
-  /** 点击图层（点到对象瓦片时带该类型 key） */
-  onClick: (type?: string) => void;
+  /** 选中图层（键盘 Enter / 空格） */
+  onPick: (type?: string) => void;
   onUnpin: () => void;
 }) {
   const a = layer.accent;
@@ -375,17 +504,12 @@ function Plane({
       style={{ left: -W / 2, top: -D / 2, width: W, height: D, transform: `translateZ(${z}px)`, transformStyle: 'preserve-3d' }}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
-      onClick={(e) => {
-        if (moved.current) return;
-        const tile = (e.target as HTMLElement).closest<HTMLElement>('[data-type]');
-        onClick(tile?.dataset.type ?? undefined);
-      }}
       onFocus={onEnter}
       onBlur={onLeave}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onClick();
+          onPick();
         } else if (e.key === 'Escape') {
           onUnpin();
         }
@@ -608,7 +732,7 @@ function LayerDetail({
 }
 
 /** 整体解读：成熟度、优先级、价值与回报、校验的关键数（点任一项打开对应视角） */
-function Overview({ data, payload, lens, onOpenLens }: { data: Blueprint; payload: Payload; lens: LensKey; onOpenLens: Props['onOpenLens'] }) {
+function Overview({ data, payload, lens, onOpenLens }: { data: Blueprint; payload: Payload; lens: LensKey | null; onOpenLens: Props['onOpenLens'] }) {
   const maturity = maturitySummary(payload);
   const m = payload.views.matrix;
   const v = payload.views.value.summary;
