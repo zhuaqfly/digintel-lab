@@ -216,7 +216,8 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
           </div>
         </header>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* 解读面板只在足够宽时才放到蓝图右侧：场景列太窄时蓝图会被缩得太小、底座标签互相重叠 */}
+        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <div
               ref={box}
