@@ -2,15 +2,15 @@
 // 转型主线各环节的数量、层与层之间沿主线发生的联系数。纯函数，便于单测；渲染见 BlueprintScene
 import { TYPE_COLOR, type Node, type Payload } from './types';
 
-/** 蓝图图层自上而下：为什么转 → 做什么 → 靠什么实现 → 怎么落地 → 怎么交付；度量层不占图层，作为贯穿各层的纵向轴线 */
+/** 蓝图图层自上而下（与本体模型的分层顺序一致）：为什么转 → 做什么 → 靠什么实现 → 怎么落地 → 怎么度量 → 怎么交付 */
 export const LAYER_ORDER: { key: string; accent: string }[] = [
   { key: 'driver', accent: '#a78bfa' },
   { key: 'business', accent: '#22d3ee' },
   { key: 'solution', accent: '#60a5fa' },
   { key: 'change', accent: '#34d399' },
+  { key: 'measurement', accent: '#f472b6' },
   { key: 'consulting', accent: '#fbbf24' },
 ];
-export const AXIS_LAYER = 'measurement';
 
 /** 能力现状等级 L1–L5 的热度色（红 → 绿）；等级向下取整，与成熟度等级名的算法一致 */
 export const CAPABILITY_HEAT = ['#f43f5e', '#fb923c', '#eab308', '#22c55e', '#10b981'];
@@ -61,10 +61,10 @@ export interface BlueprintLink {
 }
 export interface Blueprint {
   layers: BlueprintLayer[];
-  /** 度量层：指标数量与「度量」关系数 */
-  axis: { key: string; name: string; count: number; ref: number; measures: number } | null;
   spine: SpineStep[];
   links: BlueprintLink[];
+  /** 「度量」关系数：指标度量各层对象的关系（度量层本身的解读里展示） */
+  measures: number;
   /** 本企业对象数 / 图谱对象总数（含参考库） */
   own: number;
   total: number;
@@ -111,7 +111,7 @@ export function blueprint(payload: Payload): Blueprint {
   const inOrder = new Set(LAYER_ORDER.map((l) => l.key));
   const order = [
     ...LAYER_ORDER,
-    ...payload.schema.layers.filter((l) => !inOrder.has(l.key) && l.key !== AXIS_LAYER).map((l) => ({ key: l.key, accent: '#94a3b8' })),
+    ...payload.schema.layers.filter((l) => !inOrder.has(l.key)).map((l) => ({ key: l.key, accent: '#94a3b8' })),
   ];
   const layers: BlueprintLayer[] = order
     .filter((o) => payload.schema.layers.some((l) => l.key === o.key))
@@ -164,11 +164,7 @@ export function blueprint(payload: Payload): Blueprint {
     }).length,
   })).filter((l) => l.count > 0);
 
-  const axisDef = payload.schema.layers.find((l) => l.key === AXIS_LAYER);
-  const indicators = ofType(['indicator']);
-  const axis = axisDef
-    ? { key: axisDef.key, name: axisDef.name, count: indicators.count, ref: indicators.ref, measures: edges.filter((e) => e.type === 'measures' || e.type === 'measured_by').length }
-    : null;
+  const measures = edges.filter((e) => e.type === 'measures' || e.type === 'measured_by').length;
 
   const assessed = nodes.filter((n) => n.type === 'capability' && isOwn(n) && n.maturity).length;
   const deliverables = ofType(['deliverable']);
@@ -187,5 +183,5 @@ export function blueprint(payload: Payload): Blueprint {
     { ...step('deliverable', '交付物', ['deliverable']), sub: `${Math.min(payload.views.value.summary.delivered, deliverables.count)} 个已出文件` },
   ];
 
-  return { layers, axis, spine, links, own: nodes.filter(isOwn).length, total: nodes.length };
+  return { layers, spine, links, measures, own: nodes.filter(isOwn).length, total: nodes.length };
 }

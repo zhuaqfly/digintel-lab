@@ -69,14 +69,16 @@ const edges = [
 describe('blueprint（战略蓝图聚合）', () => {
   const b = blueprint(payload(nodes, edges));
 
-  it('图层按「动因 → 业务 → IT → 变革 → 咨询」排列，度量层不占图层；每层对象数分本企业 / 参考库', () => {
+  it('图层按「动因 → 业务 → IT → 变革 → 度量 → 咨询」排列（与本体模型一致）；每层对象数分本企业 / 参考库', () => {
     expect(b.layers.map((l) => [l.key, l.index])).toEqual([
       ['driver', 1],
       ['business', 2],
       ['solution', 3],
       ['change', 4],
-      ['consulting', 5],
+      ['measurement', 5],
+      ['consulting', 6],
     ]);
+    expect(b.layers[4]).toMatchObject({ name: '度量层', count: 1, ref: 0 });
     const business = b.layers[1];
     expect(business.description).toBe('做什么');
     expect(business.types.map((t) => [t.key, t.count, t.ref])).toEqual([
@@ -127,8 +129,8 @@ describe('blueprint（战略蓝图聚合）', () => {
     ]);
   });
 
-  it('度量轴：指标数与「度量」关系数', () => {
-    expect(b.axis).toEqual({ key: 'measurement', name: '度量层', count: 1, ref: 0, measures: 1 });
+  it('「度量」关系数：指标度量各层对象的关系', () => {
+    expect(b.measures).toBe(1);
   });
 });
 

@@ -2,7 +2,7 @@
 
 // 战略蓝图（企业转型总览页的导航中枢）：把本体图层叠成可旋转的 3D 蓝图——纯 CSS 3D（不依赖 three.js），
 // 俯视 / 等轴 / 侧视三种预设视角，鼠标移动有视差、可拖拽旋转；层与层之间的光束是转型主线上的联系（数字为关系数），
-// 度量层作为贯穿各层的纵向轴。悬停图层只在右侧「蓝图解读」预览，点击图层则固定解读（鼠标移开不变），
+// 度量层按本体模型的分层顺序作为其中一层（怎么度量）。悬停图层只在右侧「蓝图解读」预览，点击图层则固定解读（鼠标移开不变），
 // 解读里可下钻：类型 → 对象 → 在图谱中打开；蓝图的底座是三个观察视角（成熟度 / 优先级 / 图谱），点击才在蓝图下方展开对应内容
 import { Fragment, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import { blueprint, type Blueprint, type BlueprintLayer, type BlueprintLink, type BlueprintType } from './blueprint';
@@ -270,7 +270,6 @@ export function BlueprintScene({ payload, lens, onOpenLens }: Props) {
                   {data.links.map((link) => (
                     <Beam key={link.key} link={link} zFrom={zOf(link.from)} zTo={zOf(link.to)} angle={angle} dim={focusKey !== null && focusKey !== link.from && focusKey !== link.to} />
                   ))}
-                  {data.axis ? <Axis name={data.axis.name} count={data.axis.count + data.axis.ref} zBottom={zOf(data.layers[data.layers.length - 1].key)} zTop={zOf(data.layers[0].key)} zs={data.layers.map((l) => zOf(l.key))} angle={angle} /> : null}
                 </div>
               </div>
               {/* 底座三个视角的标签（覆盖在 3D 之上，位置由锚点同步；点击冒泡到场景统一处理） */}
@@ -602,28 +601,7 @@ function Beam({ link, zFrom, zTo, angle, dim }: { link: BlueprintLink; zFrom: nu
   );
 }
 
-/** 度量层：贯穿所有图层的纵向轴线（两条交叉窄面 + 各层刻度），顶端标签 */
-function Axis({ name, count, zBottom, zTop, zs, angle }: { name: string; count: number; zBottom: number; zTop: number; zs: number[]; angle: { rx: number; rz: number } }) {
-  const low = zBottom - 24;
-  const h = zTop + 30 - low;
-  const style = { background: 'repeating-linear-gradient(180deg, rgba(203,213,225,0.8) 0 4px, transparent 4px 9px)', opacity: 0.7 };
-  return (
-    <div className="pointer-events-none absolute" style={{ left: W / 2 + 40, top: 0, transformStyle: 'preserve-3d' }}>
-      <div className="absolute" style={{ ...style, left: -0.5, top: -h, width: 1, height: h, transformOrigin: '50% 100%', transform: `translateZ(${low}px) rotateX(-90deg)` }} />
-      <div className="absolute" style={{ ...style, left: 0, top: -0.5, width: h, height: 1, transformOrigin: '0 50%', transform: `translateZ(${low}px) rotateY(-90deg)` }} />
-      {zs.map((z, i) => (
-        <i key={i} className="absolute rounded-full bg-slate-300" style={{ left: -2, top: -2, width: 4, height: 4, transform: `translateZ(${z}px)` }} />
-      ))}
-      <div className="absolute" style={{ transform: `translateZ(${zTop + 30}px) ${billboard(angle.rx, angle.rz)}` }}>
-        <span className="-translate-x-1/2 whitespace-nowrap rounded border border-slate-400/40 bg-[#0b1020]/90 px-1.5 py-px text-[10px] text-slate-200">
-          {name} · 指标 <b className="font-semibold tabular-nums text-white">{count}</b>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** 图层的解读：说明 + 与其它层的主线联系 + 各类型对象（点击展开到对象清单，点对象在图谱中打开）+ 在图谱中按此层查看 */
+/** 图层的解读：说明 + 与其它层的主线联系（度量层另附「度量」关系数）+ 各类型对象（点击展开到对象清单，点对象在图谱中打开）+ 在图谱中按此层查看 */
 function LayerDetail({
   layer,
   payload,
@@ -639,11 +617,18 @@ function LayerDetail({
   onToggleType: (key: string) => void;
   onOpenLens: Props['onOpenLens'];
 }) {
-  const links = useMemo(() => blueprint(payload).links.filter((l) => l.from === layer.key || l.to === layer.key), [payload, layer.key]);
+  const data = useMemo(() => blueprint(payload), [payload]);
+  const links = data.links.filter((l) => l.from === layer.key || l.to === layer.key);
   const layerName = (key: string) => payload.schema.layers.find((l) => l.key === key)?.name ?? key;
   return (
     <div className="mt-2">
       <p className="text-xs leading-relaxed text-slate-400">{layer.description}</p>
+
+      {layer.key === 'measurement' ? (
+        <div className="mt-3 rounded-md border border-white/10 bg-slate-900/60 px-2 py-1 text-[11px] text-slate-300">
+          指标通过「度量」关系衡量各层的对象（目标、能力、举措、交付物等），共 <b className="tabular-nums text-white">{data.measures}</b> 条度量关系
+        </div>
+      ) : null}
 
       {links.length ? (
         <div className="mt-3">
@@ -752,7 +737,7 @@ function Overview({ data, payload, lens, onOpenLens }: { data: Blueprint; payloa
   return (
     <div className="mt-2">
       <p className="text-xs leading-relaxed text-slate-400">
-        蓝图共 {data.layers.length} 个图层、{data.own} 个本企业对象（参考库 {data.total - data.own} 个模板），层间 {data.links.reduce((s, l) => s + l.count, 0)} 条主线联系。点击图层固定解读并下钻到对象，或从下方选择视角：
+        蓝图共 {data.layers.length} 个图层、{data.own} 个本企业对象（参考库 {data.total - data.own} 个模板），层间 {data.links.reduce((s, l) => s + l.count, 0)} 条主线联系。点击图层固定解读并下钻到对象，或点击底座上的视角：
       </p>
       <div className="mt-3 grid grid-cols-2 gap-1.5">
         {cells.map(([href, label, value, sub, tone], i) => (
